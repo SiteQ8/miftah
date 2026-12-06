@@ -58,6 +58,7 @@ export function buildConsole(scan = null, options = {}) {
   </section>
 
   <div id="readout" hidden>
+    <p class="sample-note" id="sampleNote" role="note" hidden>Demo data: the results shown here are hardcoded samples that only show how the tool works. Every brand, domain and organisation in them is fictional.</p>
     <div class="readout-number">
       <span class="huge" id="deficit">0</span>
       <span class="huge-unit" id="deficitUnit">years exposed</span>
@@ -115,7 +116,7 @@ ${consoleScript()}
 (function () {
   var seeded = ${seeded};
   window.MIFTAH_VERSION = ${JSON.stringify(version)};
-  if (seeded) window.miftah.load(seeded);
+  if (seeded) window.miftah.load(seeded, true);
   window.miftah.ready();
 })();
 </script>
@@ -459,12 +460,13 @@ function showReport() {
   document.getElementById('download').disabled = false;
 }
 
-function load(data) {
+function load(data, sample) {
   var scan = typeof data === 'string' ? JSON.parse(data) : data;
   if (!scan || typeof scan !== 'object') throw new Error('That does not look like a scan result.');
   if (!Array.isArray(scan.assets)) scan.assets = [];
   if (!Array.isArray(scan.findings)) scan.findings = [];
   state.scan = scan;
+  document.getElementById('sampleNote').hidden = !sample;
   showReport();
   render();
   return scan;
@@ -543,7 +545,7 @@ function bind() {
   // state, because an empty screen should offer the way forward itself.
   ['sample', 'sample2'].forEach(function (id) {
     var button = document.getElementById(id);
-    if (button) button.addEventListener('click', function () { load(sampleScan()); });
+    if (button) button.addEventListener('click', function () { load(sampleScan(), true); });
   });
 
   document.getElementById('download').addEventListener('click', function () {
@@ -712,6 +714,16 @@ body {
 .huge.clear { color: var(--live); }
 
 .huge-unit { font-size: 17px; color: var(--on-vault-dim); }
+
+.sample-note {
+  margin: 0 0 18px;
+  padding: 8px 12px;
+  max-width: 62ch;
+  border-left: 3px solid var(--signal);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--on-vault-dim);
+}
 
 .verdict {
   margin: 18px 0 0;

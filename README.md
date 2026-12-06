@@ -222,6 +222,10 @@ curl -sO https://raw.githubusercontent.com/CycloneDX/specification/master/schema
 
 The number is the interface. It is the first thing on the page and it moves the moment you touch a slider.
 
+### Demo data
+
+The published console opens with a hardcoded sample scan of `examples/sample-estate` that only shows how the tool works, and the sample reports and CBOM under `docs/sample-*` come from the same sample estate. Every brand, domain and organisation in them is fictional. The console labels the sample and drops the label when you load your own scan.
+
 ---
 
 ## The roadmap
