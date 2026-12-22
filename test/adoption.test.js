@@ -408,6 +408,39 @@ test('a certificate in the tree is graded, not merely walked past', async () => 
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
+test('a short key in a certificate is broken today, whatever signed it', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'miftah-short-'));
+  const keys = fs.mkdtempSync(path.join(os.tmpdir(), 'miftah-short-keys-'));
+  for (const bits of [1024, 2048]) {
+    execFileSync('openssl', [
+      'req', '-x509', '-nodes', '-newkey', `rsa:${bits}`, '-keyout', path.join(keys, `${bits}.key`),
+      '-out', path.join(dir, `cert${bits}.pem`), '-days', '365', '-subj', `/CN=cert${bits}.test`, '-sha256'
+    ], { stdio: 'ignore' });
+  }
+  fs.writeFileSync(path.join(dir, 'keys.py'), 'from cryptography.hazmat.primitives.asymmetric import rsa\n');
+
+  const scan = scanTree(dir);
+  const verdicts = Object.fromEntries(scan.findings.filter((f) => f.rule === 'MFT-X002').map((f) => [f.file, f]));
+  assert.equal(verdicts['cert1024.pem'].classical, 'broken');
+  assert.match(verdicts['cert1024.pem'].advice, /2048 bit floor/);
+  assert.equal(verdicts['cert2048.pem'].classical, 'acceptable');
+
+  // The size is part of the asset, so the short key is not hidden among the others.
+  const assets = Object.fromEntries(scan.assets.map((a) => [a.name, a.classical]));
+  assert.deepEqual(assets, { RSA: 'acceptable', 'RSA 1024': 'broken', 'RSA 2048': 'acceptable' });
+
+  // The command reads them from another folder with --certs, and says the same.
+  const out = path.join(keys, 'scan.json');
+  execFileSync(process.execPath, [
+    path.join(import.meta.dirname, '..', 'bin', 'miftah.js'), 'scan', keys, '--certs', dir, '--json', out, '--quiet'
+  ], { stdio: 'ignore' });
+  const read = JSON.parse(fs.readFileSync(out, 'utf8')).findings.filter((f) => f.rule === 'MFT-X002');
+  assert.deepEqual(read.map((f) => [f.file, f.classical]), [['cert1024.pem', 'broken'], ['cert2048.pem', 'acceptable']]);
+  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(keys, { recursive: true, force: true });
+});
+
 test('a key only PEM is not reported twice', async () => {
   const { execFileSync } = await import('node:child_process');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'miftah-key-'));

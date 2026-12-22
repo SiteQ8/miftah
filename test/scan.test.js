@@ -7,6 +7,8 @@ import path from 'node:path';
 import { scanText, scanTree, inventory, countBySeverity, isScannable } from '../src/scan.js';
 import { lookup, gradeModulus, CLASSICAL, QUANTUM } from '../src/catalog.js';
 import { RULES } from '../src/rules.js';
+import { scoreAsset } from '../src/risk.js';
+import { buildRoadmap } from '../src/roadmap.js';
 
 test('every rule has a unique id, a pattern, a severity and advice', () => {
   const seen = new Set();
@@ -65,6 +67,14 @@ test('RSA modulus size changes the severity', () => {
   assert.equal(weak.bits, 1024);
   assert.equal(sound.severity, 'low');
   assert.equal(sound.bits, 4096);
+});
+
+test('RSA modulus size changes the verdict of today', () => {
+  const verdict = (source) => scanText(source, 'a.py').find((f) => f.rule === 'MFT-A001').classical;
+  assert.equal(verdict('rsa.generate_private_key(key_size=1024)'), 'broken');
+  assert.equal(verdict('rsa.generate_private_key(key_size=2048)'), 'acceptable');
+  assert.equal(verdict('rsa.generate_private_key(key_size=4096)'), 'strong');
+  assert.equal(verdict('from cryptography.hazmat.primitives.asymmetric import rsa'), 'acceptable', 'no size, no other verdict');
 });
 
 test('a hard coded secret is caught but an environment reference is not', () => {
@@ -133,6 +143,17 @@ test('the inventory keeps the highest severity per asset', () => {
   const assets = inventory(findings);
   const weak = assets.find((a) => a.id === 'RSA-1024');
   assert.equal(weak.severity, 'high');
+});
+
+test('a short RSA key is work for today and scores above a sound one', () => {
+  const assets = inventory(scanText('rsa_keygen_bits = 1024\n\n\nrsa_keygen_bits = 2048', 'a.cnf'));
+  const [short, sound] = ['RSA-1024', 'RSA-2048'].map((id) => assets.find((a) => a.id === id));
+  assert.equal(short.classical, 'broken');
+  assert.equal(sound.classical, 'acceptable');
+  assert.ok(scoreAsset(short).score > scoreAsset(sound).score, 'both sizes carry the same risk');
+
+  const [now] = buildRoadmap({ assets, findings: [] }).waves;
+  assert.deepEqual(now.items.map((item) => item.id), ['RSA-1024'], 'only the short key belongs in wave 0');
 });
 
 test('the modulus grader matches NIST thresholds', () => {

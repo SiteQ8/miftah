@@ -34,6 +34,12 @@ test('key exchange groups are classified by quantum exposure', () => {
   assert.equal(classifyGroup(null).severity, 'low');
 });
 
+test('a short DH group is broken today, a longer one is not', () => {
+  assert.equal(classifyGroup('DH 1024').classical, 'broken');
+  assert.equal(classifyGroup('DH 2048').classical, 'acceptable');
+  assert.equal(classifyGroup('DH').classical, 'acceptable', 'no size, no other verdict');
+});
+
 // --------------------------------------------------------------------- ssh
 
 function nameList(items) {
@@ -181,6 +187,8 @@ test('a SHA-1 signed certificate is graded broken', () => {
   const described = describeCertificate(cert, 'sha1.pem');
   assert.equal(described.signatureAlgorithm, 'sha1WithRSAEncryption');
   assert.equal(described.signature.classical, 'broken');
+  assert.equal(described.classical, 'broken');
+  assert.match(described.advice, /SHA-256/);
   assert.equal(described.severity, 'high');
 });
 
@@ -190,6 +198,10 @@ test('an undersized RSA certificate is graded on the modulus', () => {
   const described = describeCertificate(cert, 'small.pem');
   assert.equal(described.publicKey.name, 'RSA-1024');
   assert.equal(described.publicKey.severity, 'high');
+  // The digest is sound, so the verdict and the advice have to come from the key.
+  assert.equal(described.signature.classical, 'strong');
+  assert.equal(described.classical, 'broken');
+  assert.match(described.advice, /2048 bit floor/);
 });
 
 test('an elliptic curve certificate is recognised with its curve', () => {
@@ -253,6 +265,25 @@ test('a local TLS server is probed end to end', async () => {
   assert.ok(result.chain.length >= 1);
   assert.equal(result.chain[0].signatureAlgorithm, 'sha256WithRSAEncryption');
   assert.ok(result.findings.some((f) => f.rule === 'MFT-T012'), 'the key exchange group was not judged');
+});
+
+test('a short key on a live endpoint is broken today, whatever signed it', async () => {
+  const cert = makeCert(CERT_DIR, { name: 'short-live', newkey: 'rsa:1024', days: 365, digest: 'sha256' });
+  const server = tls.createServer(
+    // OpenSSL serves a key this short only at level 0.
+    { key: fs.readFileSync(cert.replace(/pem$/, 'key')), cert: fs.readFileSync(cert), ciphers: 'DEFAULT@SECLEVEL=0' },
+    (socket) => socket.end()
+  );
+  const port = await new Promise((resolve) => {
+    server.listen(0, '127.0.0.1', () => resolve(server.address().port));
+  });
+
+  const result = await probeTls(`127.0.0.1:${port}`, { timeout: 4000, servername: 'localhost' });
+  server.close();
+
+  const [finding] = result.findings.filter((f) => f.rule === 'MFT-X001');
+  assert.match(finding.title, /RSA-1024 signed with sha256/);
+  assert.equal(finding.classical, 'broken');
 });
 
 test('an unreachable TLS endpoint fails without throwing', async () => {

@@ -31,7 +31,7 @@ In this example the data must stay secret for ten years, the migration takes fiv
 
 ## What it reads
 
-**Code and configuration.** The rules cover MD5, SHA-1, 3DES, DES, RC4, ECB mode, RSA and DH below 2048 bits, fixed initialisation vectors, keys left in the code, weak randomness near cryptography, low PBKDF2 counts, old TLS versions and certificate checks that are switched off. Post quantum algorithms are recorded as well. Each language is read in its own spelling:
+**Code and configuration.** The rules cover MD5, SHA-1, 3DES, DES, RC4, ECB mode, RSA with the length of its key, DH, fixed initialisation vectors, keys left in the code, weak randomness near cryptography, low PBKDF2 counts, old TLS versions and certificate checks that are switched off. Post quantum algorithms are recorded as well. Each language is read in its own spelling:
 
 | Language | For example |
 | --- | --- |
@@ -50,7 +50,7 @@ However it is spelled, 3DES is one asset in the inventory.
 
 **Live endpoints.** TLS is tried once for each version from 1.0 to 1.3, to record the cipher suite, the key exchange group and the chain. From SSH it reads the algorithms the server offers, without logging in, and says whether a post quantum key exchange is among them. Only the hosts you name are contacted.
 
-Every algorithm gets two verdicts, one for today and one against a quantum computer. SHA-256 is strong today and weakened later. RSA is acceptable today and broken later, and a longer key does not change that.
+Every algorithm gets two verdicts, one for today and one against a quantum computer. SHA-256 is strong today and weakened later. For RSA the verdict of today follows the length of the key: broken below 2048 bits, acceptable from there on and strong from 3072. Against a quantum computer the length does not help.
 
 ### Tests, lists and comments
 
@@ -152,7 +152,7 @@ Files to copy: [GitHub Actions](examples/ci/github-actions.yml), [GitLab CI](exa
 miftah diff last-quarter.json now.json
 ```
 
-It lists what was fixed, what is new and which assets got worse. It also says how much of the margin time has taken, because the assumed year comes closer even when no code changes. With `--fail-on` it exits with an error when things got worse.
+It lists what was fixed, what is new and which assets got worse. It also says how much of the margin time has taken, because the assumed year comes closer even when no code changes. With `--fail-on` it exits with an error when things got worse. Two versions of Miftah can judge the same code differently, and the [changelog](CHANGELOG.md) says where.
 
 ## What it writes
 
@@ -204,7 +204,7 @@ Core banking vendor | unknown
 ## Limits
 
 - The year 2033 is an assumption. As a guide, NIST IR 8547 deprecates the algorithms a quantum computer breaks after 2030 and disallows them after 2035.
-- The code is read with patterns. An algorithm chosen at run time can be missed, and a name that is not in use can be flagged.
+- The code is read with patterns. An algorithm chosen at run time can be missed, and a name that is not in use can be flagged. An RSA key counts as acceptable when its length does not stand within two lines of the call, and the length of a DH key in code is not read at all.
 - The risk comes from the two verdicts, the years above, the number of uses and the exposure. Readiness counts a resistant asset in full and a weakened one at half. Both help to sort the findings and do not replace reading them.
 
 ## Development

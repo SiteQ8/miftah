@@ -228,14 +228,16 @@ export function gradeCertificateFile(file, relative) {
       title: `Certificate ${detail.publicKey.name} signed with ${detail.signatureAlgorithm}`,
       severity: detail.severity,
       algorithm: detail.publicKey.algorithm || null,
-      assetLabel: detail.publicKey.name,
+      // An RSA key goes by its size in the inventory, as it does in code.
+      assetLabel: detail.publicKey.bits ? null : detail.publicKey.name,
       assetPrimitive: detail.publicKey.algorithm === 'RSA' ? 'pke' : 'signature',
-      classical: detail.signature.classical,
+      classical: detail.classical,
       quantum: detail.quantum,
-      advice: detail.signature.advice,
+      advice: detail.advice,
       file: relative,
       line: 1,
       column: 1,
+      bits: detail.publicKey.bits || null,
       detail: `${detail.subject || ''} expires in ${detail.daysLeft} days`.trim(),
       evidence: `${detail.publicKey.name}, ${detail.signatureAlgorithm}, ${detail.daysLeft} days left`
     });
@@ -492,14 +494,14 @@ export function scanText(text, file, options = {}) {
       let severity = rule.severity;
       let title = rule.title;
       let algorithm = rule.algorithm;
+      let classical = rule.classical;
       let detail = '';
       let bits = null;
 
       if (rule.sizeAware) {
         bits = modulusOnLine(line) || modulusOnLine(context);
         if (bits) {
-          const grade = gradeModulus(bits);
-          severity = grade.severity;
+          ({ severity, classical } = gradeModulus(bits));
           detail = `modulus ${bits} bits`;
         }
       }
@@ -540,7 +542,7 @@ export function scanText(text, file, options = {}) {
         materialType: rule.materialType || null,
         assetLabel: rule.assetLabel || null,
         assetPrimitive: rule.assetPrimitive || null,
-        classical: rule.classical,
+        classical,
         quantum: rule.quantum,
         advice: rule.advice,
         file,

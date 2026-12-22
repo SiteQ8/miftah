@@ -288,9 +288,9 @@ async function commandScan(options) {
         rule: 'MFT-X002',
         title: `Certificate signed with ${cert.signatureAlgorithm}`,
         severity: cert.severity,
-        classical: cert.signature.classical,
+        classical: cert.classical,
         quantum: cert.quantum,
-        advice: cert.signature.advice,
+        advice: cert.advice,
         file: cert.source,
         line: 0,
         detail: `${cert.publicKey.name}, expires in ${cert.daysLeft} days`

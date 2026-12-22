@@ -3,7 +3,7 @@
 What cryptography we run, and what breaks first.
 
 Target: `examples/sample-estate`
-Report date: 2026-12-22T14:04:35.162Z
+Report date: 2026-12-22T16:51:10.197Z
 
 ## Summary
 
@@ -47,7 +47,7 @@ Secrecy and migration together run 8.92 years past the quantum computer, so traf
 | 3DES | block cipher | broken | broken | 75 | 2 | AES-256-GCM |
 | TLS configuration | not an algorithm | broken | unknown | 48 | 1 |  |
 | DH | key agreement | acceptable | broken | 46 | 1 | X25519MLKEM768 hybrid key exchange |
-| RSA 1024 | public key encryption | acceptable | broken | 46 | 1 | ML-KEM-768 for key establishment, ML-DSA-65 for signatures |
+| RSA 1024 | public key encryption | broken | broken | 74 | 1 | ML-KEM-768 for key establishment, ML-DSA-65 for signatures |
 | ECB mode | block cipher | broken | unknown | 48 | 1 |  |
 | Curve25519 family | signature | strong | broken | 42 | 4 | ML-DSA-65 |
 | RSA 2048 | public key encryption | acceptable | broken | 46 | 1 | ML-KEM-768 for key establishment, ML-DSA-65 for signatures |
@@ -102,7 +102,7 @@ Secrecy and migration together run 8.92 years past the quantum computer, so traf
 
 ### Priority actions
 
-1. **Remove 10 broken or weak primitives before anything else**: SHA-1, MD5, 3DES, DES, RC4
+1. **Remove 11 broken or weak primitives before anything else**: SHA-1, MD5, 3DES, DES, RC4
 2. **Rotate every key found in the tree and purge it from history**: A key in a repository is a key in every clone, every fork and every backup.
 3. **Turn certificate verification back on**: Disabled verification defeats the transport layer entirely, quantum computers not required.
 4. **Generate the CBOM in CI and fail the build on new quantum exposed dependencies**: `miftah scan . --cbom cbom.json --fail-on high`
@@ -125,6 +125,7 @@ Remove cryptography that is already broken against a classical attacker. None of
 | 3DES | AES-256-GCM | 75 | 2 | low |
 | DES | AES-256-GCM | 74 | 1 | low |
 | RC4 | ChaCha20-Poly1305 or AES-256-GCM | 74 | 1 | low |
+| RSA 1024 | ML-KEM-768 for key establishment, ML-DSA-65 for signatures | 74 | 1 | low |
 | SSH configuration | rsa-sha2-512 and ssh-ed25519 host keys with sntrup761x25519-sha512 key exchange | 66 | 3 | low |
 | Embedded secret key material | a key management service, with the exposed value rotated | 48 | 1 | low |
 | TLS configuration | TLS 1.3 with the X25519MLKEM768 group | 48 | 1 | low |
@@ -153,7 +154,6 @@ Deploy hybrid key establishment everywhere a session key is negotiated. This is 
 | --- | --- | ---: | ---: | --- |
 | RSA | ML-KEM-768 for key establishment, ML-DSA-65 for signatures | 49 | 4 | low |
 | DH | X25519MLKEM768 hybrid key exchange | 46 | 1 | low |
-| RSA 1024 | ML-KEM-768 for key establishment, ML-DSA-65 for signatures | 46 | 1 | low |
 | RSA 2048 | ML-KEM-768 for key establishment, ML-DSA-65 for signatures | 46 | 1 | low |
 | ECDH | X25519MLKEM768 hybrid key exchange | 42 | 4 | low |
 

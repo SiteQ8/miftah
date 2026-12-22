@@ -5,7 +5,7 @@
 
 import tls from 'node:tls';
 import { describeCertificate } from './certs.js';
-import { CLASSICAL, QUANTUM } from './catalog.js';
+import { CLASSICAL, QUANTUM, gradeModulus } from './catalog.js';
 
 const VERSIONS = ['TLSv1', 'TLSv1.1', 'TLSv1.2', 'TLSv1.3'];
 
@@ -157,7 +157,13 @@ export function classifyGroup(group) {
     };
   }
   if (/^DH/.test(upper)) {
-    return { severity: 'high', quantum: QUANTUM.BROKEN, note: 'Finite field group. Same exposure, slower handshake.' };
+    const [bits] = upper.match(/\d+/) || [];
+    return {
+      severity: 'high',
+      classical: bits ? gradeModulus(Number(bits)).classical : CLASSICAL.ACCEPTABLE,
+      quantum: QUANTUM.BROKEN,
+      note: 'Finite field group. Same exposure, slower handshake.'
+    };
   }
   return { severity: 'medium', quantum: QUANTUM.UNKNOWN, note: 'Group not recognised.' };
 }
@@ -214,7 +220,7 @@ export async function probe(endpoint, options = {}) {
         rule: 'MFT-T012',
         title: `Key exchange group ${result.group}`,
         severity: group.severity,
-        classical: CLASSICAL.STRONG,
+        classical: group.classical || CLASSICAL.STRONG,
         quantum: group.quantum,
         protocol: 'tls',
         advice: group.note,
@@ -233,7 +239,7 @@ export async function probe(endpoint, options = {}) {
         rule: 'MFT-X001',
         title: `Certificate ${cert.publicKey ? cert.publicKey.name : 'unknown'} signed with ${cert.signatureAlgorithm}`,
         severity: cert.severity,
-        classical: cert.signature ? cert.signature.classical : CLASSICAL.ACCEPTABLE,
+        classical: cert.classical || CLASSICAL.ACCEPTABLE,
         quantum: cert.quantum,
         advice: `${cert.signature ? cert.signature.advice : ''} ${cert.publicKey ? cert.publicKey.advice : ''}`.trim(),
         file: `${host}:${port}`,

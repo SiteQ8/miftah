@@ -221,7 +221,7 @@ const home = write('index.html', {
   <div>
     <h2>Two verdicts for every algorithm</h2>
     <p>Each algorithm is judged twice, once against the computers of today and once against a quantum computer. One score for both would hide which of them needs work now.</p>
-    <p>A longer RSA key does not help against a quantum computer. SHA-256 loses half its strength and keeps 128 bits, which is usually enough. MD5 is broken already, so it comes first in the plan.</p>
+    <p>An RSA key below 2048 bits is rated broken today, and a longer one does not help against a quantum computer. SHA-256 loses half its strength and keeps 128 bits, which is usually enough. MD5 is broken already, so it comes first in the plan.</p>
   </div>
   <table>
     <thead><tr><th>Algorithm</th><th>Today</th><th>Against a quantum computer</th></tr></thead>
@@ -257,7 +257,7 @@ ${worst.map((item) => {
   <div class="reads">
     <div>
       <h3>Code and configuration</h3>
-      <p>${RULES.length} rules look for broken hashes, old ciphers, ECB mode, short RSA and DH keys, fixed initialisation vectors, keys left in the code, weak randomness, low PBKDF2 counts, old TLS versions and certificate checks that are switched off. They know how the same cipher is spelled in Java, C#, Go, PHP, Ruby and Swift. Post quantum algorithms are recorded as well.</p>
+      <p>${RULES.length} rules look for broken hashes, old ciphers, ECB mode, short RSA keys, DH, fixed initialisation vectors, keys left in the code, weak randomness, low PBKDF2 counts, old TLS versions and certificate checks that are switched off. They know how the same cipher is spelled in Java, C#, Go, PHP, Ruby and Swift. Post quantum algorithms are recorded as well.</p>
     </div>
     <div>
       <h3>Dependencies</h3>

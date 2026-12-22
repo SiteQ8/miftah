@@ -1,8 +1,8 @@
 {
   "generator": "miftah",
   "target": "examples/sample-estate",
-  "startedAt": "2026-12-22T14:04:35.079Z",
-  "durationMs": 29,
+  "startedAt": "2026-12-22T16:51:10.118Z",
+  "durationMs": 32,
   "filesFound": 7,
   "truncated": false,
   "limits": {
@@ -602,7 +602,7 @@
       "materialType": null,
       "assetLabel": null,
       "assetPrimitive": null,
-      "classical": "acceptable",
+      "classical": "broken",
       "quantum": "broken",
       "advice": "Plan a move to ML-KEM-768 for key establishment and ML-DSA-65 for signatures.",
       "file": "src/keys.js",
@@ -1395,7 +1395,7 @@
       "protocol": null,
       "materialType": null,
       "primitive": "pke",
-      "classical": "acceptable",
+      "classical": "broken",
       "quantum": "broken",
       "nistLevel": 0,
       "oid": "1.2.840.113549.1.1.1",

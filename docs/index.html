@@ -295,7 +295,7 @@ footer a:hover { color: var(--signal); }
   <div>
     <h2>Two verdicts for every algorithm</h2>
     <p>Each algorithm is judged twice, once against the computers of today and once against a quantum computer. One score for both would hide which of them needs work now.</p>
-    <p>A longer RSA key does not help against a quantum computer. SHA-256 loses half its strength and keeps 128 bits, which is usually enough. MD5 is broken already, so it comes first in the plan.</p>
+    <p>An RSA key below 2048 bits is rated broken today, and a longer one does not help against a quantum computer. SHA-256 loses half its strength and keeps 128 bits, which is usually enough. MD5 is broken already, so it comes first in the plan.</p>
   </div>
   <table>
     <thead><tr><th>Algorithm</th><th>Today</th><th>Against a quantum computer</th></tr></thead>
@@ -325,7 +325,7 @@ footer a:hover { color: var(--signal); }
       <tr><td>3DES</td><td data-th="Found first in"><code>config/app.yaml:5</code></td><td data-th="Uses">2</td><td data-th="Risk">75</td><td data-th="Replace with"><span class="nb">AES-256-GCM</span></td></tr>
       <tr><td>DES</td><td data-th="Found first in"><code>config/app.yaml:5</code></td><td data-th="Uses">1</td><td data-th="Risk">74</td><td data-th="Replace with"><span class="nb">AES-256-GCM</span></td></tr>
       <tr><td>RC4</td><td data-th="Found first in"><code>config/app.yaml:5</code></td><td data-th="Uses">1</td><td data-th="Risk">74</td><td data-th="Replace with"><span class="nb">ChaCha20-Poly1305</span> or <span class="nb">AES-256-GCM</span></td></tr>
-      <tr><td>SSH configuration</td><td data-th="Found first in"><code>config/sshd_config:3</code></td><td data-th="Uses">3</td><td data-th="Risk">66</td><td data-th="Replace with"><span class="nb">rsa-sha2-512</span> and <span class="nb">ssh-ed25519</span> host keys with <span class="nb">sntrup761x25519-sha512</span> key exchange</td></tr>
+      <tr><td>RSA 1024</td><td data-th="Found first in"><code>src/keys.js:9</code></td><td data-th="Uses">1</td><td data-th="Risk">74</td><td data-th="Replace with"><span class="nb">ML-KEM-768</span> for key establishment, <span class="nb">ML-DSA-65</span> for signatures</td></tr>
     </tbody>
   </table>
   <p class="after">The whole report is there <a href="sample-report-en.html">in English</a> and <a href="sample-report-ar.html" hreflang="ar">in Arabic</a>, with <a href="sample-cbom.json">its inventory</a> and <a href="sample-scan.json">the raw scan</a>.</p>
@@ -336,7 +336,7 @@ footer a:hover { color: var(--signal); }
   <div class="reads">
     <div>
       <h3>Code and configuration</h3>
-      <p>41 rules look for broken hashes, old ciphers, ECB mode, short RSA and DH keys, fixed initialisation vectors, keys left in the code, weak randomness, low PBKDF2 counts, old TLS versions and certificate checks that are switched off. They know how the same cipher is spelled in Java, C#, Go, PHP, Ruby and Swift. Post quantum algorithms are recorded as well.</p>
+      <p>41 rules look for broken hashes, old ciphers, ECB mode, short RSA keys, DH, fixed initialisation vectors, keys left in the code, weak randomness, low PBKDF2 counts, old TLS versions and certificate checks that are switched off. They know how the same cipher is spelled in Java, C#, Go, PHP, Ruby and Swift. Post quantum algorithms are recorded as well.</p>
     </div>
     <div>
       <h3>Dependencies</h3>

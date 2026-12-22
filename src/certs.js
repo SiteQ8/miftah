@@ -189,6 +189,9 @@ export function gradePublicKey(publicKey) {
   return { name: type || 'unknown', severity: 'low', quantum: QUANTUM.UNKNOWN, advice: 'Unrecognised key type.' };
 }
 
+// The verdicts of today, the worst first.
+const WORST_FIRST = [CLASSICAL.BROKEN, CLASSICAL.WEAK, CLASSICAL.LEGACY, CLASSICAL.ACCEPTABLE, CLASSICAL.STRONG];
+
 export function describeCertificate(cert, source = null) {
   if (cert.parseError) {
     return { source, error: cert.parseError, severity: 'low' };
@@ -211,6 +214,11 @@ export function describeCertificate(cert, source = null) {
   const severity = [sig.severity, key.severity, expirySeverity]
     .sort((a, b) => order.indexOf(a) - order.indexOf(b))[0];
 
+  // A sound signature does not save a short key, nor the other way round.
+  const weakest = [sig, key]
+    .filter((part) => part.classical)
+    .sort((a, b) => WORST_FIRST.indexOf(a.classical) - WORST_FIRST.indexOf(b.classical))[0];
+
   return {
     source,
     subject: cert.subject,
@@ -228,7 +236,9 @@ export function describeCertificate(cert, source = null) {
     signature: sig,
     publicKey: key,
     severity,
-    quantum: key.quantum
+    classical: weakest.classical,
+    quantum: key.quantum,
+    advice: weakest.advice
   };
 }
 
