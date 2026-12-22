@@ -7,7 +7,7 @@
 import { PALETTE } from './timeline.js';
 import { VERSION } from './version.js';
 import { STRINGS } from './i18n.js';
-import { WAVES } from './roadmap.js';
+import { WAVES, TARGET, targetFor } from './roadmap.js';
 import { THEME, SANS, MONO, severityColour, verdictText, readableOn } from './theme.js';
 
 function escapeHtml(text) {
@@ -37,7 +37,7 @@ export function buildConsole(scan = null, options = {}) {
 <div class="vault">
   <header class="bar">
     <${brand[0]} class="brand"${brand[1]}>
-      <span class="wordmark">miftah</span>
+      <span class="wordmark">Miftah</span>
       <span class="wordmark-ar" lang="ar" dir="rtl">مفتاح</span>
     </${brand[0]}>
     <div class="bar-actions">
@@ -58,8 +58,9 @@ export function buildConsole(scan = null, options = {}) {
       <button type="button" id="parse">Read the pasted scan</button>
       <button type="button" id="sample2">Use the sample instead</button>
     </div>
-    <p id="error" class="error" hidden></p>
   </section>
+
+  <p id="error" class="error" role="alert" hidden></p>
 
   <div id="readout" hidden>
     <p class="sample-note" id="sampleNote" role="note" hidden>Demo data: the results shown here are hardcoded samples that only show how the tool works. Every brand, domain and organisation in them is fictional.</p>
@@ -86,7 +87,7 @@ export function buildConsole(scan = null, options = {}) {
           <option value="internet" selected>Reachable from the internet</option>
           <option value="partner">Partner network</option>
           <option value="internal">Internal only</option>
-          <option value="airgapped">Air gapped</option>
+          <option value="airgapped">Air-gapped</option>
         </select>
       </label>
     </div>
@@ -98,9 +99,9 @@ export function buildConsole(scan = null, options = {}) {
     <section class="figures" id="figures"></section>
 
     <nav class="tabs" role="tablist">
-      <button type="button" class="tab active" data-panel="inventory" role="tab">Inventory</button>
-      <button type="button" class="tab" data-panel="debt" role="tab">Findings</button>
-      <button type="button" class="tab" data-panel="roadmap" role="tab">Roadmap</button>
+      <button type="button" class="tab active" data-panel="inventory" role="tab" aria-selected="true">Inventory</button>
+      <button type="button" class="tab" data-panel="debt" role="tab" aria-selected="false">Findings</button>
+      <button type="button" class="tab" data-panel="roadmap" role="tab" aria-selected="false">Roadmap</button>
       <input type="search" id="search" placeholder="Filter by algorithm, file or rule" aria-label="Filter">
     </nav>
 
@@ -254,6 +255,9 @@ function assignWave(asset) {
   return 3;
 }
 
+var TARGET = ${JSON.stringify(TARGET)};
+${targetFor}
+
 var WAVES = ${JSON.stringify(WAVES.map(({ id, name, window, goal }) => ({ id, name, window, goal })))};
 
 function horizonSvg(mosca) {
@@ -280,17 +284,20 @@ function horizonSvg(mosca) {
 
   svg.push('<line x1="' + left + '" y1="' + axisY + '" x2="' + right + '" y2="' + axisY + '" stroke="' + C.axis + '"/>');
   var step = span > 18 ? 4 : span > 9 ? 2 : 1;
+  while ((step / span) * usable < 52) step *= 2; // two years never touch
   var year = Math.ceil(today);
   while ((mosca.crqcYear - year) % step) year += 1;
   for (; year - today <= span; year += step) {
     var tick = x(year - today);
     svg.push('<line x1="' + tick.toFixed(1) + '" y1="' + axisY + '" x2="' + tick.toFixed(1) + '" y2="' + (axisY + 5) + '" stroke="' + C.axis + '"/>');
-    svg.push(text(year, tick, axisY + 22, 12, C.axisText, 'middle'));
+    // the first year starts at the edge of the text and not outside it
+    var first = tick - left < 16;
+    svg.push(text(year, first ? left : tick, axisY + 22, 12, C.axisText, first ? 'start' : 'middle'));
   }
 
   var mig = between(0, migration);
   svg.push('<rect x="' + mig.x.toFixed(1) + '" y="' + barY + '" width="' + mig.w.toFixed(1) + '" height="' + barH + '" fill="' + C.migration + '"/>');
-  if (mig.w > 96) svg.push(text('Migration ' + migration, mig.x + mig.w / 2, barY + barH / 2 + 5, 14, C.onVault, 'middle', 500));
+  if (mig.w > 24) svg.push(text((mig.w > 96 ? 'Migration ' : '') + migration, mig.x + mig.w / 2, barY + barH / 2 + 5, 14, C.onVault, 'middle', 500));
 
   var safe = between(migration, splitAt);
   var labelled = false;
@@ -302,7 +309,7 @@ function horizonSvg(mosca) {
   if (mosca.deficit > 0 && secrecyEnd > splitAt) {
     var hot = between(splitAt, secrecyEnd);
     svg.push('<rect x="' + hot.x.toFixed(1) + '" y="' + barY + '" width="' + hot.w.toFixed(1) + '" height="' + barH + '" fill="' + C.exposed + '"/>');
-    var caption = 'Exposed ' + mosca.deficit + ' years';
+    var caption = 'Exposed ' + years(mosca.deficit);
     if (hot.w > 140) {
       svg.push(text(caption, hot.x + hot.w / 2, barY + barH / 2 + 5, 14, C.vault, 'middle', 600));
       if (!labelled) {
@@ -330,15 +337,20 @@ function horizonSvg(mosca) {
   return svg.join('');
 }
 
-function figure(value, label, headline) {
-  return '<div class="figure' + (headline ? ' headline' : '') + '"><span class="figure-value">' + esc(value) + '</span><span class="figure-label">' + esc(label) + '</span></div>';
+function years(n) { return n + (n === 1 ? ' year' : ' years'); }
+
+// of is what the value is counted out of, for a score
+function figure(value, label, of, headline) {
+  return '<div class="figure' + (headline ? ' headline' : '') + '"><span class="figure-value">' + esc(value) + (of ? '<small> / ' + of + '</small>' : '') + '</span><span class="figure-label">' + esc(label) + '</span></div>';
 }
 
 function riskColour(score) {
-  if (score >= 75) return C.alarm;
-  if (score >= 55) return C.alarmDeep;
-  if (score >= 30) return C.exposed;
-  return C.migration;
+  return SEVERITY_COLOUR[band(score)] || SEVERITY_COLOUR.low;
+}
+
+// AES-256-GCM is one word, so it does not break at its hyphens.
+function whole(text) {
+  return esc(text).replace(/[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+/g, '<span class="nb">$&</span>');
 }
 
 function matches(text) {
@@ -355,21 +367,21 @@ function renderInventory(estate) {
     var score = scored[asset.id] || { score: 0 };
     var verdict = VERDICT_COLOUR[asset.quantum] || VERDICT_COLOUR.unknown;
     return '<tr>'
-      + '<td><span class="asset-name">' + esc(asset.name) + '</span>' + (asset.note ? '<span class="asset-note">' + esc(asset.note) + '</span>' : '') + '</td>'
-      + '<td>' + esc(PRIMITIVE[asset.primitive] || asset.primitive) + '</td>'
-      + '<td>' + esc(asset.classical) + '</td>'
-      + '<td><strong style="color:' + verdict + '">' + esc(asset.quantum) + '</strong></td>'
-      + '<td><span class="risk"><span class="risk-track"><span class="risk-fill" style="width:' + score.score + '%;background:' + riskColour(score.score) + '"></span></span><span class="risk-value">' + score.score + '</span></span></td>'
-      + '<td class="num">' + (asset.occurrences ? asset.occurrences.length : 0) + '</td>'
-      + '<td>' + esc(asset.replacement || '') + '</td>'
+      + '<td class="line"><span class="asset-name">' + esc(asset.name) + '</span>' + (asset.note ? '<span class="asset-note">' + esc(asset.note) + '</span>' : '') + '</td>'
+      + '<td data-th="Primitive">' + esc(PRIMITIVE[asset.primitive] || asset.primitive) + '</td>'
+      + '<td data-th="Today">' + esc(asset.classical) + '</td>'
+      + '<td class="line" data-th="Against a quantum computer"><strong style="color:' + verdict + '">' + esc(asset.quantum) + '</strong></td>'
+      + '<td data-th="Risk"><span class="risk"><span class="risk-track"><span class="risk-fill" style="width:' + score.score + '%;background:' + riskColour(score.score) + '"></span></span><span class="risk-value">' + score.score + '</span></span></td>'
+      + '<td data-th="Uses">' + (asset.occurrences ? asset.occurrences.length : 0) + '</td>'
+      + '<td class="line" data-th="Replace with">' + whole(asset.replacement) + '</td>'
       + '</tr>';
   });
-  if (!rows.length) return '<p class="empty">Nothing matches that filter.</p>';
+  if (!rows.length) return '<p class="empty">No asset matches the filter.</p>';
   return '<table>'
     + '<colgroup><col class="c-asset"><col class="c-primitive"><col class="c-classical">'
     + '<col class="c-quantum"><col class="c-risk"><col class="c-uses"><col class="c-target"></colgroup>'
-    + '<thead><tr><th>Asset</th><th>Primitive</th><th>Classical</th><th>Quantum</th>'
-    + '<th>Risk</th><th class="num">Uses</th><th>Target</th></tr></thead>'
+    + '<thead><tr><th>Asset</th><th>Primitive</th><th>Today</th><th>Against a quantum computer</th>'
+    + '<th>Risk</th><th>Uses</th><th>Replace with</th></tr></thead>'
     + '<tbody>' + rows.join('') + '</tbody></table>';
 }
 
@@ -377,17 +389,18 @@ function renderDebt() {
   var findings = (state.scan.findings || []).filter(function (finding) {
     return finding.severity !== 'info' && matches(finding.title + ' ' + finding.file + ' ' + finding.rule);
   }).sort(function (a, b) { return (SEVERITY_WEIGHT[b.severity] || 0) - (SEVERITY_WEIGHT[a.severity] || 0); });
-  if (!findings.length) return '<p class="empty">No findings match that filter.</p>';
+  if (!findings.length) return '<p class="empty">No finding matches the filter.</p>';
   var rows = findings.slice(0, 400).map(function (finding) {
     var where = finding.line ? finding.file + ':' + finding.line : finding.file;
     return '<tr>'
       + '<td><span class="chip" style="background:' + (SEVERITY_COLOUR[finding.severity] || SEVERITY_FALLBACK.bg) + ';color:' + (SEVERITY_TEXT[finding.severity] || SEVERITY_FALLBACK.fg) + '">' + esc(finding.severity) + '</span></td>'
       + '<td><strong>' + esc(finding.title) + '</strong>' + (finding.detail ? '<span class="note">' + esc(finding.detail) + '</span>' : '') + '</td>'
-      + '<td><code>' + esc(where) + '</code></td>'
-      + '<td>' + esc(finding.advice) + '</td>'
+      + '<td class="line"><code>' + esc(where) + '</code></td>'
+      + '<td class="line">' + whole(finding.advice) + '</td>'
       + '</tr>';
   });
-  return '<table><thead><tr><th>Severity</th><th>Finding</th><th>Location</th><th>Advice</th></tr></thead><tbody>' + rows.join('') + '</tbody></table>';
+  return '<table><colgroup><col class="c-sev"><col class="c-what"><col class="c-where"><col class="c-adv"></colgroup>'
+    + '<thead><tr><th>Severity</th><th>Finding</th><th>Location</th><th>Advice</th></tr></thead><tbody>' + rows.join('') + '</tbody></table>';
 }
 
 function renderRoadmap(estate) {
@@ -402,9 +415,10 @@ function renderRoadmap(estate) {
   return buckets.map(function (bucket) {
     bucket.items.sort(function (a, b) { return b.score - a.score; });
     var body = bucket.items.length
-      ? '<table><thead><tr><th>From</th><th>To</th><th class="num">Risk</th><th class="num">Uses</th></tr></thead><tbody>'
+      ? '<table><colgroup><col class="c-from"><col class="c-to"><col class="c-num"><col class="c-num"></colgroup>'
+        + '<thead><tr><th>Asset</th><th>Replace with</th><th>Risk</th><th>Uses</th></tr></thead><tbody>'
         + bucket.items.map(function (item) {
-            return '<tr><td>' + esc(item.asset.name) + '</td><td>' + esc(item.asset.quantum === 'resistant' ? 'no change needed' : (item.asset.replacement || 'review by hand')) + '</td><td class="num">' + item.score + '</td><td class="num">' + (item.asset.occurrences ? item.asset.occurrences.length : 0) + '</td></tr>';
+            return '<tr><td class="line"><strong>' + esc(item.asset.name) + '</strong></td><td class="line" data-th="Replace with">' + whole(targetFor(item.asset)) + '</td><td data-th="Risk">' + item.score + '</td><td data-th="Uses">' + (item.asset.occurrences ? item.asset.occurrences.length : 0) + '</td></tr>';
           }).join('')
         + '</tbody></table>'
       : '<p class="empty">Nothing in this wave.</p>';
@@ -420,11 +434,11 @@ function render() {
 
   var severe = (state.scan.findings || []).filter(function (f) { return f.severity === 'critical' || f.severity === 'high'; }).length;
   document.getElementById('figures').innerHTML =
-    figure(estate.readiness, 'Post quantum readiness', true)
+    figure(estate.readiness, 'Post quantum readiness', 100, true)
     + figure(estate.counts.needsMigration, 'Assets needing migration')
     + figure(estate.counts.assets, 'Cryptographic assets')
     + figure(severe, 'Critical and high findings')
-    + figure(estate.peakRisk, 'Highest asset risk');
+    + figure(estate.peakRisk, 'Highest asset risk', 100);
 
   var mosca = estate.mosca;
   var deficit = document.getElementById('deficit');
@@ -443,8 +457,8 @@ function render() {
   var verdict = document.getElementById('verdict');
   verdict.className = 'verdict ' + (estate.mosca.breached ? 'breached' : 'clear');
   verdict.textContent = estate.mosca.breached
-    ? 'Secrecy and migration together run ' + estate.mosca.deficit + ' years past the quantum computer, so traffic recorded today can be read while it still matters.'
-    : 'Secrecy and migration together end ' + Math.abs(estate.mosca.deficit) + ' years before the quantum computer is assumed to exist, and that margin shrinks every year the migration waits.';
+    ? 'Secrecy and migration together run ' + years(estate.mosca.deficit) + ' past the quantum computer, so traffic recorded today can be read while it still matters.'
+    : 'Secrecy and migration together end ' + years(Math.abs(estate.mosca.deficit)) + ' before the quantum computer is assumed to exist, and that margin shrinks every year the migration waits.';
 
   document.getElementById('inventory').innerHTML = renderInventory(estate);
   document.getElementById('debt').innerHTML = renderDebt();
@@ -464,6 +478,7 @@ function load(data, sample) {
   if (!Array.isArray(scan.assets)) scan.assets = [];
   if (!Array.isArray(scan.findings)) scan.findings = [];
   state.scan = scan;
+  document.getElementById('error').hidden = true;
   document.getElementById('sampleNote').hidden = !sample;
   showReport();
   render();
@@ -503,8 +518,10 @@ function bind() {
 
   Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (tab) {
     tab.addEventListener('click', function () {
-      Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (other) { other.classList.remove('active'); });
-      tab.classList.add('active');
+      Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (other) {
+        other.classList.toggle('active', other === tab);
+        other.setAttribute('aria-selected', String(other === tab));
+      });
       state.panel = tab.getAttribute('data-panel');
       ['inventory', 'debt', 'roadmap'].forEach(function (name) {
         document.getElementById(name).hidden = name !== state.panel;
@@ -514,13 +531,16 @@ function bind() {
 
   var file = document.getElementById('file');
   document.getElementById('load').addEventListener('click', function () { file.click(); });
-  file.addEventListener('change', function () {
-    if (!file.files || !file.files[0]) return;
+  function read(chosen) {
     var reader = new FileReader();
     reader.onload = function () {
-      try { load(String(reader.result)); } catch (error) { fail(error.message); }
+      try { load(String(reader.result)); } catch (error) { fail(chosen.name + ' is not a scan result. ' + error.message); }
     };
-    reader.readAsText(file.files[0]);
+    reader.readAsText(chosen);
+  }
+  file.addEventListener('change', function () {
+    if (file.files && file.files[0]) read(file.files[0]);
+    file.value = '';
   });
 
   document.getElementById('parse').addEventListener('click', function () {
@@ -551,12 +571,7 @@ function bind() {
   });
   document.addEventListener('drop', function (event) {
     var dropped = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
-    if (!dropped) return;
-    var reader = new FileReader();
-    reader.onload = function () {
-      try { load(String(reader.result)); } catch (error) { fail(error.message); }
-    };
-    reader.readAsText(dropped);
+    if (dropped) read(dropped);
   });
 }
 
@@ -566,7 +581,7 @@ function sampleScan() {
     filesScanned: 42,
     findings: [
       { rule: 'MFT-H002', title: 'SHA-1 in use', severity: 'high', file: 'src/sign.js', line: 18, advice: 'Replace with SHA-256.', algorithm: 'SHA-1' },
-      { rule: 'MFT-K001', title: 'Hard coded secret', severity: 'critical', file: 'config/app.yaml', line: 7, advice: 'Move to a KMS and rotate.' },
+      { rule: 'MFT-K001', title: 'Hardcoded secret', severity: 'critical', file: 'config/app.yaml', line: 7, advice: 'Move to a KMS and rotate.' },
       { rule: 'MFT-A003', title: 'ECDH key agreement', severity: 'high', file: 'src/tls.js', line: 44, advice: 'Move to X25519MLKEM768.', algorithm: 'ECDH' }
     ],
     assets: [
@@ -781,7 +796,7 @@ select {
 
 .dragging { outline: 2px dashed var(--signal); outline-offset: -8px; }
 
-.error { color: var(--alarm); margin-top: 12px; }
+.error { max-width: 1240px; margin: 0 auto 20px; color: var(--alarm); }
 
 /* the tables */
 
@@ -795,8 +810,9 @@ select {
   margin-bottom: 28px;
 }
 
-.figure { display: grid; gap: 2px; padding: 24px 0; }
+.figure { display: grid; gap: 2px; align-content: start; padding: 24px 0; }
 .figure-value { font-size: 28px; font-weight: 600; line-height: 1.2; }
+.figure-value small { font-size: 15px; font-weight: 400; color: var(--slate); }
 .figure-label { font-size: 14px; color: var(--slate); }
 
 .tabs {
@@ -848,6 +864,7 @@ th {
   font-weight: 600;
   color: var(--slate);
   padding: 0 14px 10px 0;
+  vertical-align: bottom;
   border-bottom: 1px solid var(--paper-line);
 }
 
@@ -857,7 +874,8 @@ tbody tr:hover { background: var(--paper-raised); }
 
 .asset-name { font-weight: 600; }
 .asset-note, .note { display: block; color: var(--slate); font-size: 14px; margin-top: 3px; max-width: 46ch; }
-.num { white-space: nowrap; }
+.nb { white-space: nowrap; }
+code { overflow-wrap: anywhere; }
 .mono { font-family: var(--mono); font-size: 13px; color: var(--slate); }
 
 .chip { display: inline-block; padding: 2px 9px; font-size: 13px; font-weight: 600; white-space: nowrap; }
@@ -875,6 +893,13 @@ table { table-layout: fixed; }
 #inventory col.c-risk { width: 11%; }
 #inventory col.c-uses { width: 6%; }
 #inventory col.c-target { width: 20%; }
+#debt col.c-sev { width: 9%; }
+#debt col.c-what { width: 27%; }
+#debt col.c-where { width: 22%; }
+#debt col.c-adv { width: 42%; }
+.wave col.c-from { width: 28%; }
+.wave col.c-to { width: 52%; }
+.wave col.c-num { width: 10%; }
 
 .wave { margin-bottom: 34px; }
 .wave h3 { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
@@ -884,12 +909,24 @@ table { table-layout: fixed; }
 .panel h2 { font-size: 21px; font-weight: 600; margin: 0 0 6px; }
 .panel > p { color: var(--slate); max-width: 68ch; margin: 0 0 18px; }
 
+/* Where a table does not fit, a row is written as a block, under its first cell. */
+@media (max-width: 860px) {
+  table, tbody { display: block; }
+  thead, colgroup { display: none; }
+  .wave table { border-top: 1px solid var(--ink); }
+  tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 20px; padding: 14px 0; border-bottom: 1px solid var(--paper-line); }
+  td { flex: 0 1 auto; padding: 0; border: 0; }
+  td:empty { display: none; }
+  td.line { flex: 1 0 100%; min-width: 0; }
+  td[data-th]::before { content: attr(data-th) ": "; color: var(--slate); }
+  #debt td:nth-child(2) { flex: 1 1 0; min-width: 60%; }
+  .asset-note, .note { max-width: none; }
+}
+
 @media (max-width: 620px) {
   .vault { padding: 0 18px 30px; }
   #app { padding: 0 18px 60px; }
-  #search { margin-left: 0; width: 100%; }
-  .panel { overflow-x: auto; }
-  table { min-width: 720px; }
+  #search { margin: 12px 0; width: 100%; min-width: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

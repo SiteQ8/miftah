@@ -50,19 +50,19 @@ export const LIBRARIES = {
       provides: ['AES', 'RSA'],
       classical: CLASSICAL.BROKEN,
       severity: 'high',
-      advice: 'Unmaintained since 2014 with unfixed vulnerabilities. Replace with pycryptodome, which is a drop in, or with cryptography.'
+      advice: 'Unmaintained since 2014 with unfixed vulnerabilities. Replace with pycryptodome, which is a drop-in replacement, or with cryptography.'
     }),
     pycryptodome: LIB({ provides: ['AES', 'RSA', 'ECC'], advice: 'Maintained successor to pycrypto. Asymmetric use is still quantum exposed.' }),
     cryptography: LIB({ provides: ['AES', 'RSA', 'ECC', 'X509'], advice: 'The right default for Python. Watch for post quantum support arriving in the OpenSSL it links against.' }),
     pyopenssl: LIB({ provides: ['TLS', 'X509'], severity: 'low', advice: 'Largely superseded by cryptography for new work.' }),
-    paramiko: LIB({ provides: ['SSH'], advice: 'Check which key exchange algorithms it negotiates. Post quantum SSH key exchange needs an explicit opt in.' }),
+    paramiko: LIB({ provides: ['SSH'], advice: 'Check which key exchange algorithms it negotiates. Post quantum SSH key exchange has to be switched on explicitly.' }),
     rsa: LIB({ provides: ['RSA'], severity: 'low', advice: 'A pure Python RSA, so slow and hard to make constant time. Prefer cryptography.' }),
-    ecdsa: LIB({ provides: ['ECDSA'], severity: 'low', advice: 'A pure Python implementation with a documented lack of side channel resistance. Prefer cryptography.' }),
+    ecdsa: LIB({ provides: ['ECDSA'], severity: 'low', advice: 'A pure Python implementation with a documented lack of side-channel resistance. Prefer cryptography.' }),
     pyjwt: LIB({ provides: ['HMAC', 'RSA'], severity: 'low', advice: 'Pass the algorithms argument when decoding. Without it, the token chooses.' }),
     passlib: LIB({ provides: ['bcrypt', 'PBKDF2'], quantum: QUANTUM.WEAKENED, advice: 'Fine. Prefer Argon2id for new schemes.' }),
     pynacl: LIB({ provides: ['X25519', 'Ed25519'], advice: 'A good classical stack, quantum exposed on the curve.' }),
     m2crypto: LIB({ provides: ['RSA', 'X509'], classical: CLASSICAL.LEGACY, severity: 'medium', advice: 'Thinly maintained. Move to cryptography.' }),
-    'liboqs-python': LIB({ provides: ['ML-KEM', 'ML-DSA'], quantum: QUANTUM.RESISTANT, advice: 'Post quantum work already under way here. Confirm it is the standardised parameter sets rather than a legacy round three name.' })
+    'liboqs-python': LIB({ provides: ['ML-KEM', 'ML-DSA'], quantum: QUANTUM.RESISTANT, advice: 'Post quantum work already under way here. Confirm it is the standardised parameter sets rather than a legacy round-three name.' })
   },
 
   go: {
@@ -93,7 +93,7 @@ export const LIBRARIES = {
   cargo: {
     ring: LIB({ provides: ['AES', 'ECDSA', 'X25519'], advice: 'A sound classical stack. Curves remain quantum exposed.' }),
     rustls: LIB({ provides: ['TLS'], advice: 'Check whether the hybrid X25519MLKEM768 group is enabled in the version pinned.' }),
-    'md-5': LIB({ provides: ['MD5'], classical: CLASSICAL.BROKEN, severity: 'high', advice: 'A broken hash. Replace with sha2 unless it is a non security checksum, and say so if it is.' }),
+    'md-5': LIB({ provides: ['MD5'], classical: CLASSICAL.BROKEN, severity: 'high', advice: 'A broken hash. Replace with sha2 unless it is only a checksum, and say so if it is.' }),
     sha1: LIB({ provides: ['SHA-1'], classical: CLASSICAL.BROKEN, severity: 'high', advice: 'A broken hash. Replace with sha2.' }),
     'pqcrypto': LIB({ provides: ['ML-KEM', 'ML-DSA'], quantum: QUANTUM.RESISTANT, advice: 'Post quantum work already under way here.' })
   },

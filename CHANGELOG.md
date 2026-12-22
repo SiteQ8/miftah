@@ -6,3 +6,11 @@
 - The numbers move with it. RSA 1024 in the sample estate goes from a risk of 46 to 74 and from wave 2 of the plan to wave 0, and a key of 3072 bits or more loses a few points of risk.
 - An RSA certificate is listed by the length of its key, such as RSA 2048, and no longer under RSA without a length. That can add an asset to the inventory and take a point off the readiness.
 - A comparison with a scan of 0.10.3 or earlier can therefore show a change, or fail with `--fail-on`, although the code is the same. Scan the older state again first.
+- The report can be read on a phone, where each row of a table becomes a small block, and it prints on A4 with nothing cut. The Arabic one no longer breaks a word in two.
+- The console names the same replacement for an asset as the report does. It used to say "review by hand" where the report had an answer.
+- A file that is not a scan says so in the console, also when a scan is open already.
+- The deepest red is now critical and the bright one is high. It was the other way round.
+- The first action of the plan counts everything it leaves out: five names and how many more.
+- The Arabic is edited again, and its nouns follow their numbers: 5 أيام and 11 يوما.
+- The body of a certificate or a key is no longer searched for the names of algorithms. About one certificate in three hundred spelled RC4 or 3DES by chance and was reported for it.
+- 209 tests.

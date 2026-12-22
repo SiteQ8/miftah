@@ -201,7 +201,7 @@ test('an undersized RSA certificate is graded on the modulus', () => {
   // The digest is sound, so the verdict and the advice have to come from the key.
   assert.equal(described.signature.classical, 'strong');
   assert.equal(described.classical, 'broken');
-  assert.match(described.advice, /2048 bit floor/);
+  assert.match(described.advice, /floor of 2048 bits/);
 });
 
 test('an elliptic curve certificate is recognised with its curve', () => {

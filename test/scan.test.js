@@ -77,6 +77,17 @@ test('RSA modulus size changes the verdict of today', () => {
   assert.equal(verdict('from cryptography.hazmat.primitives.asymmetric import rsa'), 'acceptable', 'no size, no other verdict');
 });
 
+test('the body of a certificate does not name an algorithm', () => {
+  const pem = [
+    '-----BEGIN CERTIFICATE-----',
+    'lousgneErI1N1QuLL25gLvX8JkhQyqt8BW4aYi6dm/rC49C0zCEl/RC4/ojBndU7',
+    'MIICDDCCAXWgAwIBAgIUeCK3GadzV+3DES+UxewuLhtdeakwDQYJKoZIhvcNAQEL',
+    '-----END CERTIFICATE-----'
+  ].join('\n');
+  assert.deepEqual(scanText(pem, 'service.pem').map((f) => f.title), []);
+  assert.equal(scanText('ssl_ciphers RC4:3DES;', 'nginx.conf').length, 2);
+});
+
 test('a hard coded secret is caught but an environment reference is not', () => {
   const literal = scanText('const apiKey = "aVeryLongLookingSecretValue123";', 'a.js');
   assert.equal(literal.filter((f) => f.rule === 'MFT-K001').length, 1);

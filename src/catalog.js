@@ -102,7 +102,7 @@ const ASYMMETRIC = {
     quantum: QUANTUM.BROKEN,
     functions: ['sign', 'verify'],
     oid: '1.2.840.10045.4.3.2',
-    replacement: 'ML-DSA-65, or SLH-DSA where a conservative hash based signature is wanted',
+    replacement: 'ML-DSA-65, or SLH-DSA where a conservative hash-based signature is wanted',
     note: 'Elliptic curve discrete log.'
   }),
   ED25519: entry('Ed25519', {
@@ -158,7 +158,7 @@ const POST_QUANTUM = {
     nistLevel: 1,
     functions: ['encapsulate', 'decapsulate', 'keygen'],
     oid: '2.16.840.1.101.3.4.4.1',
-    note: 'FIPS 203. Module lattice key encapsulation.'
+    note: 'FIPS 203. Module-lattice key encapsulation.'
   }),
   'ML-KEM-768': entry('ML-KEM-768', {
     primitive: PRIMITIVE.KEM,
@@ -212,7 +212,7 @@ const POST_QUANTUM = {
     nistLevel: 3,
     functions: ['sign', 'verify', 'keygen'],
     oid: '2.16.840.1.101.3.4.3.20',
-    note: 'FIPS 205. Hash based, so it rests on the smallest set of assumptions. Large signatures.'
+    note: 'FIPS 205. Hash-based, so it rests on the smallest set of assumptions. Large signatures.'
   }),
   'FN-DSA': entry('FN-DSA', {
     primitive: PRIMITIVE.SIGNATURE,
@@ -220,7 +220,7 @@ const POST_QUANTUM = {
     quantum: QUANTUM.RESISTANT,
     nistLevel: 1,
     functions: ['sign', 'verify', 'keygen'],
-    note: 'Falcon. Draft FIPS 206. Compact signatures, delicate floating point implementation.'
+    note: 'Falcon. Draft FIPS 206. Compact signatures, delicate floating-point implementation.'
   }),
   XMSS: entry('XMSS', {
     primitive: PRIMITIVE.SIGNATURE,
@@ -228,7 +228,7 @@ const POST_QUANTUM = {
     quantum: QUANTUM.RESISTANT,
     nistLevel: 5,
     functions: ['sign', 'verify'],
-    note: 'SP 800 208. Stateful. Suitable for firmware signing where state can be held.'
+    note: 'SP 800-208. Stateful. Suitable for firmware signing where state can be held.'
   }),
   LMS: entry('LMS', {
     primitive: PRIMITIVE.SIGNATURE,
@@ -236,7 +236,7 @@ const POST_QUANTUM = {
     quantum: QUANTUM.RESISTANT,
     nistLevel: 5,
     functions: ['sign', 'verify'],
-    note: 'SP 800 208. Stateful hash based signature.'
+    note: 'SP 800-208. Stateful hash-based signature.'
   }),
   HQC: entry('HQC', {
     primitive: PRIMITIVE.KEM,
@@ -244,7 +244,7 @@ const POST_QUANTUM = {
     quantum: QUANTUM.RESISTANT,
     nistLevel: 3,
     functions: ['encapsulate', 'decapsulate'],
-    note: 'Code based backup KEM selected by NIST in 2025.'
+    note: 'Code-based backup KEM selected by NIST in 2025.'
   }),
   'CLASSIC-MCELIECE': entry('Classic McEliece', {
     primitive: PRIMITIVE.KEM,
@@ -252,7 +252,7 @@ const POST_QUANTUM = {
     quantum: QUANTUM.RESISTANT,
     nistLevel: 5,
     functions: ['encapsulate', 'decapsulate'],
-    note: 'Code based. Very large public keys, very small ciphertexts.'
+    note: 'Code-based. Very large public keys, very small ciphertexts.'
   }),
   X25519MLKEM768: entry('X25519MLKEM768', {
     primitive: PRIMITIVE.COMBINER,
@@ -299,7 +299,7 @@ const SYMMETRIC = {
     quantum: QUANTUM.RESISTANT,
     nistLevel: 5,
     functions: ['encrypt', 'decrypt'],
-    note: '256 bit key, so Grover leaves 128 bits.'
+    note: '256-bit key, so Grover leaves 128 bits.'
   }),
   '3DES': entry('3DES', {
     primitive: PRIMITIVE.BLOCK_CIPHER,
@@ -308,7 +308,7 @@ const SYMMETRIC = {
     functions: ['encrypt', 'decrypt'],
     oid: '1.2.840.113549.3.7',
     replacement: 'AES-256-GCM',
-    note: 'Sweet32 birthday attack on the 64 bit block. Disallowed by NIST SP 800 131A after 2023.'
+    note: 'Sweet32 birthday attack on the 64-bit block. Disallowed by NIST SP 800-131A after 2023.'
   }),
   DES: entry('DES', {
     primitive: PRIMITIVE.BLOCK_CIPHER,
@@ -317,7 +317,7 @@ const SYMMETRIC = {
     functions: ['encrypt', 'decrypt'],
     oid: '1.3.14.3.2.7',
     replacement: 'AES-256-GCM',
-    note: '56 bit key. Brute forced in hours on commodity hardware.'
+    note: '56-bit key. Found by brute force in hours on ordinary hardware.'
   }),
   RC4: entry('RC4', {
     primitive: PRIMITIVE.STREAM_CIPHER,
@@ -340,7 +340,7 @@ const SYMMETRIC = {
     quantum: QUANTUM.BROKEN,
     functions: ['encrypt', 'decrypt'],
     replacement: 'AES-256-GCM',
-    note: '64 bit block, so it is exposed to Sweet32.'
+    note: '64-bit block, so it is exposed to Sweet32.'
   }),
   IDEA: entry('IDEA', {
     primitive: PRIMITIVE.BLOCK_CIPHER,
@@ -362,7 +362,7 @@ const SYMMETRIC = {
     quantum: QUANTUM.WEAKENED,
     nistLevel: 1,
     functions: ['encrypt', 'decrypt'],
-    note: '128 bit key. Chinese national standard.'
+    note: '128-bit key. Chinese national standard.'
   })
 };
 
@@ -389,7 +389,7 @@ const HASH = {
     functions: ['digest'],
     oid: '1.2.840.113549.2.5',
     replacement: 'SHA-256 for integrity, Argon2id or scrypt for passwords',
-    note: 'Chosen prefix collisions cost seconds. Never acceptable for signatures or certificates.'
+    note: 'Chosen-prefix collisions cost seconds. Never acceptable for signatures or certificates.'
   }),
   'SHA-1': entry('SHA-1', {
     primitive: PRIMITIVE.HASH,
@@ -536,7 +536,7 @@ const MAC_KDF = {
     classical: CLASSICAL.STRONG,
     quantum: QUANTUM.RESISTANT,
     functions: ['keyderive'],
-    note: 'Memory hard. The preferred password KDF.'
+    note: 'Memory-hard. The preferred password KDF.'
   }),
   SCRYPT: entry('scrypt', {
     primitive: PRIMITIVE.KDF,

@@ -165,7 +165,7 @@ test('an asset name and its note do not run together', { skip: !JSDOM && 'jsdom 
     assert.equal(note.previousElementSibling.className, 'asset-name');
   }
   const styles = buildConsole(scan);
-  assert.match(styles, /\.asset-note\s*\{[^}]*display:\s*block/, 'the note is not on its own line');
+  assert.match(styles, /\.asset-note\b[^{}]*\{[^}]*display:\s*block/, 'the note is not on its own line');
   window.close();
 });
 
@@ -210,5 +210,21 @@ test('the inventory table declares its column widths', { skip: !JSDOM && 'jsdom 
   const headers = window.document.querySelectorAll('#inventory thead th');
   assert.equal(cols.length, headers.length, 'the column widths and the headers disagree');
   assert.ok(cols.length >= 7);
+  window.close();
+});
+
+test('a file that is not a scan says so, also after a scan is open', { skip: !JSDOM && 'jsdom is not installed' }, async () => {
+  const dom = new JSDOM(buildConsole(scan), { runScripts: 'dangerously', pretendToBeVisual: true });
+  const { window } = dom;
+  await new Promise((resolve) => setTimeout(resolve, 30));
+
+  const drop = new window.Event('drop');
+  drop.dataTransfer = { files: [new window.File(['not json'], 'notes.txt')] };
+  window.document.dispatchEvent(drop);
+  await new Promise((resolve) => setTimeout(resolve, 60));
+
+  const error = window.document.getElementById('error');
+  assert.match(error.textContent, /^notes\.txt is not a scan result\./);
+  for (let box = error; box; box = box.parentElement) assert.ok(!box.hidden, 'the message sits in a hidden part of the page');
   window.close();
 });

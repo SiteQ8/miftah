@@ -423,7 +423,7 @@ test('a short key in a certificate is broken today, whatever signed it', async (
   const scan = scanTree(dir);
   const verdicts = Object.fromEntries(scan.findings.filter((f) => f.rule === 'MFT-X002').map((f) => [f.file, f]));
   assert.equal(verdicts['cert1024.pem'].classical, 'broken');
-  assert.match(verdicts['cert1024.pem'].advice, /2048 bit floor/);
+  assert.match(verdicts['cert1024.pem'].advice, /floor of 2048 bits/);
   assert.equal(verdicts['cert2048.pem'].classical, 'acceptable');
 
   // The size is part of the asset, so the short key is not hidden among the others.

@@ -9,6 +9,7 @@
 // alarm colour: traffic recorded today can be read in those years.
 
 import { THEME, SANS, SANS_AR, readableOn } from './theme.js';
+import { years as countYears } from './i18n.js';
 
 export const PALETTE = {
   ink: THEME.ink,
@@ -126,20 +127,23 @@ export function horizonStrip(mosca, options = {}) {
     `<text x="${Number(tx).toFixed(1)}" y="${ty}" font-family="${font}"${dirAttr} font-size="${size}"${weight ? ` font-weight="${weight}"` : ''} fill="${fill}" text-anchor="${anchor || 'start'}" style="font-variant-numeric:tabular-nums">${escapeText(value)}</text>`;
 
   parts.push(`<line x1="${left}" y1="${axisY}" x2="${right}" y2="${axisY}" stroke="${surface.axis}" stroke-width="1"/>`);
-  const step = span > 18 ? 4 : span > 9 ? 2 : 1;
+  let step = span > 18 ? 4 : span > 9 ? 2 : 1;
+  while ((step / span) * usable < 52) step *= 2; // two years never touch
   let year = Math.ceil(today);
   while ((horizonYear - year) % step) year += 1;
   for (; year - today <= span; year += step) {
     const tick = x(year - today);
     parts.push(`<line x1="${tick.toFixed(1)}" y1="${axisY}" x2="${tick.toFixed(1)}" y2="${axisY + 5}" stroke="${surface.axis}" stroke-width="1"/>`);
-    parts.push(text(year, tick, axisY + 22, 12, surface.axisText, 'middle'));
+    // the first year starts at the edge of the text and not outside it
+    const first = Math.abs(tick - (rtl ? right : left)) < 16;
+    parts.push(text(year, first ? (rtl ? right : left) : tick, axisY + 22, 12, surface.axisText, first ? 'start' : 'middle'));
   }
 
   const migBox = between(0, migration);
   if (migBox.width > 0) {
     parts.push(`<rect x="${migBox.x.toFixed(1)}" y="${barY}" width="${migBox.width.toFixed(1)}" height="${barH}" fill="${surface.migration}"/>`);
-    if (migBox.width > 96) {
-      parts.push(text(`${labels.migration} ${migration}`, migBox.x + migBox.width / 2, barY + barH / 2 + 5, 14, surface.migrationText, 'middle', 500));
+    if (migBox.width > 24) {
+      parts.push(text(migBox.width > 96 ? `${labels.migration} ${migration}` : migration, migBox.x + migBox.width / 2, barY + barH / 2 + 5, 14, surface.migrationText, 'middle', 500));
     }
   }
 
@@ -156,7 +160,7 @@ export function horizonStrip(mosca, options = {}) {
   if (exposed && secrecyEnd > splitAt) {
     const hot = between(splitAt, secrecyEnd);
     parts.push(`<rect x="${hot.x.toFixed(1)}" y="${barY}" width="${hot.width.toFixed(1)}" height="${barH}" fill="${surface.exposed}"/>`);
-    const caption = `${labels.exposed} ${mosca.deficit} ${options.yearWord || 'years'}`;
+    const caption = `${labels.exposed} ${countYears(rtl ? 'ar' : 'en', mosca.deficit)}`;
     if (hot.width > 140) {
       parts.push(text(caption, hot.x + hot.width / 2, barY + barH / 2 + 5, 14, surface.exposedText, 'middle', 600));
       // The safe sliver was too narrow to name, so name the whole secrecy span

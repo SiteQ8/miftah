@@ -84,7 +84,7 @@ export function gradeSignature(name) {
       classical: CLASSICAL.BROKEN,
       quantum: QUANTUM.BROKEN,
       severity: 'critical',
-      advice: 'An MD5 signed certificate can be forged. Reissue immediately.'
+      advice: 'A certificate signed with MD5 can be forged. Reissue immediately.'
     };
   }
   if (/sha1|sha-1/.test(lower)) {
@@ -143,7 +143,7 @@ export function gradePublicKey(publicKey) {
       quantum: QUANTUM.BROKEN,
       severity: bits < 2048 ? grade.severity : 'medium',
       advice: bits < 2048
-        ? 'Below the 2048 bit floor. Reissue now, then plan the move to ML-DSA-65.'
+        ? 'Below the floor of 2048 bits. Reissue now, then plan the move to ML-DSA-65.'
         : 'Classically sound. Shor recovers this key once a quantum computer of the right size exists.'
     };
   }

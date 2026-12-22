@@ -2,9 +2,9 @@
 // One assembled model, two renderers. Markdown for the pull request and the
 // ticket, HTML for the person who has to present it.
 
-import { t, STRINGS } from './i18n.js';
+import { t, years, STRINGS } from './i18n.js';
 import { arabic } from './arabic.js';
-import { scoreEstate } from './risk.js';
+import { scoreEstate, band } from './risk.js';
 import { buildRoadmap } from './roadmap.js';
 import { runChecklist } from './agility.js';
 import { horizonStrip } from './timeline.js';
@@ -44,7 +44,9 @@ function asHtml(text, locale) {
   const value = String(text ?? '');
   if (/^miftah /.test(value)) return `<code>${escapeHtml(value)}</code>`;
   // AES-256-GCM is one word, so it does not break at its hyphens.
-  const html = escapeHtml(value).replace(/[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+/g, '<span class="nb">$&</span>');
+  const html = escapeHtml(value)
+    .replace(/(^|\s)(--[a-z][a-z-]*)/g, '$1<code>$2</code>')
+    .replace(/(?<![\w-])[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+/g, '<span class="nb">$&</span>');
   return locale === 'ar' && value && !/[\u0600-\u06ff]/.test(value) ? `<bdi dir="ltr">${html}</bdi>` : html;
 }
 
@@ -94,8 +96,8 @@ export function toMarkdown(model, locale = 'en') {
   out.push('');
   const mosca = estate.mosca;
   out.push(mosca.breached
-    ? L('moscaBreached', { deficit: mosca.deficit })
-    : L('moscaClear', { slack: Math.abs(mosca.deficit) }));
+    ? L('moscaBreached', { deficit: years(locale, mosca.deficit) })
+    : L('moscaClear', { slack: years(locale, Math.abs(mosca.deficit)) }));
   out.push('');
   out.push(`| | ${L('years')} |`);
   out.push(`| --- | --- |`);
@@ -210,27 +212,27 @@ function quantumWord(label, verdict) {
   return `<strong class="verdict-word" style="color:${verdictText(verdict)}">${escapeHtml(label)}</strong>`;
 }
 
-function table(headers, rows, align = [], cols = []) {
-  const group = cols.length
-    ? `<colgroup>${cols.map((c) => `<col class="${c}">`).join('')}</colgroup>`
-    : '';
-  const head = headers.map((h, i) => `<th${align[i] ? ` class="${align[i]}"` : ''}>${escapeHtml(h)}</th>`).join('');
-  const body = rows
-    .map((row) => `<tr>${row.map((cell, i) => `<td${align[i] ? ` class="${align[i]}"` : ''}>${cell}</td>`).join('')}</tr>`)
-    .join('\n');
-  return `<div class="scroll"><table>${group}<thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+// A column is [heading, class, what its cell does on a phone]. There a row is
+// written as a small block: 'line' gives the cell a line of its own, 'named' puts
+// the heading before it.
+function table(columns, rows) {
+  const group = columns.map(([, name]) => `<col class="${name}">`).join('');
+  const head = columns.map(([heading]) => `<th>${escapeHtml(heading)}</th>`).join('');
+  const cell = (value, [heading, , phone = '']) => {
+    const named = phone.includes('named') ? ` data-th="${escapeHtml(heading)}"` : '';
+    return `<td${phone.includes('line') ? ' class="line"' : ''}${named}>${value}</td>`;
+  };
+  const body = rows.map((row) => `<tr>${row.map((value, i) => cell(value, columns[i])).join('')}</tr>`).join('\n');
+  return `<table><colgroup>${group}</colgroup><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
 }
+
+const outOf100 = (score) => `<bdi dir="ltr"><strong>${score}</strong><small> / 100</small></bdi>`;
 
 const SEVERITY_ORDER = { critical: 0, high: 1, medium: 2, low: 3, info: 4 };
 
 // A bar that is always the same colour tells you only the length. This tells you
 // the band at a glance.
-function riskColour(score) {
-  if (score >= 75) return THEME.alarm;
-  if (score >= 55) return THEME.alarmDeep;
-  if (score >= 30) return THEME.signal;
-  return THEME.steel;
-}
+const riskColour = (score) => severityColour(band(score) === 'none' ? 'low' : band(score));
 
 export function toHtml(model, locale = 'en') {
   const L = (key, vars) => t(locale, key, vars);
@@ -246,7 +248,6 @@ export function toHtml(model, locale = 'en') {
     width,
     inset: 16,
     rtl: dir === 'rtl',
-    yearWord: L('years'),
     labels: {
       migration: L('migrationTime'),
       shelf: L('shelfLife'),
@@ -298,7 +299,7 @@ export function toHtml(model, locale = 'en') {
   const waves = roadmap.waves
     .map((wave) => {
       const rows = wave.items.map((item) => [
-        put(item.from),
+        `<strong>${put(item.from)}</strong>`,
         put(item.to),
         String(item.risk),
         String(item.occurrences),
@@ -306,9 +307,12 @@ export function toHtml(model, locale = 'en') {
       ]);
       return `<section class="wave">
   <h3>${escapeHtml(L('wave'))} ${wave.id}: ${escapeHtml(say(wave.name))} <span class="wave-window">${escapeHtml(say(wave.window))}</span></h3>
-  <p>${escapeHtml(say(wave.goal))}</p>
+  <p>${put(wave.goal)}</p>
   ${wave.items.length
-    ? table([L('colAsset'), L('colTarget'), L('colRisk'), L('colUses'), L('colEffort')], rows, ['', '', 'num', 'num', ''], ['c-asset', 'c-target', 'c-num', 'c-num', 'c-effort'])
+    ? table([
+      [L('colAsset'), 'c-asset', 'line'], [L('colTarget'), 'c-target', 'line named'], [L('colRisk'), 'c-num', 'named'],
+      [L('colUses'), 'c-num', 'named'], [L('colEffort'), 'c-effort', 'named']
+    ], rows)
     : `<p class="empty">${escapeHtml(L('noItems'))}</p>`}
 </section>`;
     })
@@ -321,15 +325,17 @@ export function toHtml(model, locale = 'en') {
   const certificates = (scan.certificates || []).filter((c) => !c.error);
   const certificateSection = certificates.length
     ? `<section id="certificates"><h2>${escapeHtml(L('sectionCertificates'))}</h2>${table(
-        [L('colAsset'), L('colSignature'), L('colKey'), L('colExpiry'), L('colSeverity')],
+        [
+          [L('colAsset'), 'c-asset', 'line'], [L('colSignature'), 'c-signature', 'named'], [L('colKey'), 'c-key', 'named'],
+          [L('colExpiry'), 'c-days', 'named'], [L('colSeverity'), 'c-sev']
+        ],
         certificates.map((cert) => [
-          escapeHtml((cert.subject || '').split('\n')[0]),
-          escapeHtml(cert.signatureAlgorithm),
-          escapeHtml(cert.publicKey.name),
+          `<strong>${put((cert.subject || '').split('\n')[0])}</strong>`,
+          put(cert.signatureAlgorithm),
+          put(cert.publicKey.name),
           String(cert.daysLeft),
           severityChip(L(`severity.${cert.severity}`), cert.severity)
-        ]),
-        ['', '', '', 'num', '']
+        ])
       )}</section>`
     : '';
 
@@ -347,7 +353,7 @@ ${styles(dir)}
 <div class="vault"><div class="inner">
   <header class="bar">
     <div class="brand">
-      <span class="wordmark">miftah</span>
+      <span class="wordmark">Miftah</span>
       <span class="wordmark-ar" lang="ar" dir="rtl">مفتاح</span>
     </div>
     <dl class="meta">
@@ -363,7 +369,7 @@ ${styles(dir)}
     <span class="huge-unit">${escapeHtml(mosca.breached ? L('exposedYears') : L('marginYears'))}</span>
   </div>
 
-  <p class="verdict">${escapeHtml(mosca.breached ? L('moscaBreached', { deficit: mosca.deficit }) : L('moscaClear', { slack: Math.abs(mosca.deficit) }))}</p>
+  <p class="verdict">${escapeHtml(mosca.breached ? L('moscaBreached', { deficit: years(locale, mosca.deficit) }) : L('moscaClear', { slack: years(locale, Math.abs(mosca.deficit)) }))}</p>
 
   <figure class="horizon-figure">${horizon}</figure>
   <p class="horizon-note">${escapeHtml(L('moscaExplain'))}</p>
@@ -372,13 +378,13 @@ ${styles(dir)}
 <main>
   <section class="figures">
     <div class="figure headline">
-      <span class="figure-value">${estate.readiness}</span>
+      <span class="figure-value">${outOf100(estate.readiness)}</span>
       <span class="figure-label">${escapeHtml(L('readiness'))}</span>
     </div>
     <div class="figure"><span class="figure-value">${estate.counts.needsMigration}</span><span class="figure-label">${escapeHtml(L('needsMigration'))}</span></div>
     <div class="figure"><span class="figure-value">${estate.counts.assets}</span><span class="figure-label">${escapeHtml(L('assets'))}</span></div>
     <div class="figure"><span class="figure-value">${severity.critical + severity.high}</span><span class="figure-label">${escapeHtml(L('criticalHigh'))}</span></div>
-    <div class="figure"><span class="figure-value">${agility.score}</span><span class="figure-label">${escapeHtml(L('agilityScore'))}</span></div>
+    <div class="figure"><span class="figure-value">${outOf100(agility.score)}</span><span class="figure-label">${escapeHtml(L('agilityScore'))}</span></div>
   </section>
 
   <section id="composition">
@@ -390,38 +396,38 @@ ${styles(dir)}
     <h2>${escapeHtml(L('sectionDependencies'))}</h2>
     <p>${escapeHtml(L('dependenciesExplain'))}</p>
     ${table(
-      [L('colLibrary'), L('colEcosystem'), L('colVersion'), L('colProvides'), L('colQuantum'), L('colAdvice')],
+      [
+        [L('colLibrary'), 'c-lib', 'line'], [L('colEcosystem'), 'c-eco', 'named'], [L('colVersion'), 'c-ver', 'named'],
+        [L('colProvides'), 'c-prov', 'line named'], [L('colQuantum'), 'c-q', 'line named'], [L('colAdvice'), 'c-adv', 'line']
+      ],
       [...scan.dependencies]
         .sort((a, b) => (SEVERITY_ORDER[a.severity] || 9) - (SEVERITY_ORDER[b.severity] || 9))
         .map((dep) => [
-          `<strong>${escapeHtml(dep.name)}</strong>`,
-          escapeHtml(dep.ecosystem),
+          `<strong>${put(dep.name)}</strong>`,
+          put(dep.ecosystem),
           `<code>${escapeHtml(dep.version || '')}</code>`,
           put((dep.provides || []).join(', ')),
           quantumWord(L(`quantum.${dep.quantum}`), dep.quantum),
           put(dep.advice)
-        ]),
-      [],
-      ['c-lib', 'c-eco', 'c-ver', 'c-prov', 'c-q', 'c-adv']
+        ])
     )}
   </section>` : ''}
 
   <section id="inventory">
     <h2>${escapeHtml(L('sectionInventory'))}</h2>
     ${inventoryRows.length
-      ? table(
-        [L('colAsset'), L('colPrimitive'), L('colClassical'), L('colQuantum'), L('colRisk'), L('colUses'), L('colTarget')],
-        inventoryRows,
-        ['', '', '', '', '', 'num', ''],
-        ['c-asset', 'c-primitive', 'c-classical', 'c-quantum', 'c-risk', 'c-uses', 'c-target']
-      )
+      ? table([
+        [L('colAsset'), 'c-asset', 'line'], [L('colPrimitive'), 'c-primitive', 'named'], [L('colClassical'), 'c-classical', 'named'],
+        [L('colQuantum'), 'c-quantum', 'line named'], [L('colRisk'), 'c-risk', 'named'], [L('colUses'), 'c-uses', 'named'],
+        [L('colTarget'), 'c-target', 'line named']
+      ], inventoryRows)
       : `<p class="empty">${escapeHtml(L('noFindings'))}</p>`}
   </section>
 
   <section id="findings">
     <h2>${escapeHtml(L('sectionFindings'))}</h2>
     ${findingRows.length
-      ? table([L('colSeverity'), L('colFinding'), L('colLocation'), L('colAdvice')], findingRows, [], ['c-sev', 'c-what', 'c-where', 'c-adv'])
+      ? table([[L('colSeverity'), 'c-sev'], [L('colFinding'), 'c-what'], [L('colLocation'), 'c-where', 'line'], [L('colAdvice'), 'c-adv', 'line']], findingRows)
       : `<p class="empty">${escapeHtml(L('noFindings'))}</p>`}
   </section>
 
@@ -436,9 +442,9 @@ ${styles(dir)}
 
   <section id="agility">
     <h2>${escapeHtml(L('sectionAgility'))}</h2>
-    <p class="agility-score">${escapeHtml(L('agilityScore'))} <strong>${agility.score}</strong> / 100
+    <p class="agility-score">${escapeHtml(L('agilityScore'))} ${outOf100(agility.score)}
       <span class="muted">${escapeHtml(L('acrossChecks', { scorable: agility.scorable, total: agility.results.length }))}</span></p>
-    ${table([L('colStatus'), L('colCheck'), L('colAdvice')], agilityRows, [], ['c-status', 'c-check', 'c-advice'])}
+    ${table([[L('colStatus'), 'c-status', 'line'], [L('colCheck'), 'c-check', 'line'], [L('colAdvice'), 'c-advice', 'line']], agilityRows)}
   </section>
 
   <section id="method">
@@ -483,7 +489,7 @@ body {
   color: var(--ink);
   font-family: ${dir === 'rtl' ? SANS_AR : SANS};
   font-size: 15px;
-  line-height: 1.6;
+  line-height: ${dir === 'rtl' ? 1.8 : 1.6};
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
@@ -544,6 +550,8 @@ main > * { max-width: 1180px; margin-left: auto; margin-right: auto; }
 
 .figure { padding: 26px 0; }
 .figure-value { display: block; font-size: 30px; font-weight: 600; line-height: 1.2; }
+.figure-value strong { font-weight: inherit; }
+.figure-value small { font-size: 15px; font-weight: 400; color: var(--slate); }
 .figure-label { display: block; font-size: 14px; color: var(--slate); margin-top: 2px; }
 .headline .figure-value { color: var(--alarm-deep); }
 
@@ -556,14 +564,13 @@ p { margin: 0 0 14px; max-width: 74ch; }
 .shares b { display: block; padding: 8px 12px; font-weight: 600; }
 .shares span { display: block; padding: 6px 0; padding-${end}: 12px; font-size: 14px; color: var(--slate); }
 
-.scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; margin: 14px 0; table-layout: fixed; }
 #inventory col.c-asset { width: 27%; }
-#inventory col.c-primitive { width: 10%; }
+#inventory col.c-primitive { width: 12%; }
 #inventory col.c-classical { width: 9%; }
-#inventory col.c-quantum { width: 13%; }
+#inventory col.c-quantum { width: 12%; }
 #inventory col.c-risk { width: 11%; }
-#inventory col.c-uses { width: 9%; }
+#inventory col.c-uses { width: 8%; }
 #inventory col.c-target { width: 21%; }
 #dependencies col.c-lib { width: 18%; }
 #dependencies col.c-eco { width: 8%; }
@@ -575,6 +582,11 @@ table { width: 100%; border-collapse: collapse; margin: 14px 0; table-layout: fi
 .wave col.c-target { width: 46%; }
 .wave col.c-num { width: 10%; }
 .wave col.c-effort { width: 10%; }
+#certificates col.c-asset { width: 34%; }
+#certificates col.c-signature { width: 24%; }
+#certificates col.c-key { width: 18%; }
+#certificates col.c-days { width: 12%; }
+#certificates col.c-sev { width: 12%; }
 #agility col.c-status { width: 16%; }
 #agility col.c-check { width: 50%; }
 #agility col.c-advice { width: 34%; }
@@ -586,7 +598,6 @@ th, td { overflow-wrap: break-word; }
 td .mono, td code { overflow-wrap: anywhere; }
 th { text-align: ${start}; font-size: 13px; font-weight: 600; line-height: 1.4; vertical-align: bottom; color: var(--slate); padding: 0 0 10px; padding-${end}: 16px; border-bottom: 2px solid var(--ink); }
 td { padding: 13px 0; padding-${end}: 16px; border-bottom: 1px solid var(--paper-line); vertical-align: top; }
-td.num { font-variant-numeric: tabular-nums; }
 .nb { white-space: nowrap; }
 tbody tr:hover { background: var(--paper-raised); }
 
@@ -607,6 +618,7 @@ bdi { unicode-bidi: isolate; }
 .wave { margin-bottom: 40px; }
 .wave-window { font-size: 14px; font-weight: 400; color: var(--slate); margin-${start}: 8px; }
 .agility-score strong { font-size: 18px; }
+.agility-score small { font-size: inherit; }
 .status { font-weight: 600; }
 .status-pass { color: var(--live-deep); }
 .status-fail { color: var(--alarm-deep); }
@@ -616,10 +628,23 @@ bdi { unicode-bidi: isolate; }
 ol { margin: 0 0 14px; padding: 0; padding-${start}: 24px; }
 li { margin-bottom: 12px; }
 
+/* Where a table does not fit, a row is written as a block, under its first cell. */
+@media screen and (max-width: 860px) {
+  table, tbody { display: block; }
+  thead, colgroup { display: none; }
+  table { border-top: 2px solid var(--ink); }
+  tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 20px; padding: 14px 0; border-bottom: 1px solid var(--paper-line); }
+  td { flex: 0 1 auto; padding: 0; border: 0; }
+  td:empty { display: none; }
+  td.line { flex: 1 0 100%; min-width: 0; }
+  td[data-th]::before { content: attr(data-th) ": "; color: var(--slate); font-weight: 400; }
+  #findings td:nth-child(2) { flex: 1 1 0; min-width: 60%; }
+  .note { max-width: none; }
+}
+
 @media (max-width: 620px) {
   .vault { padding: 0 18px 32px; }
   main { padding: 0 18px 60px; }
-  table { min-width: 720px; }
   .figure { padding: 14px 0; }
   .shares { display: block; }
   .shares div { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
@@ -629,17 +654,45 @@ li { margin-bottom: 12px; }
   .horizon-figure .narrow { display: block; }
 }
 
+/* On paper the columns are narrower, the drawing is the small one, and a risk is
+   its number without the bar. */
+@page { margin: 14mm; }
 @media print {
-  body { background: #fff; font-size: 11pt; }
+  body { background: #fff; font-size: 10pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .vault { background: #fff; color: var(--ink); padding: 0 0 20pt; border-bottom: 2px solid var(--ink); }
-  .vault h1, .horizon-note, .meta dt { color: var(--slate); }
-  .verdict, .meta dd, .wordmark { color: var(--ink); }
+  .vault h1, .horizon-note, .meta dt, .huge-unit, .wordmark-ar { color: var(--slate); }
+  .verdict, .meta dd, .meta code, .wordmark { color: var(--ink); }
+  .verdict, .huge-unit, h3 { font-size: 11pt; }
   .huge { font-size: 44pt; color: var(--alarm-deep); }
   .huge.clear { color: var(--live-deep); }
   main { padding: 0; }
-  section { break-inside: avoid; margin-bottom: 24pt; }
+  .horizon-figure .wide { display: none; }
+  .horizon-figure .narrow { display: block; max-width: 420px; }
+  .horizon-figure text { fill: var(--ink); }
+  section { margin-bottom: 20pt; }
+  h2, h3, .wave > p, thead { break-after: avoid; }
+  tr, li, .shares { break-inside: avoid; }
   tbody tr:hover { background: none; }
-  .chip { border: 1px solid currentColor; }
+  table { font-size: 9pt; }
+  th { font-size: 8pt; }
+  th, td { padding-${end}: 8px; }
+  td { padding-top: 7px; padding-bottom: 7px; }
+  .note { font-size: 8pt; margin-top: 0; }
+  code { font-size: 8pt; }
+  .chip { padding: 0 6px; font-size: 8pt; }
+  .risk-track { display: none; }
+  .risk-value { margin: 0; color: var(--ink); font-size: inherit; }
+  #inventory col.c-asset { width: 31%; }
+  #inventory col.c-primitive { width: 14%; }
+  #inventory col.c-classical { width: 9%; }
+  #inventory col.c-quantum { width: 11%; }
+  #inventory col.c-risk { width: 7%; }
+  #inventory col.c-uses { width: 8%; }
+  #inventory col.c-target { width: 20%; }
+  #findings col.c-sev { width: 10%; }
+  #findings col.c-what { width: 27%; }
+  #findings col.c-where { width: 22%; }
+  #findings col.c-adv { width: 41%; }
 }
 `;
 }

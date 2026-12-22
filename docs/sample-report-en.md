@@ -3,7 +3,7 @@
 What cryptography we run, and what breaks first.
 
 Target: `examples/sample-estate`
-Report date: 2026-12-22T16:51:10.197Z
+Report date: 2026-12-22T18:34:11.099Z
 
 ## Summary
 
@@ -28,13 +28,13 @@ Secrecy and migration together run 8.92 years past the quantum computer, so traf
 
 | | years |
 | --- | --- |
-| Data shelf life | 10 |
-| Migration time | 5 |
-| Years to horizon | 6.08 |
+| Must stay secret | 10 |
+| Migration | 5 |
+| Years left | 6.08 |
 
 ## Inventory
 
-| Asset | Primitive | Classical | Quantum | Risk | Uses | Target |
+| Asset | Primitive | Today | Against a quantum computer | Risk | Uses | Replace with |
 | --- | --- | --- | --- | ---: | ---: | --- |
 | DES | block cipher | broken | broken | 74 | 1 | AES-256-GCM |
 | RC4 | stream cipher | broken | broken | 74 | 1 | ChaCha20-Poly1305 or AES-256-GCM |
@@ -64,15 +64,15 @@ Secrecy and migration together run 8.92 years past the quantum computer, so traf
 | --- | --- | --- | --- |
 | high | Deprecated TLS version permitted | `config/app.yaml:4` | Require TLS 1.2 as a floor and TLS 1.3 wherever the peer supports it. |
 | high | MD5 in use | `config/app.yaml:5` | Replace with SHA-256. For passwords move to Argon2id. |
-| high | Triple DES in use | `config/app.yaml:5` | Replace with AES-256-GCM. Disallowed by NIST SP 800 131A. |
-| critical | Single DES in use | `config/app.yaml:5` | Replace with AES-256-GCM. A 56 bit key falls in hours. |
+| high | Triple DES in use | `config/app.yaml:5` | Replace with AES-256-GCM. Disallowed by NIST SP 800-131A. |
+| critical | Single DES in use | `config/app.yaml:5` | Replace with AES-256-GCM. A 56-bit key falls in hours. |
 | critical | RC4 in use | `config/app.yaml:5` | Remove. Prohibited in TLS by RFC 7465. |
 | low | AES-128 recorded | `config/app.yaml:5` | Move to AES-256 for anything with a secrecy horizon past 2035. |
 | medium | RSA in use | `config/app.yaml:5` | Plan a move to ML-KEM-768 for key establishment and ML-DSA-65 for signatures. |
-| high | ECDH or ECDHE key agreement | `config/app.yaml:5` | Move to the X25519MLKEM768 hybrid group. Session keys are the harvest now decrypt later target. |
-| critical | Hard coded secret | `config/app.yaml:16` | Move to a KMS or an HSM and rotate the exposed value. A key in source is a key in every clone. |
+| high | ECDH or ECDHE key agreement | `config/app.yaml:5` | Move to the X25519MLKEM768 hybrid group. Session keys are what an attacker records today to decrypt later. |
+| critical | Hardcoded secret | `config/app.yaml:16` | Move to a KMS or an HSM and rotate the exposed value. A key in source is a key in every clone. |
 | high | SHA-1 in use | `config/sshd_config:3` | Replace with SHA-256, or SHA-384 where the artefact must outlive 2035. |
-| high | Finite field Diffie Hellman | `config/sshd_config:3` | Move to the X25519MLKEM768 hybrid group. |
+| high | Finite field Diffie-Hellman | `config/sshd_config:3` | Move to the X25519MLKEM768 hybrid group. |
 | medium | Ed25519 or X25519 in use | `config/sshd_config:3` | Keep it as the classical half of a hybrid, then add ML-KEM-768 or ML-DSA-65 alongside. |
 | high | Weak SSH algorithm permitted | `config/sshd_config:3` | Restrict to rsa-sha2-512, ssh-ed25519 and sntrup761x25519-sha512 in sshd_config. |
 | medium | RSA in use | `config/sshd_config:4` | Plan a move to ML-KEM-768 for key establishment and ML-DSA-65 for signatures. |
@@ -86,28 +86,28 @@ Secrecy and migration together run 8.92 years past the quantum computer, so traf
 | critical | Certificate verification disabled | `src/client.py:14` | Verification off means any interception succeeds. Pin a trust store instead. |
 | medium | RSA in use | `src/keys.js:5` | Plan a move to ML-KEM-768 for key establishment and ML-DSA-65 for signatures. |
 | high | RSA in use | `src/keys.js:9` | Plan a move to ML-KEM-768 for key establishment and ML-DSA-65 for signatures. |
-| high | ECDH or ECDHE key agreement | `src/keys.js:13` | Move to the X25519MLKEM768 hybrid group. Session keys are the harvest now decrypt later target. |
-| high | ECDH or ECDHE key agreement | `src/keys.js:14` | Move to the X25519MLKEM768 hybrid group. Session keys are the harvest now decrypt later target. |
-| high | ECDH or ECDHE key agreement | `src/keys.js:15` | Move to the X25519MLKEM768 hybrid group. Session keys are the harvest now decrypt later target. |
+| high | ECDH or ECDHE key agreement | `src/keys.js:13` | Move to the X25519MLKEM768 hybrid group. Session keys are what an attacker records today to decrypt later. |
+| high | ECDH or ECDHE key agreement | `src/keys.js:14` | Move to the X25519MLKEM768 hybrid group. Session keys are what an attacker records today to decrypt later. |
+| high | ECDH or ECDHE key agreement | `src/keys.js:15` | Move to the X25519MLKEM768 hybrid group. Session keys are what an attacker records today to decrypt later. |
 | medium | RSA in use | `src/keys.js:19` | Plan a move to ML-KEM-768 for key establishment and ML-DSA-65 for signatures. |
-| high | RSA PKCS number 1 v1.5 encryption padding | `src/keys.js:19` | Use OAEP for encryption and PSS for signatures. Bleichenbacher oracles keep resurfacing. |
+| high | RSA PKCS#1 v1.5 encryption padding | `src/keys.js:19` | Use OAEP for encryption and PSS for signatures. Bleichenbacher oracles keep resurfacing. |
 | high | MD5 in use | `src/legacy.js:5` | Replace with SHA-256. For passwords move to Argon2id. |
 | high | SHA-1 in use | `src/legacy.js:9` | Replace with SHA-256, or SHA-384 where the artefact must outlive 2035. |
-| high | Triple DES in use | `src/legacy.js:13` | Replace with AES-256-GCM. Disallowed by NIST SP 800 131A. |
+| high | Triple DES in use | `src/legacy.js:13` | Replace with AES-256-GCM. Disallowed by NIST SP 800-131A. |
 | high | ECB mode | `src/legacy.js:18` | Move to GCM. ECB leaks plaintext structure whatever the cipher. |
 | low | AES-128 recorded | `src/legacy.js:18` | Move to AES-256 for anything with a secrecy horizon past 2035. |
-| high | Non cryptographic randomness in a cryptographic context | `src/legacy.js:23` | Use crypto.randomBytes, secrets.token_bytes, or the platform CSPRNG. |
+| high | Non-cryptographic randomness in a cryptographic context | `src/legacy.js:23` | Use crypto.randomBytes, secrets.token_bytes, or the platform CSPRNG. |
 
 ## Migration roadmap
 
 ### Priority actions
 
-1. **Remove 11 broken or weak primitives before anything else**: SHA-1, MD5, 3DES, DES, RC4
+1. **Deal with what is broken or weak today before anything else, 11 in all**: SHA-1, MD5, 3DES, DES, RC4 and 6 more
 2. **Rotate every key found in the tree and purge it from history**: A key in a repository is a key in every clone, every fork and every backup.
 3. **Turn certificate verification back on**: Disabled verification defeats the transport layer entirely, quantum computers not required.
-4. **Generate the CBOM in CI and fail the build on new quantum exposed dependencies**: `miftah scan . --cbom cbom.json --fail-on high`
+4. **Generate the CBOM in CI and fail the build on new cryptography that a quantum computer breaks**: `miftah scan . --cbom cbom.json --fail-on high`
 5. **Put every algorithm choice behind configuration rather than a literal**: The next migration then costs a setting and a test, where this one costs a rebuild.
-6. **Enable X25519MLKEM768 on every internet facing TLS terminator**: Hybrid, so a flaw in either half is survivable. Supported by OpenSSL 3.5, BoringSSL, Go 1.24 and current browsers.
+6. **Enable X25519MLKEM768 on every TLS terminator that faces the internet**: Hybrid, so a flaw in either half is survivable. Supported by OpenSSL 3.5, BoringSSL, Go 1.24 and current browsers.
 7. **Add sntrup761x25519-sha512 or mlkem768x25519-sha256 to SSH**: Administrative sessions carry the credentials for everything else.
 8. **Raise AES-128 to AES-256 for anything with a long secrecy horizon**: Doubling the key is the whole answer to Grover, and it is cheap.
 9. **Pilot ML-DSA-65 in an internal certificate authority before touching the public chain**: Signature sizes change assumptions in protocols, embedded devices and hardware security modules.
@@ -118,7 +118,7 @@ Window: now
 
 Remove cryptography that is already broken against a classical attacker. None of this needs a quantum computer to hurt you.
 
-| Asset | Target | Risk | Uses | Effort |
+| Asset | Replace with | Risk | Uses | Effort |
 | --- | --- | ---: | ---: | --- |
 | SHA-1 | SHA-256 or SHA-384 | 77 | 4 | low |
 | MD5 | SHA-256 for integrity, Argon2id or scrypt for passwords | 75 | 2 | low |
@@ -136,9 +136,9 @@ Remove cryptography that is already broken against a classical attacker. None of
 
 Window: months 0 to 6
 
-Hold a complete inventory, put crypto agility in place, and make the CBOM a build artefact rather than a one off report.
+Hold a complete inventory, put crypto agility in place, and make the CBOM a build artefact rather than a one-off report.
 
-| Asset | Target | Risk | Uses | Effort |
+| Asset | Replace with | Risk | Uses | Effort |
 | --- | --- | ---: | ---: | --- |
 | AES-256 | no change needed | 5 | 3 | low |
 | X25519MLKEM768 | no change needed | 2 | 1 | low |
@@ -148,9 +148,9 @@ Hold a complete inventory, put crypto agility in place, and make the CBOM a buil
 
 Window: months 3 to 12
 
-Deploy hybrid key establishment everywhere a session key is negotiated. This is the only wave that stops harvest now decrypt later.
+Deploy hybrid key establishment everywhere a session key is negotiated. This is the only wave that protects what is recorded today and decrypted later.
 
-| Asset | Target | Risk | Uses | Effort |
+| Asset | Replace with | Risk | Uses | Effort |
 | --- | --- | ---: | ---: | --- |
 | RSA | ML-KEM-768 for key establishment, ML-DSA-65 for signatures | 49 | 4 | low |
 | DH | X25519MLKEM768 hybrid key exchange | 46 | 1 | low |
@@ -161,9 +161,9 @@ Deploy hybrid key establishment everywhere a session key is negotiated. This is 
 
 Window: months 9 to 24
 
-Raise symmetric keys to 256 bits and re wrap long lived encrypted data under post quantum key establishment.
+Raise symmetric keys to 256 bits, and wrap the keys of long-lived data again with a post quantum algorithm.
 
-| Asset | Target | Risk | Uses | Effort |
+| Asset | Replace with | Risk | Uses | Effort |
 | --- | --- | ---: | ---: | --- |
 | SHA-256 | SHA-384 | 22 | 4 | low |
 | AES-128 | AES-256 | 21 | 3 | low |
@@ -172,9 +172,9 @@ Raise symmetric keys to 256 bits and re wrap long lived encrypted data under pos
 
 Window: months 18 to 36
 
-Move certificates, code signing and firmware roots of trust to ML-DSA or a hash based signature. Slowest wave because trust anchors propagate slowly.
+Move certificates, code signing and firmware roots of trust to ML-DSA or a hash-based signature. This is the slowest wave, because a new root of trust takes years to reach every device.
 
-| Asset | Target | Risk | Uses | Effort |
+| Asset | Replace with | Risk | Uses | Effort |
 | --- | --- | ---: | ---: | --- |
 | Curve25519 family | ML-DSA-65 | 42 | 4 | high |
 
@@ -185,19 +185,19 @@ Agility score: 22 / 100 over 9 of the 14 checks, the rest need a person
 | Status | Check | Advice |
 | --- | --- | --- |
 | in place | A cryptographic inventory exists and is current | 21 cryptographic assets identified |
-| missing | The inventory is machine readable and regenerated automatically | No pipeline configuration found, so the inventory is a snapshot |
+| missing | The inventory is machine-readable and written again on every build | No pipeline configuration found, so the inventory is a snapshot |
 | missing | No broken primitive remains in the estate | 11 occurrences of broken primitives |
-| missing | No key material is held in source or configuration | 1 occurrences of embedded key material |
-| missing | Algorithm choices are configuration, not literals | 24 percent of algorithm references sit in configuration, the rest are hard coded |
-| partial | Symmetric keys are 256 bits where the data outlives 2035 | AES-128, SHA-256, PBKDF2 leave reduced margin |
-| partial | Key establishment uses a hybrid post quantum group | Hybrid present alongside classical only paths |
+| missing | No key material is held in source or configuration | 1 occurrence of embedded key material |
+| missing | Algorithm choices are configuration, not literals | 24 percent of algorithm references sit in configuration, the rest are hardcoded |
+| partial | Symmetric keys are 256 bits where the data outlives 2035 | Reduced margin in AES-128, SHA-256, PBKDF2 |
+| partial | Key establishment uses a hybrid post quantum group | Hybrid key establishment beside paths that are classical only |
 | needs a person | Certificates carry SHA-256 or stronger and expire inside 398 days | No certificates inspected in this run |
-| missing | Randomness comes from a cryptographic source everywhere | 1 occurrences of weak randomness or static IVs |
-| missing | Transport refuses anything below TLS 1.2 | 1 occurrences permitting TLS 1.1 or below |
+| missing | Randomness comes from a cryptographic source everywhere | 1 occurrence of weak randomness or static IVs |
+| missing | Transport refuses anything older than TLS 1.2 | 1 place permits TLS 1.1 or older |
 | needs a person | A named owner is accountable for the migration | No CODEOWNERS or security policy found. Name the owner and the review cadence |
 | needs a person | Suppliers have been asked for their post quantum timeline | Supply a vendor list with --vendors to track this |
 | needs a person | A rollback path exists for every algorithm change | Confirm each change can be reversed without a release |
-| needs a person | Protocol changes have been tested against signature and key size growth | Test with ML-DSA-65 sized artefacts before committing |
+| needs a person | Protocol changes have been tested against signature and key size growth | Test with artefacts as large as those of ML-DSA-65 before committing |
 
 ## Method
 

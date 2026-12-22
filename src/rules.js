@@ -83,7 +83,7 @@ export const RULES = [
     severity: 'info',
     classical: CLASSICAL.STRONG,
     quantum: QUANTUM.WEAKENED,
-    advice: 'Sound today. Move long lived artefacts to SHA-384.'
+    advice: 'Sound today. Move long-lived artefacts to SHA-384.'
   },
   {
     id: 'MFT-H005',
@@ -105,7 +105,7 @@ export const RULES = [
     severity: 'high',
     classical: CLASSICAL.BROKEN,
     quantum: QUANTUM.BROKEN,
-    advice: 'Replace with AES-256-GCM. Disallowed by NIST SP 800 131A.'
+    advice: 'Replace with AES-256-GCM. Disallowed by NIST SP 800-131A.'
   },
   {
     id: 'MFT-C002',
@@ -115,7 +115,7 @@ export const RULES = [
     severity: 'critical',
     classical: CLASSICAL.BROKEN,
     quantum: QUANTUM.BROKEN,
-    advice: 'Replace with AES-256-GCM. A 56 bit key falls in hours.'
+    advice: 'Replace with AES-256-GCM. A 56-bit key falls in hours.'
   },
   {
     id: 'MFT-C003',
@@ -145,7 +145,7 @@ export const RULES = [
     severity: 'medium',
     classical: CLASSICAL.WEAK,
     quantum: QUANTUM.BROKEN,
-    advice: 'Replace with AES-256-GCM. The 64 bit block is exposed to Sweet32.'
+    advice: 'Replace with AES-256-GCM. The 64-bit block is exposed to Sweet32.'
   },
   {
     id: 'MFT-C006',
@@ -188,7 +188,7 @@ export const RULES = [
     severity: 'info',
     classical: CLASSICAL.STRONG,
     quantum: QUANTUM.RESISTANT,
-    advice: 'No action. The 256 bit key leaves 128 bits against Grover.'
+    advice: 'No action. The 256-bit key leaves 128 bits against Grover.'
   },
 
   // ----- asymmetric, all of it quantum exposed --------------------------
@@ -221,11 +221,11 @@ export const RULES = [
     severity: 'high',
     classical: CLASSICAL.STRONG,
     quantum: QUANTUM.BROKEN,
-    advice: 'Move to the X25519MLKEM768 hybrid group. Session keys are the harvest now decrypt later target.'
+    advice: 'Move to the X25519MLKEM768 hybrid group. Session keys are what an attacker records today to decrypt later.'
   },
   {
     id: 'MFT-A004',
-    title: 'Finite field Diffie Hellman',
+    title: 'Finite field Diffie-Hellman',
     algorithm: 'DH',
     pattern: tok('dhe?-rsa|diffie-?hellman|DHParameter|dhparam'),
     severity: 'high',
@@ -266,7 +266,7 @@ export const RULES = [
   },
   {
     id: 'MFT-A008',
-    title: 'RSA PKCS number 1 v1.5 encryption padding',
+    title: 'RSA PKCS#1 v1.5 encryption padding',
     algorithm: 'RSA',
     pattern: /(?:PKCS1v15|PKCS1Padding|RSA_PKCS1_PADDING|RSA\/ECB\/PKCS1Padding|rsa_pkcs1_padding)/i,
     severity: 'high',
@@ -298,7 +298,7 @@ export const RULES = [
   },
   {
     id: 'MFT-P003',
-    title: 'SLH-DSA or hash based signature in use',
+    title: 'SLH-DSA or hash-based signature in use',
     algorithm: 'SLH-DSA',
     pattern: tok('slh-?dsa|sphincs\\+?|xmss(mt)?|\\blms\\b'),
     severity: 'info',
@@ -320,7 +320,7 @@ export const RULES = [
   // ----- key management and randomness ---------------------------------
   {
     id: 'MFT-K001',
-    title: 'Hard coded secret',
+    title: 'Hardcoded secret',
     algorithm: null,
     // The keyword is matched anywhere inside the identifier, because the common
     // real spellings are API_SECRET, JWT_SECRET, db_password and stripeApiKey,
@@ -350,7 +350,7 @@ export const RULES = [
   },
   {
     id: 'MFT-K003',
-    title: 'Static or all zero initialisation vector',
+    title: 'Static or all-zero initialisation vector',
     algorithm: null,
     pattern: /(?:new\s+IvParameterSpec\s*\(\s*new\s+byte\s*\[\s*\d+\s*\]|iv\s*[:=]\s*(?:b?["'`](?:\\x00|0){8,}["'`]|new\s+Uint8Array\s*\(\s*\d+\s*\)|Buffer\.alloc\s*\(\s*\d+\s*\))|IV\s*=\s*["'`][^"'`]{8,}["'`])/i,
     severity: 'high',
@@ -362,7 +362,7 @@ export const RULES = [
   },
   {
     id: 'MFT-K004',
-    title: 'Non cryptographic randomness in a cryptographic context',
+    title: 'Non-cryptographic randomness in a cryptographic context',
     algorithm: null,
     pattern: /(?:Math\.random\s*\(\)|random\.random\s*\(\)|random\.randint|mt_rand\s*\(|new\s+Random\s*\(|math\/rand|rand\.(?:Int|Intn|Float64|Read)\b|(?<![A-Za-z0-9_])rand\s*\(\s*\))/,
     require: /(key|token|iv|nonce|salt|secret|password|session|otp|csrf|uuid)/i,
@@ -390,7 +390,7 @@ export const RULES = [
     severity: 'info',
     classical: CLASSICAL.STRONG,
     quantum: QUANTUM.RESISTANT,
-    advice: 'No action. Memory hard derivation is the right choice for passwords.'
+    advice: 'No action. Memory-hard derivation is the right choice for passwords.'
   },
 
   // ----- library and platform level findings ----------------------------

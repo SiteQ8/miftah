@@ -483,6 +483,9 @@ export function scanText(text, file, options = {}) {
   for (let i = 0; i < lines.length; i += 1) {
     const raw = lines[i];
     if (!raw || !raw.trim()) continue;
+    // The body of a certificate or a key is base64, and in enough of it the
+    // letters rC4 or 3DES turn up by chance.
+    if (/^[A-Za-z0-9+/]{64}$/.test(raw)) continue;
     const line = raw.length > MAX_LINE ? raw.slice(0, MAX_LINE) : raw;
     const context = windowAround(lines, i);
 

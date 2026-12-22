@@ -11,6 +11,7 @@
 <line x1="832.1" y1="164" x2="832.1" y2="169" stroke="#D5DCE0" stroke-width="1"/>
 <text x="832.1" y="186" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#5A727F" text-anchor="middle" style="font-variant-numeric:tabular-nums">2045</text>
 <rect x="28.0" y="74" width="88.9" height="56" fill="#9DB2BD"/>
+<text x="72.5" y="107" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="500" fill="#0B1A24" text-anchor="middle" style="font-variant-numeric:tabular-nums">2</text>
 <rect x="116.9" y="74" width="133.4" height="56" fill="#4E7A92"/>
 <text x="183.7" y="154" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#5A727F" text-anchor="middle" style="font-variant-numeric:tabular-nums">Must stay secret 3</text>
 <line x1="832.1" y1="44" x2="832.1" y2="164" stroke="#B3341F" stroke-width="2"/>

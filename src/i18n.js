@@ -45,20 +45,21 @@ export const STRINGS = {
     moscaHeading: 'Mosca inequality',
     horizonLabel: 'Quantum computer',
     moscaExplain: 'Add the years the data must stay secret to the years the migration takes. When the sum is more than the years left before a quantum computer that can break it, the data is exposed already.',
-    moscaBreached: 'Secrecy and migration together run {deficit} years past the quantum computer, so traffic recorded today can be read while it still matters.',
-    moscaClear: 'Secrecy and migration together end {slack} years before the quantum computer is assumed to exist, and that margin shrinks every year the migration waits.',
-    shelfLife: 'Data shelf life',
-    migrationTime: 'Migration time',
-    yearsToHorizon: 'Years to horizon',
+    moscaBreached: 'Secrecy and migration together run {deficit} past the quantum computer, so traffic recorded today can be read while it still matters.',
+    moscaClear: 'Secrecy and migration together end {slack} before the quantum computer is assumed to exist, and that margin shrinks every year the migration waits.',
+    shelfLife: 'Must stay secret',
+    migrationTime: 'Migration',
+    yearsToHorizon: 'Years left',
     years: 'years',
+    year: 'year',
 
     colAsset: 'Asset',
     colPrimitive: 'Primitive',
-    colClassical: 'Classical',
-    colQuantum: 'Quantum',
+    colClassical: 'Today',
+    colQuantum: 'Against a quantum computer',
     colRisk: 'Risk',
     colUses: 'Uses',
-    colTarget: 'Target',
+    colTarget: 'Replace with',
     colSeverity: 'Severity',
     colLocation: 'Location',
     colFinding: 'Finding',
@@ -122,7 +123,7 @@ export const STRINGS = {
     sectionMethod: 'طريقة العمل',
 
     exposedYears: 'سنة من الانكشاف',
-    marginYears: 'سنة من الهامش',
+    marginYears: 'سنة قبل الانكشاف',
     sectionDependencies: 'مكتبات التشفير',
     dependenciesExplain: 'كثير من التشفير لا يكتب في شيفرة النظام بل يأتي من المكتبات، وهذه هي المكتبات التي توفره بحسب ملفات الاعتماديات، ومعها ما يعنيه كل منها إذا وجد حاسوب كمي.',
     acrossChecks: 'محسوبة على {scorable} من {total} بندا، والبقية تحتاج إلى مراجع',
@@ -142,12 +143,13 @@ export const STRINGS = {
     moscaHeading: 'متباينة Mosca',
     horizonLabel: 'الحاسوب الكمي',
     moscaExplain: 'اجمع السنوات التي يجب أن تبقى فيها البيانات سرية مع السنوات التي يحتاج إليها الانتقال، فإذا زاد المجموع على ما بقي قبل ظهور حاسوب كمي يكسر التشفير فالبيانات مكشوفة من الآن.',
-    moscaBreached: 'مدة السرية ومدة الانتقال معا تتجاوزان الموعد المفترض للحاسوب الكمي بمقدار {deficit} سنة، فما يسجل من حركة اليوم يمكن أن يقرأ وهو ما زال مهما.',
-    moscaClear: 'تنتهي مدة السرية ومدة الانتقال معا قبل الموعد المفترض للحاسوب الكمي بمقدار {slack} سنة، ويقل هذا الهامش مع كل سنة يؤجل فيها الانتقال.',
+    moscaBreached: 'مدة السرية ومدة الانتقال معا تتجاوزان الموعد المفترض للحاسوب الكمي بمقدار {deficit}، فما يسجل اليوم من حركة البيانات يمكن أن يقرأ وهو ما زال مهما.',
+    moscaClear: 'تنتهي مدة السرية ومدة الانتقال معا قبل الموعد المفترض للحاسوب الكمي بمقدار {slack}، ويقل هذا الهامش مع كل سنة يؤجل فيها الانتقال.',
     shelfLife: 'مدة سرية البيانات',
     migrationTime: 'مدة الانتقال',
     yearsToHorizon: 'السنوات المتبقية',
     years: 'سنة',
+    year: 'سنة',
 
     colAsset: 'الأصل',
     colPrimitive: 'النوع',
@@ -189,7 +191,7 @@ export const STRINGS = {
     window: 'المدة',
     goal: 'الهدف',
     noItems: 'لا شيء في هذه الموجة.',
-    noFindings: 'لا نتائج.',
+    noFindings: 'لا توجد نتائج.',
     priorityActions: 'ما يبدأ به',
     agilityScore: 'درجة المرونة',
     exposed: 'مكشوفة',
@@ -215,6 +217,15 @@ export function t(locale, key, replacements = {}) {
   }
   if (typeof value !== 'string') return value;
   return value.replace(/\{(\w+)\}/g, (whole, name) => (replacements[name] !== undefined ? replacements[name] : whole));
+}
+
+// A number of years with its noun. In Arabic the noun follows the number: 5 سنوات,
+// but 11 سنة, and a part of a year is counted as سنة.
+export function years(locale, n) {
+  if (locale !== 'ar') return `${n} ${n === 1 ? STRINGS.en.year : STRINGS.en.years}`;
+  if (n === 1) return 'سنة واحدة';
+  if (n === 2) return 'سنتين';
+  return `${n} ${Number.isInteger(n) && n % 100 >= 3 && n % 100 <= 10 ? 'سنوات' : 'سنة'}`;
 }
 
 export default STRINGS;

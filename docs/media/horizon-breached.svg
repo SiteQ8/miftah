@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 210" width="100%" role="img" preserveAspectRatio="xMidYMid meet" aria-label="Quantum computer 2033">
 <line x1="28" y1="164" x2="932" y2="164" stroke="#D5DCE0" stroke-width="1"/>
 <line x1="32.3" y1="164" x2="32.3" y2="169" stroke="#D5DCE0" stroke-width="1"/>
-<text x="32.3" y="186" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#5A727F" text-anchor="middle" style="font-variant-numeric:tabular-nums">2027</text>
+<text x="28.0" y="186" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#5A727F" text-anchor="start" style="font-variant-numeric:tabular-nums">2027</text>
 <line x1="138.6" y1="164" x2="138.6" y2="169" stroke="#D5DCE0" stroke-width="1"/>
 <text x="138.6" y="186" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#5A727F" text-anchor="middle" style="font-variant-numeric:tabular-nums">2029</text>
 <line x1="245.0" y1="164" x2="245.0" y2="169" stroke="#D5DCE0" stroke-width="1"/>

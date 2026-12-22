@@ -177,6 +177,13 @@ footer a:hover { color: var(--signal); }
   .assets td[data-th]::before { content: attr(data-th) ': '; color: var(--slate); }
   .step { grid-template-columns: minmax(0, 1fr); }
   .step > b { font-size: 25px; }
+  /* the button stands above the code and not on it */
+  .step .snippet { padding-top: 40px; }
+  .step .snippet pre { padding: 4px 20px 16px; }
+  .step .copy { top: 2px; right: 6px; }
+  .step .one pre { white-space: pre-wrap; overflow-wrap: break-word; }
+  .tabs { flex-wrap: nowrap; gap: 0 20px; overflow-x: auto; }
+  .tabs button { flex: none; font-size: 14px; }
   .outputs td, .outputs tr { display: block; width: auto; }
   .outputs td:first-child { width: auto; padding-bottom: 0; border-bottom: 0; }
   .outputs thead { display: none; }
@@ -206,12 +213,12 @@ footer a:hover { color: var(--signal); }
       <a class="first" href="start.html">Run it on your repository</a>
       <a href="console.html">Open the console</a>
     </p>
-    <div class="snippet"><pre>npx github:SiteQ8/miftah scan .</pre><button class="copy" type="button">Copy</button></div>
+    <div class="snippet one"><pre>npx github:SiteQ8/miftah scan .</pre><button class="copy" type="button">Copy</button></div>
     <figure class="strip">
       <div class="wide"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1152 210" width="100%" role="img" preserveAspectRatio="xMidYMid meet" aria-label="Quantum computer 2033">
 <line x1="16" y1="164" x2="1136" y2="164" stroke="#1F4256" stroke-width="1"/>
 <line x1="21.3" y1="164" x2="21.3" y2="169" stroke="#1F4256" stroke-width="1"/>
-<text x="21.3" y="186" font-family="Alexandria, system-ui, sans-serif" font-size="12" fill="#8FA9B6" text-anchor="middle" style="font-variant-numeric:tabular-nums">2027</text>
+<text x="16.0" y="186" font-family="Alexandria, system-ui, sans-serif" font-size="12" fill="#8FA9B6" text-anchor="start" style="font-variant-numeric:tabular-nums">2027</text>
 <line x1="153.0" y1="164" x2="153.0" y2="169" stroke="#1F4256" stroke-width="1"/>
 <text x="153.0" y="186" font-family="Alexandria, system-ui, sans-serif" font-size="12" fill="#8FA9B6" text-anchor="middle" style="font-variant-numeric:tabular-nums">2029</text>
 <line x1="284.8" y1="164" x2="284.8" y2="169" stroke="#1F4256" stroke-width="1"/>
@@ -241,24 +248,14 @@ footer a:hover { color: var(--signal); }
 </svg></div>
       <div class="narrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 210" width="100%" role="img" preserveAspectRatio="xMidYMid meet" aria-label="Quantum computer 2033">
 <line x1="16" y1="164" x2="384" y2="164" stroke="#1F4256" stroke-width="1"/>
-<line x1="17.7" y1="164" x2="17.7" y2="169" stroke="#1F4256" stroke-width="1"/>
-<text x="17.7" y="186" font-family="Alexandria, system-ui, sans-serif" font-size="12" fill="#8FA9B6" text-anchor="middle" style="font-variant-numeric:tabular-nums">2027</text>
 <line x1="61.0" y1="164" x2="61.0" y2="169" stroke="#1F4256" stroke-width="1"/>
 <text x="61.0" y="186" font-family="Alexandria, system-ui, sans-serif" font-size="12" fill="#8FA9B6" text-anchor="middle" style="font-variant-numeric:tabular-nums">2029</text>
-<line x1="104.3" y1="164" x2="104.3" y2="169" stroke="#1F4256" stroke-width="1"/>
-<text x="104.3" y="186" font-family="Alexandria, system-ui, sans-serif" font-size="12" fill="#8FA9B6" text-anchor="middle" style="font-variant-numeric:tabular-nums">2031</text>
 <line x1="147.6" y1="164" x2="147.6" y2="169" stroke="#1F4256" stroke-width="1"/>
 <text x="147.6" y="186" font-family="Alexandria, system-ui, sans-serif" font-size="12" fill="#8FA9B6" text-anchor="middle" style="font-variant-numeric:tabular-nums">2033</text>
-<line x1="190.9" y1="164" x2="190.9" y2="169" stroke="#1F4256" stroke-width="1"/>
-<text x="190.9" y="186" font-family="Alexandria, system-ui, sans-serif" font-size="12" fill="#8FA9B6" text-anchor="middle" style="font-variant-numeric:tabular-nums">2035</text>
 <line x1="234.2" y1="164" x2="234.2" y2="169" stroke="#1F4256" stroke-width="1"/>
 <text x="234.2" y="186" font-family="Alexandria, system-ui, sans-serif" font-size="12" fill="#8FA9B6" text-anchor="middle" style="font-variant-numeric:tabular-nums">2037</text>
-<line x1="277.5" y1="164" x2="277.5" y2="169" stroke="#1F4256" stroke-width="1"/>
-<text x="277.5" y="186" font-family="Alexandria, system-ui, sans-serif" font-size="12" fill="#8FA9B6" text-anchor="middle" style="font-variant-numeric:tabular-nums">2039</text>
 <line x1="320.8" y1="164" x2="320.8" y2="169" stroke="#1F4256" stroke-width="1"/>
 <text x="320.8" y="186" font-family="Alexandria, system-ui, sans-serif" font-size="12" fill="#8FA9B6" text-anchor="middle" style="font-variant-numeric:tabular-nums">2041</text>
-<line x1="364.1" y1="164" x2="364.1" y2="169" stroke="#1F4256" stroke-width="1"/>
-<text x="364.1" y="186" font-family="Alexandria, system-ui, sans-serif" font-size="12" fill="#8FA9B6" text-anchor="middle" style="font-variant-numeric:tabular-nums">2043</text>
 <rect x="16.0" y="74" width="108.2" height="56" fill="#4E7A92"/>
 <text x="70.1" y="107" font-family="Alexandria, system-ui, sans-serif" font-size="14" font-weight="500" fill="#FFFFFF" text-anchor="middle" style="font-variant-numeric:tabular-nums">Migration 5</text>
 <rect x="124.2" y="74" width="23.4" height="56" fill="#2C5A70"/>
@@ -316,7 +313,7 @@ footer a:hover { color: var(--signal); }
     <div style="--n:3"><b style="background:var(--signal)">3</b><span>weakened</span></div>
     <div style="--n:3"><b style="background:var(--live)">3</b><span>resistant</span></div>
   </div>
-  <p>These are the verdicts against a quantum computer. The other 3 assets are not algorithms and have none: Embedded secret key material, TLS configuration and ECB mode.</p>
+  <p>These are the verdicts against a quantum computer. The other 3 assets are not algorithms and have none: embedded secret key material, TLS configuration and ECB mode.</p>
   <table class="assets">
     <thead><tr><th>Highest risk</th><th>Found first in</th><th>Uses</th><th>Risk</th><th>Replace with</th></tr></thead>
     <tbody>
@@ -358,10 +355,10 @@ footer a:hover { color: var(--signal); }
   <p>The findings are sorted into five waves. Traffic comes before signatures, because traffic can be recorded today, while nobody can forge a signature before the machine exists.</p>
   <ol class="waves">
     <li class="now"><b>0</b><div><h3>Fix what is broken today</h3><p>Remove cryptography that is already broken against a classical attacker. None of this needs a quantum computer to hurt you.</p></div><div class="when"><span class="track"><i style="left:0%;width:2.8%"></i></span>now</div></li>
-    <li><b>1</b><div><h3>Keep an inventory</h3><p>Hold a complete inventory, put crypto agility in place, and make the CBOM a build artefact rather than a one off report.</p></div><div class="when"><span class="track"><i style="left:0%;width:16.7%"></i></span>months 0 to 6</div></li>
-    <li><b>2</b><div><h3>Protect traffic in flight</h3><p>Deploy hybrid key establishment everywhere a session key is negotiated. This is the only wave that stops harvest now decrypt later.</p></div><div class="when"><span class="track"><i style="left:8.3%;width:25%"></i></span>months 3 to 12</div></li>
-    <li><b>3</b><div><h3>Protect data at rest</h3><p>Raise symmetric keys to 256 bits and re wrap long lived encrypted data under post quantum key establishment.</p></div><div class="when"><span class="track"><i style="left:25%;width:41.7%"></i></span>months 9 to 24</div></li>
-    <li><b>4</b><div><h3>Move identity and signing</h3><p>Move certificates, code signing and firmware roots of trust to <span class="nb">ML-DSA</span> or a hash based signature. Slowest wave because trust anchors propagate slowly.</p></div><div class="when"><span class="track"><i style="left:50%;width:50%"></i></span>months 18 to 36</div></li>
+    <li><b>1</b><div><h3>Keep an inventory</h3><p>Hold a complete inventory, put crypto agility in place, and make the CBOM a build artefact rather than a <span class="nb">one-off</span> report.</p></div><div class="when"><span class="track"><i style="left:0%;width:16.7%"></i></span>months 0 to 6</div></li>
+    <li><b>2</b><div><h3>Protect traffic in flight</h3><p>Deploy hybrid key establishment everywhere a session key is negotiated. This is the only wave that protects what is recorded today and decrypted later.</p></div><div class="when"><span class="track"><i style="left:8.3%;width:25%"></i></span>months 3 to 12</div></li>
+    <li><b>3</b><div><h3>Protect data at rest</h3><p>Raise symmetric keys to 256 bits, and wrap the keys of <span class="nb">long-lived</span> data again with a post quantum algorithm.</p></div><div class="when"><span class="track"><i style="left:25%;width:41.7%"></i></span>months 9 to 24</div></li>
+    <li><b>4</b><div><h3>Move identity and signing</h3><p>Move certificates, code signing and firmware roots of trust to <span class="nb">ML-DSA</span> or a <span class="nb">hash-based</span> signature. This is the slowest wave, because a new root of trust takes years to reach every device.</p></div><div class="when"><span class="track"><i style="left:50%;width:50%"></i></span>months 18 to 36</div></li>
   </ol>
 </section>
 

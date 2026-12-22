@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:c5c8e0d3-e5f6-40a5-ab0b-c0e049093f3f",
+  "serialNumber": "urn:uuid:1d6b4e60-b682-45a2-85c2-0248c54b8e22",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-22T16:51:10.194Z",
+    "timestamp": "2026-12-22T18:34:11.095Z",
     "tools": {
       "components": [
         {
@@ -42,7 +42,7 @@
       "type": "cryptographic-asset",
       "bom-ref": "crypto/algorithm/des",
       "name": "DES",
-      "description": "56 bit key. Brute forced in hours on commodity hardware.",
+      "description": "56-bit key. Found by brute force in hours on ordinary hardware.",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
@@ -410,7 +410,7 @@
       "type": "cryptographic-asset",
       "bom-ref": "crypto/algorithm/md5",
       "name": "MD5",
-      "description": "Chosen prefix collisions cost seconds. Never acceptable for signatures or certificates.",
+      "description": "Chosen-prefix collisions cost seconds. Never acceptable for signatures or certificates.",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
@@ -466,7 +466,7 @@
       "type": "cryptographic-asset",
       "bom-ref": "crypto/algorithm/3des",
       "name": "3DES",
-      "description": "Sweet32 birthday attack on the 64 bit block. Disallowed by NIST SP 800 131A after 2023.",
+      "description": "Sweet32 birthday attack on the 64-bit block. Disallowed by NIST SP 800-131A after 2023.",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {

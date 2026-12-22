@@ -41,7 +41,6 @@ fs.writeFileSync(
   path.join(MEDIA, 'horizon-rtl.svg'),
   horizonStrip(mosca, {
     rtl: true,
-    yearWord: ar.years,
     labels: {
       migration: ar.migrationTime,
       shelf: ar.shelfLife,
@@ -68,7 +67,9 @@ for (const locale of ['en', 'ar']) {
 const esc = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 // AES-256-GCM is one word, so it does not break at its hyphens.
 const whole = (text) => esc(text).replace(/[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+/g, '<span class="nb">$&</span>');
-const snippet = (code) => `<div class="snippet"><pre>${esc(code)}</pre><button class="copy" type="button">Copy</button></div>`;
+// One command may take a second line on a phone, but not in the middle of an option.
+const oneLine = (code) => esc(code).replace(/--[a-z-]+(?: [^\s-]\S*)?/g, '<span class="nb">$&</span>');
+const snippet = (code) => `<div class="snippet${code.includes('\n') ? '' : ' one'}"><pre>${code.includes('\n') ? esc(code) : oneLine(code)}</pre><button class="copy" type="button">Copy</button></div>`;
 
 const COLOURS = {
   vault: THEME.vault, 'vault-raised': THEME.vaultRaised,
@@ -171,6 +172,7 @@ const verdict = (value) => `<strong class="${value}">${value}</strong>`;
 
 const { quantumBroken: broken, quantumWeakened: weakened, quantumResistant: resistant } = estate.counts;
 const unjudged = scan.assets.filter((asset) => asset.quantum === 'unknown').map((asset) => asset.name);
+const lower = (name) => (/^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name);
 const listed = (names) => names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 
 const found = new Map(scan.assets.map((asset) => [asset.name, asset.occurrences]));
@@ -239,7 +241,7 @@ ${VERDICTS.map((entry) => `      <tr><td>${whole(entry.name)}</td><td>${entry.cl
     <div style="--n:${weakened}"><b style="background:var(--signal)">${weakened}</b><span>weakened</span></div>
     <div style="--n:${resistant}"><b style="background:var(--live)">${resistant}</b><span>resistant</span></div>
   </div>
-  <p>These are the verdicts against a quantum computer. The other ${unjudged.length} assets are not algorithms and have none: ${listed(unjudged.map(whole))}.</p>
+  <p>These are the verdicts against a quantum computer. The other ${unjudged.length} assets are not algorithms and have none: ${listed(unjudged.map(lower).map(whole))}.</p>
   <table class="assets">
     <thead><tr><th>Highest risk</th><th>Found first in</th><th>Uses</th><th>Risk</th><th>Replace with</th></tr></thead>
     <tbody>
@@ -329,13 +331,13 @@ ${step(2, 'Accept what is there today', `    <p>On code with some history the ch
     ${snippet('npx github:SiteQ8/miftah baseline .\ngit add .miftah-baseline.json\ngit commit -m "Accept current cryptography"')}
     <p>From then on the build fails only on what is added later. Nothing is hidden: the accepted findings stay in the report and the CBOM, and every run says how many the baseline covers and how many of them are fixed.</p>
     <p>Each entry names its rule, file and title, so a reviewer can see in the pull request what is being accepted. Delete an entry and the build fails on it again.</p>
-    <p>The line number is not part of an entry, so moving code does not disturb the baseline. The file and the key size are, so the same call in another file counts as new. <code>miftah baseline . --prune</code> removes the entries that are fixed.</p>`)}
+    <p>The line number is not part of an entry, so moving code does not disturb the baseline. The file and the key size are, so the same call in another file counts as new. <code class="nb">miftah baseline . --prune</code> removes the entries that are fixed.</p>`)}
 
 ${step(3, 'Put it in the pipeline', `    <p>Copy the one that fits. All three check against the baseline, and the GitHub workflow also sends the findings to code scanning.</p>
     <div class="tabs" role="tablist" aria-label="Pipeline">
       <button type="button" role="tab" id="tab-gha" aria-controls="gha" aria-selected="true">GitHub Actions</button>
       <button type="button" role="tab" id="tab-gl" aria-controls="gl" aria-selected="false">GitLab CI</button>
-      <button type="button" role="tab" id="tab-pc" aria-controls="pc" aria-selected="false">Pre commit hook</button>
+      <button type="button" role="tab" id="tab-pc" aria-controls="pc" aria-selected="false">Pre-commit hook</button>
     </div>
     <div id="gha" role="tabpanel" aria-labelledby="tab-gha">${snippet(ci('github-actions.yml'))}</div>
     <div id="gl" role="tabpanel" aria-labelledby="tab-gl" hidden>${snippet(ci('gitlab-ci.yml'))}</div>
@@ -344,7 +346,7 @@ ${step(3, 'Put it in the pipeline', `    <p>Copy the one that fits. All three ch
       <thead><tr><th>Exit code</th><th>Meaning</th></tr></thead>
       <tbody>
         <tr><td><code>0</code></td><td>Nothing new at or above the level you set</td></tr>
-        <tr><td><code>1</code></td><td>Something new at or above <code>--fail-on</code></td></tr>
+        <tr><td><code>1</code></td><td>Something new at or above <code class="nb">--fail-on</code></td></tr>
         <tr><td><code>2</code></td><td>The scan could not run, for example because the baseline file is missing</td></tr>
       </tbody>
     </table>`)}

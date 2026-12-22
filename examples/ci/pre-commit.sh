@@ -1,5 +1,5 @@
 #!/bin/sh
-# A pre commit hook that blocks new cryptographic debt.
+# A pre-commit hook that stops new weak cryptography.
 #
 # Install with:
 #   cp examples/ci/pre-commit.sh .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit

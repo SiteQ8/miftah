@@ -114,7 +114,7 @@ export function classifySuite(name) {
     severity = 'critical';
   }
   if (/3DES|DES_CBC/.test(upper)) {
-    notes.push('64 bit block, exposed to Sweet32.');
+    notes.push('64-bit block, exposed to Sweet32.');
     severity = 'high';
   }
   if (/_CBC_/.test(upper)) {

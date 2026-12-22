@@ -11,7 +11,7 @@ import { buildRoadmap, WAVES } from '../src/roadmap.js';
 import { runChecklist } from '../src/agility.js';
 import { assemble, toMarkdown, toHtml } from '../src/report.js';
 import { horizonStrip, compositionBar } from '../src/timeline.js';
-import { t, STRINGS, LOCALES } from '../src/i18n.js';
+import { t, years, STRINGS, LOCALES } from '../src/i18n.js';
 import { arabic } from '../src/arabic.js';
 import { RULES } from '../src/rules.js';
 import { CATALOG } from '../src/catalog.js';
@@ -400,4 +400,31 @@ test('the composition bar drops shares that are zero', () => {
   const svg = compositionBar({ quantumBroken: 4, quantumWeakened: 0, quantumResistant: 0 });
   assert.equal((svg.match(/<rect/g) || []).length, 1);
   assert.ok(!svg.includes('weakened'));
+});
+
+test('a noun follows its number in both languages', () => {
+  assert.equal(arabic('expires in 1 days'), 'تنتهي بعد يوم واحد');
+  assert.equal(arabic('expires in 2 days'), 'تنتهي بعد يومين');
+  assert.equal(arabic('expires in 5 days'), 'تنتهي بعد 5 أيام');
+  assert.equal(arabic('expires in 11 days'), 'تنتهي بعد 11 يوما');
+  assert.equal(arabic('expires in 100 days'), 'تنتهي بعد 100 يوم');
+  assert.equal(arabic('expires in 0 days'), 'تنتهي اليوم');
+  assert.equal(arabic('expires in -3 days'), 'انتهت قبل 3 أيام');
+  assert.equal(arabic('ab...yz (8 chars)'), 'ab...yz، وطوله 8 أحرف');
+  assert.equal(arabic('CN=pay.example.com\nO=Example expires in 4 days'), 'CN=pay.example.com O=Example، تنتهي بعد 4 أيام');
+  assert.equal(arabic('RSA-2048, expires in 90 days'), 'RSA-2048، تنتهي بعد 90 يوما');
+  assert.equal(arabic('Certificate signed with ecdsa-with-SHA256'), 'شهادة بتوقيع ecdsa-with-SHA256');
+
+  assert.deepEqual([1, 2, 5, 11, 100, 8.92].map((n) => years('ar', n)), ['سنة واحدة', 'سنتين', '5 سنوات', '11 سنة', '100 سنة', '8.92 سنة']);
+  assert.deepEqual([1, 9].map((n) => years('en', n)), ['1 year', '9 years']);
+
+  const one = runChecklist({ assets: [{ name: 'AES-256' }], findings: [{ rule: 'MFT-K001', file: 'a.js' }] }).results;
+  assert.equal(one.find((r) => r.id === 'AGL-04').detail, '1 occurrence of embedded key material');
+});
+
+test('the first action names five things and counts the rest', () => {
+  const assets = ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map((name) => ({ id: name, name, primitive: 'hash', classical: 'broken', quantum: 'broken', occurrences: [] }));
+  const [first] = buildRoadmap({ assets, findings: [] }).actions;
+  assert.equal(first.detail, 'A, B, C, D, E and 2 more');
+  assert.equal(arabic('MD5, SHA-1 and 2 more'), 'MD5 وSHA-1 و2 غيرها');
 });

@@ -76,11 +76,12 @@ export function readableOn(background, light = '#FFFFFF', dark = THEME.vault) {
   return contrast(dark, background) >= contrast(light, background) ? dark : light;
 }
 
-// Severity and verdict colours, resolved once so no surface invents its own.
+// Severity and verdict colours, resolved once so no surface invents its own. The
+// deepest red is the most severe, and a risk has the colour of its band.
 export function severityColour(severity) {
   return {
-    critical: THEME.alarm,
-    high: THEME.alarmDeep,
+    critical: THEME.alarmDeep,
+    high: THEME.alarm,
     medium: THEME.signal,
     low: THEME.steel,
     info: THEME.slateDim

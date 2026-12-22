@@ -144,7 +144,7 @@ The accepted findings stay in the JSON, the CBOM and the report, and every run s
 miftah baseline . --prune     # remove the entries that are fixed
 ```
 
-Files to copy: [GitHub Actions](examples/ci/github-actions.yml), [GitLab CI](examples/ci/gitlab-ci.yml) and [a pre commit hook](examples/ci/pre-commit.sh). [The guide](https://siteq8.github.io/miftah/start.html) goes through the same steps and says what to do when a result looks wrong.
+Files to copy: [GitHub Actions](examples/ci/github-actions.yml), [GitLab CI](examples/ci/gitlab-ci.yml) and [a pre-commit hook](examples/ci/pre-commit.sh). [The guide](https://siteq8.github.io/miftah/start.html) goes through the same steps and says what to do when a result looks wrong.
 
 ### Compare two scans
 
@@ -166,7 +166,7 @@ curl -sO https://raw.githubusercontent.com/CycloneDX/specification/master/schema
 
 **SARIF 2.1.0**, for code scanning in GitHub, GitLab or Azure DevOps. Each result carries a fingerprint, so an alert stays the same alert when the code moves.
 
-**A report** in Markdown or HTML, in English or Arabic.
+**A report** in Markdown or HTML, in English or Arabic, which also prints on A4.
 
 **A console**, one HTML file that works without a server or a network. Drop a scan on it and move the three numbers to see what changes.
 

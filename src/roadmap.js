@@ -19,28 +19,28 @@ export const WAVES = [
     key: 'inventory',
     name: 'Keep an inventory',
     window: 'months 0 to 6',
-    goal: 'Hold a complete inventory, put crypto agility in place, and make the CBOM a build artefact rather than a one off report.'
+    goal: 'Hold a complete inventory, put crypto agility in place, and make the CBOM a build artefact rather than a one-off report.'
   },
   {
     id: 2,
     key: 'transport',
     name: 'Protect traffic in flight',
     window: 'months 3 to 12',
-    goal: 'Deploy hybrid key establishment everywhere a session key is negotiated. This is the only wave that stops harvest now decrypt later.'
+    goal: 'Deploy hybrid key establishment everywhere a session key is negotiated. This is the only wave that protects what is recorded today and decrypted later.'
   },
   {
     id: 3,
     key: 'rest',
     name: 'Protect data at rest',
     window: 'months 9 to 24',
-    goal: 'Raise symmetric keys to 256 bits and re wrap long lived encrypted data under post quantum key establishment.'
+    goal: 'Raise symmetric keys to 256 bits, and wrap the keys of long-lived data again with a post quantum algorithm.'
   },
   {
     id: 4,
     key: 'identity',
     name: 'Move identity and signing',
     window: 'months 18 to 36',
-    goal: 'Move certificates, code signing and firmware roots of trust to ML-DSA or a hash based signature. Slowest wave because trust anchors propagate slowly.'
+    goal: 'Move certificates, code signing and firmware roots of trust to ML-DSA or a hash-based signature. This is the slowest wave, because a new root of trust takes years to reach every device.'
   }
 ];
 
@@ -81,11 +81,14 @@ const PROTOCOL_TARGETS = {
   ssh: 'rsa-sha2-512 and ssh-ed25519 host keys with sntrup761x25519-sha512 key exchange'
 };
 
-function targetFor(asset) {
-  if (asset.materialType && MATERIAL_TARGETS[asset.materialType]) return MATERIAL_TARGETS[asset.materialType];
-  if (asset.protocol && !asset.algorithm && PROTOCOL_TARGETS[asset.protocol]) return PROTOCOL_TARGETS[asset.protocol];
-  if (asset.replacement) return asset.replacement;
-  return TARGETS[asset.primitive] || 'review by hand';
+// The console names the same targets, so it gets the tables and this function.
+export const TARGET = { material: MATERIAL_TARGETS, protocol: PROTOCOL_TARGETS, primitive: TARGETS };
+
+export function targetFor(asset, target = TARGET) {
+  if (asset.quantum === 'resistant') return 'no change needed';
+  if (asset.materialType && target.material[asset.materialType]) return target.material[asset.materialType];
+  if (asset.protocol && !asset.algorithm && target.protocol[asset.protocol]) return target.protocol[asset.protocol];
+  return asset.replacement || target.primitive[asset.primitive] || 'review by hand';
 }
 
 function effort(asset) {
@@ -113,7 +116,7 @@ export function buildRoadmap(scan, profile = {}, now = new Date()) {
       asset: asset.name,
       id: asset.id,
       from: asset.name,
-      to: asset.quantum === QUANTUM.RESISTANT ? 'no change needed' : targetFor(asset),
+      to: targetFor(asset),
       risk: scored.score,
       band: scored.band,
       severity: asset.severity,
@@ -154,12 +157,14 @@ function deriveActions(scan, estate, waves) {
   const findings = scan.findings || [];
   const has = (id) => findings.some((f) => f.rule === id);
 
-  if (waves[0].items.length) {
+  const first = waves[0].items.map((i) => i.asset);
+  if (first.length) {
+    const more = first.length - 5;
     actions.push({
       wave: 0,
       priority: 1,
-      action: `Remove ${waves[0].items.length} broken or weak primitives before anything else`,
-      detail: waves[0].items.slice(0, 5).map((i) => i.asset).join(', ')
+      action: `Deal with what is broken or weak today before anything else, ${first.length} in all`,
+      detail: first.slice(0, 5).join(', ') + (more > 0 ? ` and ${more} more` : '')
     });
   }
   if (has('MFT-K001') || has('MFT-K002')) {
@@ -181,7 +186,7 @@ function deriveActions(scan, estate, waves) {
   actions.push({
     wave: 1,
     priority: 2,
-    action: 'Generate the CBOM in CI and fail the build on new quantum exposed dependencies',
+    action: 'Generate the CBOM in CI and fail the build on new cryptography that a quantum computer breaks',
     detail: 'miftah scan . --cbom cbom.json --fail-on high'
   });
   actions.push({
@@ -194,7 +199,7 @@ function deriveActions(scan, estate, waves) {
     actions.push({
       wave: 2,
       priority: 3,
-      action: 'Enable X25519MLKEM768 on every internet facing TLS terminator',
+      action: 'Enable X25519MLKEM768 on every TLS terminator that faces the internet',
       detail: 'Hybrid, so a flaw in either half is survivable. Supported by OpenSSL 3.5, BoringSSL, Go 1.24 and current browsers.'
     });
     actions.push({

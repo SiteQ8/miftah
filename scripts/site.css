@@ -146,6 +146,13 @@ footer a:hover { color: var(--signal); }
   .assets td[data-th]::before { content: attr(data-th) ': '; color: var(--slate); }
   .step { grid-template-columns: minmax(0, 1fr); }
   .step > b { font-size: 25px; }
+  /* the button stands above the code and not on it */
+  .step .snippet { padding-top: 40px; }
+  .step .snippet pre { padding: 4px 20px 16px; }
+  .step .copy { top: 2px; right: 6px; }
+  .step .one pre { white-space: pre-wrap; overflow-wrap: break-word; }
+  .tabs { flex-wrap: nowrap; gap: 0 20px; overflow-x: auto; }
+  .tabs button { flex: none; font-size: 14px; }
   .outputs td, .outputs tr { display: block; width: auto; }
   .outputs td:first-child { width: auto; padding-bottom: 0; border-bottom: 0; }
   .outputs thead { display: none; }

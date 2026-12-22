@@ -5,6 +5,8 @@
 
 import { QUANTUM } from './catalog.js';
 
+const count = (list, one, many) => `${list.length} ${list.length === 1 ? one : many}`;
+
 export const STATUS = { PASS: 'pass', FAIL: 'fail', PARTIAL: 'partial', MANUAL: 'manual' };
 
 export const CHECKS = [
@@ -13,12 +15,12 @@ export const CHECKS = [
     title: 'A cryptographic inventory exists and is current',
     why: 'You cannot migrate what you cannot name. This is the item every other item rests on.',
     evaluate: (scan) => (scan.assets && scan.assets.length
-      ? { status: STATUS.PASS, detail: `${scan.assets.length} cryptographic assets identified` }
+      ? { status: STATUS.PASS, detail: `${count(scan.assets, 'cryptographic asset', 'cryptographic assets')} identified` }
       : { status: STATUS.FAIL, detail: 'No inventory produced' })
   },
   {
     id: 'AGL-02',
-    title: 'The inventory is machine readable and regenerated automatically',
+    title: 'The inventory is machine-readable and written again on every build',
     why: 'A CBOM kept in a spreadsheet is out of date by the next commit. One written by the pipeline is not.',
     evaluate: (scan) => {
       const signals = scan.signals || {};
@@ -41,7 +43,7 @@ export const CHECKS = [
     evaluate: (scan) => {
       const broken = (scan.findings || []).filter((f) => ['MFT-H001', 'MFT-H002', 'MFT-H003', 'MFT-C001', 'MFT-C002', 'MFT-C003', 'MFT-C004', 'MFT-C006'].includes(f.rule));
       return broken.length
-        ? { status: STATUS.FAIL, detail: `${broken.length} occurrences of broken primitives` }
+        ? { status: STATUS.FAIL, detail: `${count(broken, 'occurrence', 'occurrences')} of broken primitives` }
         : { status: STATUS.PASS, detail: 'None found' };
     }
   },
@@ -52,7 +54,7 @@ export const CHECKS = [
     evaluate: (scan) => {
       const keys = (scan.findings || []).filter((f) => f.rule === 'MFT-K001' || f.rule === 'MFT-K002');
       return keys.length
-        ? { status: STATUS.FAIL, detail: `${keys.length} occurrences of embedded key material` }
+        ? { status: STATUS.FAIL, detail: `${count(keys, 'occurrence', 'occurrences')} of embedded key material` }
         : { status: STATUS.PASS, detail: 'None found' };
     }
   },
@@ -67,7 +69,7 @@ export const CHECKS = [
       const share = Math.round((config.length / (config.length + literals.length)) * 100);
       if (share >= 60) return { status: STATUS.PASS, detail: `${share} percent of algorithm references sit in configuration` };
       if (share >= 25) return { status: STATUS.PARTIAL, detail: `Only ${share} percent of algorithm references sit in configuration` };
-      return { status: STATUS.FAIL, detail: `${share} percent of algorithm references sit in configuration, the rest are hard coded` };
+      return { status: STATUS.FAIL, detail: `${share} percent of algorithm references sit in configuration, the rest are hardcoded` };
     }
   },
   {
@@ -77,8 +79,8 @@ export const CHECKS = [
     evaluate: (scan) => {
       const weak = (scan.assets || []).filter((a) => a.quantum === QUANTUM.WEAKENED);
       return weak.length
-        ? { status: STATUS.PARTIAL, detail: `${weak.map((a) => a.name).join(', ')} leave reduced margin` }
-        : { status: STATUS.PASS, detail: 'No Grover weakened symmetric assets found' };
+        ? { status: STATUS.PARTIAL, detail: `Reduced margin in ${weak.map((a) => a.name).join(', ')}` }
+        : { status: STATUS.PASS, detail: 'No symmetric asset is weakened by Grover' };
     }
   },
   {
@@ -89,7 +91,7 @@ export const CHECKS = [
       const hybrid = (scan.assets || []).some((a) => /MLKEM|KYBER|SNTRUP/i.test(a.name || ''));
       const classical = (scan.assets || []).some((a) => a.primitive === 'key-agree' && a.quantum === QUANTUM.BROKEN);
       if (hybrid && !classical) return { status: STATUS.PASS, detail: 'Hybrid key establishment in place' };
-      if (hybrid && classical) return { status: STATUS.PARTIAL, detail: 'Hybrid present alongside classical only paths' };
+      if (hybrid && classical) return { status: STATUS.PARTIAL, detail: 'Hybrid key establishment beside paths that are classical only' };
       return { status: STATUS.FAIL, detail: 'No post quantum key establishment found' };
     }
   },
@@ -103,7 +105,7 @@ export const CHECKS = [
       const bad = certs.filter((c) => c.severity === 'critical' || c.severity === 'high');
       return bad.length
         ? { status: STATUS.FAIL, detail: `${bad.length} of ${certs.length} certificates are weak or near expiry` }
-        : { status: STATUS.PASS, detail: `${certs.length} certificates checked` };
+        : { status: STATUS.PASS, detail: `${count(certs, 'certificate', 'certificates')} checked` };
     }
   },
   {
@@ -113,18 +115,18 @@ export const CHECKS = [
     evaluate: (scan) => {
       const weak = (scan.findings || []).filter((f) => f.rule === 'MFT-K004' || f.rule === 'MFT-K003');
       return weak.length
-        ? { status: STATUS.FAIL, detail: `${weak.length} occurrences of weak randomness or static IVs` }
+        ? { status: STATUS.FAIL, detail: `${count(weak, 'occurrence', 'occurrences')} of weak randomness or static IVs` }
         : { status: STATUS.PASS, detail: 'None found' };
     }
   },
   {
     id: 'AGL-10',
-    title: 'Transport refuses anything below TLS 1.2',
+    title: 'Transport refuses anything older than TLS 1.2',
     why: 'Old versions carry the suites that no amount of key length can rescue.',
     evaluate: (scan) => {
       const old = (scan.findings || []).filter((f) => f.rule === 'MFT-T001' || (f.rule === 'MFT-T010' && /TLSv1(\.1)?$/.test(f.title)));
       return old.length
-        ? { status: STATUS.FAIL, detail: `${old.length} occurrences permitting TLS 1.1 or below` }
+        ? { status: STATUS.FAIL, detail: `${count(old, 'place permits', 'places permit')} TLS 1.1 or older` }
         : { status: STATUS.PASS, detail: 'No deprecated versions found' };
     }
   },
@@ -179,7 +181,7 @@ export const CHECKS = [
     id: 'AGL-14',
     title: 'Protocol changes have been tested against signature and key size growth',
     why: 'ML-DSA signatures and ML-KEM keys are larger. Buffers, MTUs and hardware limits are where migrations break.',
-    evaluate: () => ({ status: STATUS.MANUAL, detail: 'Test with ML-DSA-65 sized artefacts before committing' })
+    evaluate: () => ({ status: STATUS.MANUAL, detail: 'Test with artefacts as large as those of ML-DSA-65 before committing' })
   }
 ];
 

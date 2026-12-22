@@ -177,6 +177,13 @@ footer a:hover { color: var(--signal); }
   .assets td[data-th]::before { content: attr(data-th) ': '; color: var(--slate); }
   .step { grid-template-columns: minmax(0, 1fr); }
   .step > b { font-size: 25px; }
+  /* the button stands above the code and not on it */
+  .step .snippet { padding-top: 40px; }
+  .step .snippet pre { padding: 4px 20px 16px; }
+  .step .copy { top: 2px; right: 6px; }
+  .step .one pre { white-space: pre-wrap; overflow-wrap: break-word; }
+  .tabs { flex-wrap: nowrap; gap: 0 20px; overflow-x: auto; }
+  .tabs button { flex: none; font-size: 14px; }
   .outputs td, .outputs tr { display: block; width: auto; }
   .outputs td:first-child { width: auto; padding-bottom: 0; border-bottom: 0; }
   .outputs thead { display: none; }
@@ -209,7 +216,7 @@ footer a:hover { color: var(--signal); }
   <div>
     <h2>Scan</h2>
     <p>There is nothing to install or configure, and nothing leaves your machine. It needs Node 18 or later.</p>
-    <div class="snippet"><pre>npx github:SiteQ8/miftah scan .</pre><button class="copy" type="button">Copy</button></div>
+    <div class="snippet one"><pre>npx github:SiteQ8/miftah scan .</pre><button class="copy" type="button">Copy</button></div>
     <p>It prints the number of assets, the years of exposure and the assets with the highest risk. Add <code>--html report.html</code> for a report to hand to someone, or <code>--cbom cbom.json</code> for an inventory in CycloneDX 1.6 that your SBOM tools can read.</p>
   </div>
 </section>
@@ -224,7 +231,7 @@ git add .miftah-baseline.json
 git commit -m "Accept current cryptography"</pre><button class="copy" type="button">Copy</button></div>
     <p>From then on the build fails only on what is added later. Nothing is hidden: the accepted findings stay in the report and the CBOM, and every run says how many the baseline covers and how many of them are fixed.</p>
     <p>Each entry names its rule, file and title, so a reviewer can see in the pull request what is being accepted. Delete an entry and the build fails on it again.</p>
-    <p>The line number is not part of an entry, so moving code does not disturb the baseline. The file and the key size are, so the same call in another file counts as new. <code>miftah baseline . --prune</code> removes the entries that are fixed.</p>
+    <p>The line number is not part of an entry, so moving code does not disturb the baseline. The file and the key size are, so the same call in another file counts as new. <code class="nb">miftah baseline . --prune</code> removes the entries that are fixed.</p>
   </div>
 </section>
 
@@ -236,7 +243,7 @@ git commit -m "Accept current cryptography"</pre><button class="copy" type="butt
     <div class="tabs" role="tablist" aria-label="Pipeline">
       <button type="button" role="tab" id="tab-gha" aria-controls="gha" aria-selected="true">GitHub Actions</button>
       <button type="button" role="tab" id="tab-gl" aria-controls="gl" aria-selected="false">GitLab CI</button>
-      <button type="button" role="tab" id="tab-pc" aria-controls="pc" aria-selected="false">Pre commit hook</button>
+      <button type="button" role="tab" id="tab-pc" aria-controls="pc" aria-selected="false">Pre-commit hook</button>
     </div>
     <div id="gha" role="tabpanel" aria-labelledby="tab-gha"><div class="snippet"><pre># Miftah in GitHub Actions.
 #
@@ -321,7 +328,7 @@ miftah:
       - cbom.json
     expire_in: 30 days</pre><button class="copy" type="button">Copy</button></div></div>
     <div id="pc" role="tabpanel" aria-labelledby="tab-pc" hidden><div class="snippet"><pre>#!/bin/sh
-# A pre commit hook that blocks new cryptographic debt.
+# A pre-commit hook that stops new weak cryptography.
 #
 # Install with:
 #   cp examples/ci/pre-commit.sh .git/hooks/pre-commit &amp;&amp; chmod +x .git/hooks/pre-commit
@@ -348,7 +355,7 @@ npx --yes github:SiteQ8/miftah scan . \
       <thead><tr><th>Exit code</th><th>Meaning</th></tr></thead>
       <tbody>
         <tr><td><code>0</code></td><td>Nothing new at or above the level you set</td></tr>
-        <tr><td><code>1</code></td><td>Something new at or above <code>--fail-on</code></td></tr>
+        <tr><td><code>1</code></td><td>Something new at or above <code class="nb">--fail-on</code></td></tr>
         <tr><td><code>2</code></td><td>The scan could not run, for example because the baseline file is missing</td></tr>
       </tbody>
     </table>
@@ -360,7 +367,7 @@ npx --yes github:SiteQ8/miftah scan . \
   <div>
     <h2>Set your own numbers</h2>
     <p>The defaults are ten years of secrecy, a migration of five years and a quantum computer in 2033. They are assumptions, so set them to your own case.</p>
-    <div class="snippet"><pre>miftah scan . --shelf-life 25 --migration 7 --horizon 2035 --exposure internal</pre><button class="copy" type="button">Copy</button></div>
+    <div class="snippet one"><pre>miftah scan . <span class="nb">--shelf-life 25</span> <span class="nb">--migration 7</span> <span class="nb">--horizon 2035</span> <span class="nb">--exposure internal</span></pre><button class="copy" type="button">Copy</button></div>
     <table>
       <thead><tr><th>Option</th><th>Meaning</th></tr></thead>
       <tbody>
