@@ -25,6 +25,12 @@ import { readVendors } from '../src/deps.js';
 import { diffScans, summariseDiff } from '../src/diff.js';
 import { loadConfig, resolveProfile, describeProfile } from '../src/config.js';
 
+// `miftah scan . | head` closes the pipe before the summary is written. The rest of
+// it has no reader, and the exit code still counts.
+process.stdout.on('error', (error) => {
+  if (error.code !== 'EPIPE') throw error;
+});
+
 const COLOUR = process.stdout.isTTY && !process.env.NO_COLOR;
 const paint = (code, text) => (COLOUR ? `\u001b[${code}m${text}\u001b[0m` : text);
 const bold = (text) => paint('1', text);

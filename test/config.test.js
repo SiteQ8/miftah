@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 
 import { scanTree, walk, MAX_FILES, MAX_DEPTH } from '../src/scan.js';
 import { parseConfig, loadConfig, findConfig, resolveProfile, describeProfile } from '../src/config.js';
@@ -125,4 +126,14 @@ test('a bare profile at the top level is accepted too', () => {
   const config = parseConfig(JSON.stringify({ shelfLife: 20, exposure: 'partner' }), '.miftahrc');
   assert.equal(config.profile.shelfLife, 20);
   assert.equal(config.profile.exposure, 'partner');
+});
+
+// --------------------------------------------------------------- the output
+
+test('a closed pipe ends the summary and not the run', { skip: process.platform === 'win32' && 'needs a POSIX shell' }, () => {
+  const root = path.join(import.meta.dirname, '..');
+  const command = `"${process.execPath}" bin/miftah.js scan examples/sample-estate --fail-on high | head -1; echo "\${PIPESTATUS[0]}"`;
+  const run = spawnSync('bash', ['-c', command], { cwd: root, encoding: 'utf8' });
+  assert.equal(run.stderr, '', 'the closed pipe came out as an error');
+  assert.equal(run.stdout.trim().split('\n').at(-1), '1', 'the exit code of --fail-on was lost');
 });

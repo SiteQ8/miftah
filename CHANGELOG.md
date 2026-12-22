@@ -14,4 +14,5 @@
 - The Arabic is edited again, and its nouns follow their numbers: 5 أيام and 11 يوما.
 - The body of a certificate or a key is no longer searched for the names of algorithms. About one certificate in three hundred spelled RC4 or 3DES by chance and was reported for it.
 - 3DES is no longer reported as single DES as well. `DES-CBC3-SHA` in a cipher list, `3des-cbc` in an SSH configuration and `TripleDES/CBC` in Java each counted as both, so the sample estate loses one critical finding and one asset that were never there.
-- 210 tests.
+- `miftah scan . | head` ends quietly. It used to print an error of Node when the pipe closed.
+- 211 tests.
