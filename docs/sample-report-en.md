@@ -1,9 +1,9 @@
 # Cryptographic inventory and post quantum readiness
 
-What cryptography do we run, and what breaks first.
+What cryptography we run, and what breaks first.
 
 Target: `examples/sample-estate`
-Generated: 2026-11-11T09:40:37.079Z
+Report date: 2026-12-22T14:04:35.162Z
 
 ## Summary
 
@@ -16,47 +16,47 @@ Generated: 2026-11-11T09:40:37.079Z
 | Already quantum resistant | 3 |
 | Findings | 47 |
 | Files read | 7 |
-| Agility score | 22 / 100 محسوبة على 9 بنود قابلة للتقييم من 14، أما البقية فتحتاج إلى حكم بشري |
+| Agility score | 22 / 100 over 9 of the 14 checks, the rest need a person |
 
 critical 5, high 21, medium 6, low 3, info 12.
 
 ## The horizon
 
-Data that must stay secret for x years, in an estate that takes y years to migrate, is already exposed when x plus y exceeds z, the years remaining before a cryptographically relevant quantum computer exists.
+Add the years the data must stay secret to the years the migration takes. When the sum is more than the years left before a quantum computer that can break it, the data is exposed already.
 
-The secrecy requirement outruns the horizon by 8.83 years, so traffic recorded today is readable before the data stops mattering.
+Secrecy and migration together run 8.92 years past the quantum computer, so traffic recorded today can be read while it still matters.
 
 | | years |
 | --- | --- |
 | Data shelf life | 10 |
 | Migration time | 5 |
-| Years to horizon | 6.17 |
+| Years to horizon | 6.08 |
 
 ## Inventory
 
 | Asset | Primitive | Classical | Quantum | Risk | Uses | Target |
 | --- | --- | --- | --- | ---: | ---: | --- |
-| DES | block-cipher | broken | broken by Shor | 74 | 1 | AES-256-GCM |
-| RC4 | stream-cipher | broken | broken by Shor | 74 | 1 | ChaCha20-Poly1305 or AES-256-GCM |
-| Embedded secret key material | unknown | broken | unknown | 48 | 1 |  |
-| RSA | pke | acceptable | broken by Shor | 49 | 4 | ML-KEM-768 for key establishment, ML-DSA-65 for signatures |
-| ECDH | key-agree | strong | broken by Shor | 42 | 4 | X25519MLKEM768 hybrid key exchange |
-| SHA-1 | hash | broken | broken by Shor | 77 | 4 | SHA-256 or SHA-384 |
-| SSH configuration | unknown | weak | broken by Shor | 66 | 3 |  |
-| MD5 | hash | broken | broken by Shor | 75 | 2 | SHA-256 for integrity, Argon2id or scrypt for passwords |
-| 3DES | block-cipher | broken | broken by Shor | 75 | 2 | AES-256-GCM |
-| TLS configuration | unknown | broken | unknown | 48 | 1 |  |
-| DH | key-agree | acceptable | broken by Shor | 46 | 1 | X25519MLKEM768 hybrid key exchange |
-| RSA 1024 | pke | acceptable | broken by Shor | 46 | 1 | ML-KEM-768 for key establishment, ML-DSA-65 for signatures |
-| ECB mode | block-cipher | broken | unknown | 48 | 1 |  |
-| Curve25519 family | signature | strong | broken by Shor | 42 | 4 | ML-DSA-65 |
-| RSA 2048 | pke | acceptable | broken by Shor | 46 | 1 | ML-KEM-768 for key establishment, ML-DSA-65 for signatures |
-| AES-128 | block-cipher | strong | weakened by Grover | 21 | 3 | AES-256 |
-| SHA-256 | hash | strong | weakened by Grover | 22 | 4 |  |
-| AES-256 | block-cipher | strong | resistant | 5 | 3 |  |
-| X25519MLKEM768 | combiner | strong | resistant | 2 | 1 |  |
+| DES | block cipher | broken | broken | 74 | 1 | AES-256-GCM |
+| RC4 | stream cipher | broken | broken | 74 | 1 | ChaCha20-Poly1305 or AES-256-GCM |
+| Embedded secret key material | not an algorithm | broken | unknown | 48 | 1 |  |
+| RSA | public key encryption | acceptable | broken | 49 | 4 | ML-KEM-768 for key establishment, ML-DSA-65 for signatures |
+| ECDH | key agreement | strong | broken | 42 | 4 | X25519MLKEM768 hybrid key exchange |
+| SHA-1 | hash | broken | broken | 77 | 4 | SHA-256 or SHA-384 |
+| SSH configuration | not an algorithm | weak | broken | 66 | 3 |  |
+| MD5 | hash | broken | broken | 75 | 2 | SHA-256 for integrity, Argon2id or scrypt for passwords |
+| 3DES | block cipher | broken | broken | 75 | 2 | AES-256-GCM |
+| TLS configuration | not an algorithm | broken | unknown | 48 | 1 |  |
+| DH | key agreement | acceptable | broken | 46 | 1 | X25519MLKEM768 hybrid key exchange |
+| RSA 1024 | public key encryption | acceptable | broken | 46 | 1 | ML-KEM-768 for key establishment, ML-DSA-65 for signatures |
+| ECB mode | block cipher | broken | unknown | 48 | 1 |  |
+| Curve25519 family | signature | strong | broken | 42 | 4 | ML-DSA-65 |
+| RSA 2048 | public key encryption | acceptable | broken | 46 | 1 | ML-KEM-768 for key establishment, ML-DSA-65 for signatures |
+| AES-128 | block cipher | strong | weakened | 21 | 3 | AES-256 |
+| SHA-256 | hash | strong | weakened | 22 | 4 |  |
+| AES-256 | block cipher | strong | resistant | 5 | 3 |  |
+| X25519MLKEM768 | hybrid | strong | resistant | 2 | 1 |  |
 | ML-DSA-65 | signature | strong | resistant | 2 | 1 |  |
-| PBKDF2 | kdf | weak | weakened by Grover | 43 | 1 |  |
+| PBKDF2 | key derivation | weak | weakened | 43 | 1 |  |
 
 ## Findings
 
@@ -102,17 +102,17 @@ The secrecy requirement outruns the horizon by 8.83 years, so traffic recorded t
 
 ### Priority actions
 
-1. **Remove 10 broken or weak primitives before anything else** SHA-1, MD5, 3DES, DES, RC4
-2. **Rotate every key found in the tree and purge it from history** A key in a repository is a key in every clone, every fork and every backup.
-3. **Turn certificate verification back on** Disabled verification defeats the transport layer entirely, quantum computers not required.
-4. **Generate the CBOM in CI and fail the build on new quantum exposed dependencies** miftah scan . --cbom cbom.json --fail-on high
-5. **Put every algorithm choice behind configuration rather than a literal** Crypto agility is what makes the next migration cheap. This one is already expensive.
-6. **Enable X25519MLKEM768 on every internet facing TLS terminator** Hybrid, so a flaw in either half is survivable. Supported by OpenSSL 3.5, BoringSSL, Go 1.24 and current browsers.
-7. **Add sntrup761x25519-sha512 or mlkem768x25519-sha256 to SSH** Administrative sessions carry the credentials that unlock everything else.
-8. **Raise AES-128 to AES-256 for anything with a long secrecy horizon** Doubling the key is the whole answer to Grover, and it is cheap.
-9. **Pilot ML-DSA-65 in an internal certificate authority before touching the public chain** Signature sizes change assumptions in protocols, embedded devices and hardware security modules.
+1. **Remove 10 broken or weak primitives before anything else**: SHA-1, MD5, 3DES, DES, RC4
+2. **Rotate every key found in the tree and purge it from history**: A key in a repository is a key in every clone, every fork and every backup.
+3. **Turn certificate verification back on**: Disabled verification defeats the transport layer entirely, quantum computers not required.
+4. **Generate the CBOM in CI and fail the build on new quantum exposed dependencies**: `miftah scan . --cbom cbom.json --fail-on high`
+5. **Put every algorithm choice behind configuration rather than a literal**: The next migration then costs a setting and a test, where this one costs a rebuild.
+6. **Enable X25519MLKEM768 on every internet facing TLS terminator**: Hybrid, so a flaw in either half is survivable. Supported by OpenSSL 3.5, BoringSSL, Go 1.24 and current browsers.
+7. **Add sntrup761x25519-sha512 or mlkem768x25519-sha256 to SSH**: Administrative sessions carry the credentials for everything else.
+8. **Raise AES-128 to AES-256 for anything with a long secrecy horizon**: Doubling the key is the whole answer to Grover, and it is cheap.
+9. **Pilot ML-DSA-65 in an internal certificate authority before touching the public chain**: Signature sizes change assumptions in protocols, embedded devices and hardware security modules.
 
-### Wave 0. Stop the bleeding
+### Wave 0: Fix what is broken today
 
 Window: now
 
@@ -131,7 +131,7 @@ Remove cryptography that is already broken against a classical attacker. None of
 | ECB mode | AES-256-GCM | 48 | 1 | low |
 | PBKDF2 | Argon2id for passwords, HKDF-SHA-384 for key separation | 43 | 1 | low |
 
-### Wave 1. Know and govern
+### Wave 1: Keep an inventory
 
 Window: months 0 to 6
 
@@ -143,7 +143,7 @@ Hold a complete inventory, put crypto agility in place, and make the CBOM a buil
 | X25519MLKEM768 | no change needed | 2 | 1 | low |
 | ML-DSA-65 | no change needed | 2 | 1 | high |
 
-### Wave 2. Protect traffic in flight
+### Wave 2: Protect traffic in flight
 
 Window: months 3 to 12
 
@@ -157,7 +157,7 @@ Deploy hybrid key establishment everywhere a session key is negotiated. This is 
 | RSA 2048 | ML-KEM-768 for key establishment, ML-DSA-65 for signatures | 46 | 1 | low |
 | ECDH | X25519MLKEM768 hybrid key exchange | 42 | 4 | low |
 
-### Wave 3. Protect data at rest
+### Wave 3: Protect data at rest
 
 Window: months 9 to 24
 
@@ -168,7 +168,7 @@ Raise symmetric keys to 256 bits and re wrap long lived encrypted data under pos
 | SHA-256 | SHA-384 | 22 | 4 | low |
 | AES-128 | AES-256 | 21 | 3 | low |
 
-### Wave 4. Re root identity and signing
+### Wave 4: Move identity and signing
 
 Window: months 18 to 36
 
@@ -180,7 +180,7 @@ Move certificates, code signing and firmware roots of trust to ML-DSA or a hash 
 
 ## Crypto agility
 
-Agility score: 22 / 100 محسوبة على 9 بنود قابلة للتقييم من 14، أما البقية فتحتاج إلى حكم بشري
+Agility score: 22 / 100 over 9 of the 14 checks, the rest need a person
 
 | Status | Check | Advice |
 | --- | --- | --- |
@@ -191,16 +191,16 @@ Agility score: 22 / 100 محسوبة على 9 بنود قابلة للتقييم
 | missing | Algorithm choices are configuration, not literals | 24 percent of algorithm references sit in configuration, the rest are hard coded |
 | partial | Symmetric keys are 256 bits where the data outlives 2035 | AES-128, SHA-256, PBKDF2 leave reduced margin |
 | partial | Key establishment uses a hybrid post quantum group | Hybrid present alongside classical only paths |
-| needs a human | Certificates carry SHA-256 or stronger and expire inside 398 days | No certificates inspected in this run |
+| needs a person | Certificates carry SHA-256 or stronger and expire inside 398 days | No certificates inspected in this run |
 | missing | Randomness comes from a cryptographic source everywhere | 1 occurrences of weak randomness or static IVs |
 | missing | Transport refuses anything below TLS 1.2 | 1 occurrences permitting TLS 1.1 or below |
-| needs a human | A named owner is accountable for the migration | No CODEOWNERS or security policy found. Name the owner and the review cadence |
-| needs a human | Suppliers have been asked for their post quantum timeline | Supply a vendor list with --vendors to track this |
-| needs a human | A rollback path exists for every algorithm change | Confirm each change can be reversed without a release |
-| needs a human | Protocol changes have been tested against signature and key size growth | Test with ML-DSA-65 sized artefacts before committing |
+| needs a person | A named owner is accountable for the migration | No CODEOWNERS or security policy found. Name the owner and the review cadence |
+| needs a person | Suppliers have been asked for their post quantum timeline | Supply a vendor list with --vendors to track this |
+| needs a person | A rollback path exists for every algorithm change | Confirm each change can be reversed without a release |
+| needs a person | Protocol changes have been tested against signature and key size growth | Test with ML-DSA-65 sized artefacts before committing |
 
 ## Method
 
-Miftah reads source, configuration and certificates, probes live TLS and SSH endpoints, and grades every algorithm it names against a classical verdict and a quantum verdict. The inventory is emitted as CycloneDX 1.6 so it joins the existing software bill of materials rather than sitting beside it. Risk is a function of the algorithm, how long the data must stay secret, and how much of the estate depends on it. Nothing is sent anywhere.
+Miftah reads source, configuration and certificates, probes live TLS and SSH endpoints, and gives every algorithm it finds two verdicts, one for today and one against a quantum computer. The inventory is written as CycloneDX 1.6, so it joins the software bill of materials you already keep. Risk grows with the weakness of the algorithm, the years the data must stay secret and the number of places that use it. Nothing is sent anywhere.
 
 _Miftah is open source under the MIT licence._

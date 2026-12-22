@@ -1,75 +1,64 @@
+<!-- logo -->
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/about/logo-dark.svg">
+    <img src="docs/about/logo.svg" height="84" alt="Miftah">
+  </picture>
+</p>
+<!-- /logo -->
+
 # Miftah
 
-**مفتاح**. Cryptographic inventory and post quantum readiness.
-
-Miftah reads a code tree, a set of certificates and a list of live endpoints, then tells you three things: what cryptography you are actually running, how much of it a quantum computer breaks, and what to do about it in what order.
-
-It writes the inventory as a CBOM in **CycloneDX 1.6**, so it drops into the SBOM tooling you already have rather than becoming another silo.
-
-Zero dependencies. Node built-ins only. Nothing leaves your machine.
+Miftah (**مفتاح**, Arabic for key) lists the cryptography in your code, certificates and live endpoints. It works out which of it a quantum computer would break while your data still has to stay secret, and puts the work that follows in order.
 
 ```
 npx github:SiteQ8/miftah scan .
 ```
 
----
+It needs Node 18 or later and no other package, and nothing leaves your machine. A guide in four steps, a sample report and the console are at [siteq8.github.io/miftah](https://siteq8.github.io/miftah/).
 
-## The argument
+## The sum behind it
 
-Most cryptography advice about quantum computers is a date argument, and dates are easy to dismiss. Mosca's inequality turns it into an arithmetic one:
+Nobody knows in which year a quantum computer will break RSA. Mosca's inequality does without the exact year:
 
-> If **x** (how long your data must stay secret) plus **y** (how long your migration takes) is greater than **z** (how long until a cryptographically relevant quantum computer exists), you are already late.
+> If the years your data must stay secret plus the years your migration takes are more than the years left until such a machine exists, the migration is late already.
 
-You do not get to start migrating when the machine is announced. You had to have finished by then, and the data you encrypted years earlier is already sitting in somebody's archive waiting for it. That is the whole harvest now, decrypt later problem, and it is why an inventory is worth building today rather than in 2031.
+Traffic recorded today can be kept and decrypted later, so waiting for an announcement does not help.
 
-Miftah makes that inequality the centre of the report:
+![Ten years of secrecy and five years of migration against a quantum computer in 2033](docs/media/horizon.png)
 
-![Horizon strip](docs/media/horizon.png)
+In this example the data must stay secret for ten years, the migration takes five and a quantum computer exists in 2033. The amber part is the years in which traffic recorded today can be read and still matters. All three numbers are yours to set.
 
-Ten years of required secrecy plus five years of migration against a 2033 horizon leaves you exposed for **8.67 years**. The amber span is not a risk in the abstract, it is the stretch of calendar during which traffic captured today can be read. Move any of the three numbers and the picture moves with it. The console lets you drag them.
+## What it reads
 
----
+**Code and configuration.** The rules cover MD5, SHA-1, 3DES, DES, RC4, ECB mode, RSA and DH below 2048 bits, fixed initialisation vectors, keys left in the code, weak randomness near cryptography, low PBKDF2 counts, old TLS versions and certificate checks that are switched off. Post quantum algorithms are recorded as well. Each language is read in its own spelling:
 
-## What it finds
-
-**In code and configuration.** Rules covering MD5, SHA-1, 3DES, DES, RC4, ECB mode, RSA and DH below 2048, static initialisation vectors, hard coded keys, weak randomness used in a cryptographic context, PBKDF2 iteration counts below guidance, deprecated TLS versions, and certificate verification switched off. Post quantum algorithms are detected too, so the inventory records what is already right.
-
-Each language is read in its own idioms, not in the JavaScript spelling of the same algorithm:
-
-| | |
+| Language | For example |
 | --- | --- |
-| Java | `Cipher.getInstance("DESede/CBC/PKCS5Padding")`, `MessageDigest.getInstance("MD5")`, `KeyPairGenerator` sized on the next line |
+| Java | `Cipher.getInstance("DESede/CBC/PKCS5Padding")`, `MessageDigest.getInstance("MD5")`, `KeyPairGenerator` with its size on the next line |
 | C# | `SHA1Managed`, `TripleDESCryptoServiceProvider`, `CipherMode.ECB`, a validation callback that returns true |
 | Go | `crypto/des`, `des.NewCipher`, `InsecureSkipVerify`, `tls.VersionTLS10`, `math/rand` |
 | PHP | `mcrypt_encrypt`, `MCRYPT_3DES`, `MCRYPT_MODE_ECB`, `mt_rand` |
 | Ruby | `OpenSSL::Digest::MD5`, `OpenSSL::Cipher.new('DES-EDE3-CBC')` |
 | Swift | `CC_MD5`, `kCCAlgorithm3DES`, `kCCOptionECBMode` |
 
-All four spellings of 3DES above resolve to one asset in the inventory. A scanner that reads nothing is worse than no scanner, because a clean report retires the question.
+However it is spelled, 3DES is one asset in the inventory.
 
-**In your dependencies.** Cryptography is often not written in your code at all. Manifests are parsed structurally across eight ecosystems, so `package.json`, `requirements.txt`, `pyproject.toml`, `go.mod`, `pom.xml`, `build.gradle`, `Gemfile`, `Cargo.toml`, `composer.json` and `*.csproj` all contribute to the inventory. Each recognised library says what it provides and what that implies once a quantum computer exists.
+**Dependencies.** Miftah reads `package.json`, `requirements.txt`, `pyproject.toml`, `go.mod`, `pom.xml`, `build.gradle`, `Gemfile`, `Cargo.toml`, `composer.json` and `*.csproj`. A library that provides cryptography is listed with what it provides and what a quantum computer does to it, and abandoned libraries are marked. There is no CVE feed and nothing is fetched.
 
-Deliberately not a vulnerability scanner. There is no CVE feed and nothing is fetched, because a tool you point at your private keys should not phone anywhere. What it does is name the libraries that provide cryptography, flag the few that are abandoned or have unsafe defaults, and record post quantum libraries as the good news they are.
+**Certificates.** The signature algorithm, the type, size and curve of the public key, and the days left.
 
-Dependencies appear in the CBOM as CycloneDX `library` components with a package URL, which is what turns a cryptographic inventory into an actual bill of materials.
+**Live endpoints.** TLS is tried once for each version from 1.0 to 1.3, to record the cipher suite, the key exchange group and the chain. From SSH it reads the algorithms the server offers, without logging in, and says whether a post quantum key exchange is among them. Only the hosts you name are contacted.
 
-**In certificates.** Signature algorithm read from the DER, public key type and size, curve, and expiry. Graded on all three.
+Every algorithm gets two verdicts, one for today and one against a quantum computer. SHA-256 is strong today and weakened later. RSA is acceptable today and broken later, and a longer key does not change that.
 
-**On the wire.** TLS probed once per protocol version from 1.0 to 1.3, capturing the negotiated suite, the key exchange group, and the full chain. SSH probed at the transport layer, reading the server KEXINIT to judge key exchange, host key, cipher and MAC algorithms, and to report whether any post quantum key exchange is offered at all.
+### Tests, lists and comments
 
-Every finding carries two verdicts, not one: a **classical** judgement and a **quantum** judgement. SHA-256 is classically sound and quantum weakened. RSA-4096 is classically strong and quantum broken. Collapsing those into a single score is how inventories end up misleading.
+The name of an algorithm in a file does not mean it is in use. A list of weak ciphers, a test that checks the list, a comment, a pattern that looks for algorithms and a file called `vulnerable_config.env` are recognised and given a lower severity. They are not dropped, because a real key in a test file is still a real key. A source file that names ten or more algorithms counts as a list of them.
 
-### Naming an algorithm is not using one
+Configuration keeps its full severity, because one cipher string can switch on many weak suites. So does `examples/`, because people copy from examples. Lockfiles are skipped, since they hold a hash for every package.
 
-Run this against a security codebase and the difference matters immediately. A denylist of weak ciphers, a test asserting the weak ones get caught, and a fixture called `vulnerable_config.env` are not vulnerabilities, they are the tool working. Scanning fifteen security repositories produced 1582 findings and 14 criticals before this was handled, almost all of it noise that buried the four findings that were real.
-
-Findings in tests, in files that name themselves insecure, in prose, and on lines that read as a list of algorithm names are tagged and **downgraded, never dropped**, because a real key committed to a test fixture is still a real key. Dependency lockfiles are skipped, since one `package-lock.json` contributed 1474 `sha512` integrity hashes on its own.
-
-The inverse mistake is the more dangerous one, so it is guarded explicitly: an OpenSSL cipher string in a configuration file names many suites at once and is the most actionable line in the file. Configuration is never treated as a catalogue, and `examples/` keeps full severity because people copy from examples into production more readily than from tests.
-
-Comments are read as discussion too, since a security codebase comments about cryptography by definition. So are regexes that detect algorithms, lists of protocol versions, sentences inside strings, and probes that deliberately offer weak ciphers to see whether the far end accepts them. A source file naming ten or more distinct algorithms is a table of them rather than an application, because no application reaches for ten primitives in one file.
-
-For everything else there is `.miftahignore`, which is gitignore shaped:
+Whatever else should stay out goes in `.miftahignore`, written like a `.gitignore`:
 
 ```
 examples/
@@ -77,41 +66,47 @@ docs/sample-*
 **/testdata/
 ```
 
-`--strict` turns all the downgrading off. `--no-ignore-file` ignores the ignore file.
+`--strict` turns the lower severities off, and `--no-ignore-file` ignores the file.
 
----
-
-## Usage
+## Use
 
 ```bash
-# Scan a tree, write the CBOM and a report
+# Scan a tree, write the inventory and a report
 miftah scan . --cbom cbom.json --html report.html
 
 # Fail a build on anything high or worse
 miftah scan . --fail-on high
 
-# Inspect certificates
+# Look at a certificate
 miftah cert /etc/ssl/certs/service.pem
 
-# Probe live endpoints
+# Look at live endpoints
 miftah tls example.com:443
 miftah ssh example.com:22
 
-# Or probe both as part of a scan, so one report covers the whole estate
+# Put the endpoints into the scan, so one report covers everything
 miftah scan . --endpoint example.com:443 --ssh example.com:22
 
-# Arabic report
+# The report in Arabic
 miftah report scan.json --lang ar --html تقرير.html
 
-# Interactive console from a scan result
+# The console, from a saved scan
 miftah console scan.json --out console.html
 ```
 
-### Put the assumptions where they can be argued with
+| Option | Meaning | Default |
+| --- | --- | --- |
+| `--shelf-life` | Years the data must stay secret | 10 |
+| `--migration` | Years the migration will take | 5 |
+| `--horizon` | Year a quantum computer that breaks RSA is assumed to exist | 2033 |
+| `--exposure` | `internet`, `partner`, `internal` or `airgapped` | internet |
+| `--fail-on` | Exit with an error at this severity or worse | none |
 
-The three numbers decide every score here, and until they were committed they lived only in whoever wrote the pipeline. Assumptions nobody can see are assumptions nobody can argue with, and the whole point of drawing the horizon as a line rather than a fact is that it should be argued with.
+`miftah --help` prints the rest.
 
-`.miftahrc.json`, read from the scanned root:
+### Keep the numbers in the repository
+
+A `.miftahrc.json` in the folder you scan holds the assumptions, where the team can see and discuss them:
 
 ```json
 {
@@ -126,129 +121,78 @@ The three numbers decide every score here, and until they were committed they li
 }
 ```
 
-A flag typed today beats a file written last year, and every run says where each value came from:
+An option on the command line wins over the file, and every run says where its numbers came from. A file that cannot be read stops the run. `--no-config` leaves it out.
 
-```
-10 years of secrecy, 5 years to migrate, horizon 2033, internet exposure using defaults throughout.
-```
+### In a pipeline
 
-A file that will not parse is refused rather than ignored, because falling back to defaults silently would score the estate against assumptions nobody chose. `--no-config` skips it deliberately.
-
-Adjust the assumptions when the defaults do not fit your data:
-
-```bash
-miftah scan . --shelf-life 25 --migration 7 --horizon 2035 --exposure internal
-```
-
-| Flag | Meaning | Default |
-| --- | --- | --- |
-| `--shelf-life` | Years the data must stay secret | 10 |
-| `--migration` | Years your migration will realistically take | 5 |
-| `--horizon` | Year a cryptographically relevant quantum computer is assumed | 2033 |
-| `--exposure` | `internet`, `partner`, `internal`, `airgapped` | internet |
-| `--fail-on` | Exit non zero at this severity or worse | none |
-
----
-
-## Getting it into CI without it being deleted
-
-A scanner that fails the build on everything it finds is removed from the pipeline within a week, because on any codebase with history it fails from the first run and never stops. So record what is already there first:
+On code with some history the check would fail from the first run, so record what is there first:
 
 ```bash
 npx github:SiteQ8/miftah baseline .
 git add .miftah-baseline.json && git commit -m "Accept current cryptography"
 ```
 
-From then on the build fails only on what arrives after today:
+From then on the build fails only on what is added later:
 
 ```bash
 miftah scan . --baseline .miftah-baseline.json --fail-on high --sarif miftah.sarif
 ```
 
-Nothing is hidden. Every accepted finding still appears in the JSON, the CBOM and the report, and the summary always says how many the baseline absorbed and how many have been fixed since. The baseline file lists the rule, file and title beside each hash, so it can be read in a pull request rather than rubber stamped.
-
-Fingerprints deliberately exclude the line number. Code moves constantly, and a baseline that expires on every refactor teaches people to regenerate it without reading the diff.
+The accepted findings stay in the JSON, the CBOM and the report, and every run says how many the baseline covers and how many of them are fixed. The baseline lists the rule, file and title of each entry, so it can be read in a pull request. It leaves out the line number, so moving code does not disturb it.
 
 ```bash
-miftah baseline . --prune     # drop entries whose findings are fixed
+miftah baseline . --prune     # remove the entries that are fixed
 ```
 
-Ready to copy: [GitHub Actions](examples/ci/github-actions.yml), [GitLab CI](examples/ci/gitlab-ci.yml), [a pre commit hook](examples/ci/pre-commit.sh). There is a walkthrough with the same steps at [siteq8.github.io/miftah/start.html](https://siteq8.github.io/miftah/start.html), including what to do when the output looks wrong.
+Files to copy: [GitHub Actions](examples/ci/github-actions.yml), [GitLab CI](examples/ci/gitlab-ci.yml) and [a pre commit hook](examples/ci/pre-commit.sh). [The guide](https://siteq8.github.io/miftah/start.html) goes through the same steps and says what to do when a result looks wrong.
 
-### Watching the estate move
-
-A baseline answers whether this build is worse than the last one. A diff answers the question a steering committee asks, which is how the estate moved over a quarter.
+### Compare two scans
 
 ```bash
 miftah diff last-quarter.json now.json
 ```
 
-It reports what was fixed, what arrived, which assets got worse, and one number that has no code change behind it at all:
+It lists what was fixed, what is new and which assets got worse. It also says how much of the margin time has taken, because the assumed year comes closer even when no code changes. With `--fail-on` it exits with an error when things got worse.
 
-```
-  Margin lost to time  0.5 years. Runway 6.83 to 6.33 years.
-  The horizon is a fixed year, so standing still moves you toward it.
-```
+## What it writes
 
-An estate that was left completely alone is measurably worse than it was, and a report that lists only changed files will never say so. `--fail-on` with `diff` exits non zero on a regression.
-
-### SARIF
-
-`--sarif miftah.sarif` writes SARIF 2.1.0, validated against the published schema, so findings land in GitHub code scanning, GitLab or Azure DevOps rather than in a terminal nobody reads twice. Severity is carried as `security-severity` because that is what GitHub renders, and every result carries a stable fingerprint so one alert survives a refactor instead of closing and reopening.
-
-With a baseline in place, code scanning shows only what is new.
-
----
-
-## The CBOM
-
-The inventory is written as CycloneDX 1.6 with every asset typed `cryptographic-asset`, carrying the registered OID, the CycloneDX primitive, the NIST post quantum security level where one applies, and `evidence.occurrences` linking each asset back to the file and line it was found on.
-
-It validates against the published schema:
+**A CBOM** in CycloneDX 1.6, for the tools that already read your SBOM. Each asset is a `cryptographic-asset` with its OID, its primitive, the NIST security level where there is one, and the file and line it was found on under `evidence.occurrences`. Libraries are components with a package URL. To check the file against the published schema:
 
 ```bash
 miftah scan . --cbom cbom.json
 curl -sO https://raw.githubusercontent.com/CycloneDX/specification/master/schema/bom-1.6.schema.json
-# then validate with any JSON Schema Draft 7 validator
+# then use any validator for JSON Schema Draft 7
 ```
 
----
+**SARIF 2.1.0**, for code scanning in GitHub, GitLab or Azure DevOps. Each result carries a fingerprint, so an alert stays the same alert when the code moves.
 
-## The console
+**A report** in Markdown or HTML, in English or Arabic.
 
-`miftah console` builds a single self contained HTML file. Drop a scan result on it and you get the inventory, the technical debt view and the roadmap, with the three Mosca assumptions as live controls. No server, no build step, no network access. The scoring model in the page is tested against the Node implementation for exact agreement.
+**A console**, one HTML file that works without a server or a network. Drop a scan on it and move the three numbers to see what changes.
 
-![Console](docs/media/console.png)
+![The console with the sample scan](docs/media/console.png)
 
-The number is the interface. It is the first thing on the page and it moves the moment you touch a slider.
+The console on the website opens with a scan of `examples/sample-estate`, and the files under `docs/sample-*` come from the same scan. The mistakes in it are there on purpose, and every brand, domain and organisation is fictional.
 
-### Demo data
+## The order of the work
 
-The published console opens with a hardcoded sample scan of `examples/sample-estate` that only shows how the tool works, and the sample reports and CBOM under `docs/sample-*` come from the same sample estate. Every brand, domain and organisation in them is fictional. The console labels the sample and drops the label when you load your own scan.
+The findings are sorted into five waves:
 
----
-
-## The roadmap
-
-Findings are sorted into five waves, because doing this in the wrong order wastes the budget:
-
-| Wave | | When |
+| Wave | What | When |
 | --- | --- | --- |
-| 0 | Stop the bleeding | now |
-| 1 | Know and govern | 0 to 6 months |
-| 2 | Protect traffic in flight | 3 to 12 months |
-| 3 | Protect data at rest | 9 to 24 months |
-| 4 | Re root identity and signing | 18 to 36 months |
+| 0 | Fix what is broken today | now |
+| 1 | Keep an inventory | months 0 to 6 |
+| 2 | Protect traffic in flight | months 3 to 12 |
+| 3 | Protect data at rest | months 9 to 24 |
+| 4 | Move identity and signing | months 18 to 36 |
 
-Wave 0 is deliberately not about quantum computers. MD5 and RC4 do not need one.
-
----
+MD5 and RC4 are in wave 0, since they are broken without a quantum computer. Traffic comes before signatures, because traffic can be recorded today, while nobody can forge a signature before the machine exists.
 
 ## Crypto agility
 
-Ten of fourteen checks are answered from the tree: whether a pipeline generates the inventory, whether certificates are sound and short lived, whether ownership is recorded, and whether suppliers have been asked. The score says how many it could answer, because a number computed over ten questions and presented as if it answered fourteen is the tool claiming more than it measures.
+Fourteen checks ask whether the next migration will be easier than this one. Is the algorithm a setting or part of the code? Does a pipeline write the inventory? Can a change be taken back? Some are answered from the files and the rest need a person, so the score says how many checks it covers. It is kept apart from the risk, because a system can be sound today and still be hard to change.
 
-`--vendors suppliers.txt` covers the part that cannot be scanned. Most of an estate is bought rather than built, so the supplier's schedule becomes yours:
+`--vendors suppliers.txt` adds the suppliers, whose dates decide part of yours:
 
 ```
 # name | status | target
@@ -257,34 +201,66 @@ Regional CA         | asked
 Core banking vendor | unknown
 ```
 
-Fourteen checks on whether the next migration will be cheaper than this one: is the algorithm behind configuration or a literal, is there a rotation path, is the key material addressable, is there an inventory in CI. Scored separately from the risk, because an estate can be sound today and still be impossible to change.
+## Limits
 
----
-
-## Notes on the model
-
-The horizon default of **2033** is an assumption, not a prediction, and Miftah shows it as a dashed line precisely so you can argue with it. NIST IR 8547 sets 2030 for deprecation of classical public key cryptography and 2035 for disallowing it; those dates are treated as policy anchors rather than physics.
-
-Risk is scored per asset from quantum exposure, classical weakness, how widely the asset is used, and how exposed the environment is. Readiness counts a quantum resistant asset in full and a weakened one at half.
-
-None of this is a substitute for reading the findings. The score is a way to sort them.
-
----
+- The year 2033 is an assumption. As a guide, NIST IR 8547 deprecates the algorithms a quantum computer breaks after 2030 and disallows them after 2035.
+- The code is read with patterns. An algorithm chosen at run time can be missed, and a name that is not in use can be flagged.
+- The risk comes from the two verdicts, the years above, the number of uses and the exposure. Readiness counts a resistant asset in full and a weakened one at half. Both help to sort the findings and do not replace reading them.
 
 ## Development
 
 ```bash
 git clone https://github.com/SiteQ8/miftah
 cd miftah
-node --test "test/*.test.js"
+npm test
 ```
 
-181 tests. The probe tests spin up local TLS and SSH servers and generate real certificates with openssl rather than asserting against fixtures. The console tests execute the page in jsdom and compare its scoring to the Node implementation.
+The endpoint tests start TLS and SSH servers on your machine and make their certificates with openssl. The tests of the console page need jsdom and are skipped without it. `node scripts/build-docs.mjs` writes the website under `docs/` again.
 
----
+<!-- about -->
+## The author and the book
+
+<a href="https://cyberingulf.3li.info/"><img src="docs/about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
+
+Miftah is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
+
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When NIST moves a date or approves a new standard, the list of algorithms in the tool is corrected first, and the table of deadlines in the post quantum chapter is then read against it. It adds:
+
+- What a TLS or SSH server offers for exchanging keys, which is the first thing a migration changes (chapter 8, Network and Cloud Security, Residency and Sovereignty)
+- Common mistakes with cryptography as they are written in six programming languages, from MD5 to ECB mode (chapter 9, Application Security and Open Banking)
+- A finished inventory of a small estate, to hold against the one readers build in the exercises (chapter 13, Post Quantum Migration)
+- The years a secret stays exposed, worked out from its lifetime, the length of the migration and the date of the machine (chapter 13, Post Quantum Migration)
+
+The [About page](https://siteq8.github.io/miftah/about/) shows where each of these lands in the book.
+
+<br clear="both">
+
+<div dir="rtl">
+
+## عن الأداة والكتاب
+
+<a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+
+«مفتاح» أداة لمن يدير أمن الأنظمة، تجرد التشفير المستخدم في الشيفرة والشهادات والخوادم، وتبين ما يكسره الحاسوب الكمي منه وما يحل محله.
+
+أعدها [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
+
+تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
+
+حين تغير NIST موعدا أو يعتمد معيار جديد يعدل فهرس الخوارزميات في الأداة، ثم يراجع عليه جدول الخيارات المعتمدة في فصل التشفير.
+
+- جرد تشفيري كامل لبيئة صغيرة، يقابل به القارئ الجرد الذي يعده في تمارين الفصل (الفصل 5، التشفير)
+- حساب السنوات التي تنكشف فيها البيانات، من مدة سريتها ومدة الانتقال وموعد الحاسوب الكمي (الفصل 5، التشفير)
+- طريقة تبادل المفاتيح التي يعرضها خادم TLS أو SSH، وهي أول ما يتغير في خطة الانتقال (الفصل 7، أمن الشبكات)
+- أخطاء التشفير الشائعة كما تكتب في ست لغات برمجة، من MD5 إلى نمط ECB (الفصل 9، أمن التطبيقات والتطوير الآمن)
+
+في [صفحة عن الأداة](https://siteq8.github.io/miftah/about/ar/) موضع كل إضافة من فصول الكتاب.
+
+<br clear="both">
+
+</div>
+<!-- /about -->
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE).
-
-Built by [Ali](https://github.com/SiteQ8).
+MIT, see [LICENSE](LICENSE).
