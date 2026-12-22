@@ -3,11 +3,12 @@
 // ticket, HTML for the person who has to present it.
 
 import { t, STRINGS } from './i18n.js';
+import { arabic } from './arabic.js';
 import { scoreEstate } from './risk.js';
 import { buildRoadmap } from './roadmap.js';
 import { runChecklist } from './agility.js';
-import { horizonStrip, compositionBar } from './timeline.js';
-import { THEME, SANS, SANS_AR, MONO, severityColour, quantumColour, readableOn } from './theme.js';
+import { horizonStrip } from './timeline.js';
+import { THEME, SANS, SANS_AR, MONO, severityColour, shareColour, verdictText, readableOn } from './theme.js';
 import { countBySeverity } from './scan.js';
 
 export function assemble(scan, profile = {}, now = new Date()) {
@@ -32,6 +33,25 @@ function escapeHtml(text) {
     .replace(/"/g, '&quot;');
 }
 
+// The words of the scan in the language of the report. What has no Arabic yet
+// stays in English rather than going missing.
+function speaker(locale) {
+  return (text) => (locale === 'ar' ? arabic(text) ?? String(text ?? '') : String(text ?? ''));
+}
+
+// Latin text inside an Arabic page keeps its own direction.
+function asHtml(text, locale) {
+  const value = String(text ?? '');
+  if (/^miftah /.test(value)) return `<code>${escapeHtml(value)}</code>`;
+  // AES-256-GCM is one word, so it does not break at its hyphens.
+  const html = escapeHtml(value).replace(/[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+/g, '<span class="nb">$&</span>');
+  return locale === 'ar' && value && !/[\u0600-\u06ff]/.test(value) ? `<bdi dir="ltr">${html}</bdi>` : html;
+}
+
+const counted = (severity, L, locale) => ['critical', 'high', 'medium', 'low', 'info']
+  .map((level) => `${L(`severity.${level}`)} ${severity[level]}`)
+  .join(locale === 'ar' ? '، ' : ', ');
+
 function escapeCell(text) {
   return String(text ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
 }
@@ -40,6 +60,7 @@ function escapeCell(text) {
 
 export function toMarkdown(model, locale = 'en') {
   const L = (key, vars) => t(locale, key, vars);
+  const say = speaker(locale);
   const { scan, estate, roadmap, agility, severity } = model;
   const out = [];
 
@@ -64,7 +85,7 @@ export function toMarkdown(model, locale = 'en') {
   if (scan.filesScanned !== undefined) out.push(`| ${L('filesScanned')} | ${scan.filesScanned} |`);
   out.push(`| ${L('agilityScore')} | ${agility.score} / 100 ${L('acrossChecks', { scorable: agility.scorable, total: agility.results.length })} |`);
   out.push('');
-  out.push(`${L('severity.critical')} ${severity.critical}, ${L('severity.high')} ${severity.high}, ${L('severity.medium')} ${severity.medium}, ${L('severity.low')} ${severity.low}, ${L('severity.info')} ${severity.info}.`);
+  out.push(`${counted(severity, L, locale)}.`);
   out.push('');
 
   out.push(`## ${L('sectionHorizon')}`);
@@ -93,7 +114,7 @@ export function toMarkdown(model, locale = 'en') {
     const scored = new Map(estate.assets.map((a) => [a.id, a]));
     for (const asset of scan.assets) {
       const score = scored.get(asset.id) || { score: 0 };
-      out.push(`| ${escapeCell(asset.name)} | ${asset.primitive} | ${L(`classical.${asset.classical}`)} | ${L(`quantum.${asset.quantum}`)} | ${score.score} | ${asset.occurrences.length} | ${escapeCell(asset.replacement || '')} |`);
+      out.push(`| ${escapeCell(say(asset.name))} | ${L(`primitive.${asset.primitive}`)} | ${L(`classical.${asset.classical}`)} | ${L(`quantum.${asset.quantum}`)} | ${score.score} | ${asset.occurrences.length} | ${escapeCell(say(asset.replacement))} |`);
     }
   }
   out.push('');
@@ -108,7 +129,7 @@ export function toMarkdown(model, locale = 'en') {
     out.push('| --- | --- | --- | --- |');
     for (const finding of findings) {
       const where = finding.line ? `${finding.file}:${finding.line}` : finding.file;
-      out.push(`| ${L(`severity.${finding.severity}`)} | ${escapeCell(finding.title)} | \`${escapeCell(where)}\` | ${escapeCell(finding.advice)} |`);
+      out.push(`| ${L(`severity.${finding.severity}`)} | ${escapeCell(say(finding.title))} | \`${escapeCell(where)}\` | ${escapeCell(say(finding.advice))} |`);
     }
   }
   out.push('');
@@ -129,16 +150,17 @@ export function toMarkdown(model, locale = 'en') {
   out.push('');
   out.push(`### ${L('priorityActions')}`);
   out.push('');
-  for (const action of roadmap.actions) {
-    out.push(`${roadmap.actions.indexOf(action) + 1}. **${escapeCell(action.action)}** ${escapeCell(action.detail)}`);
-  }
+  roadmap.actions.forEach((action, index) => {
+    const detail = /^miftah /.test(action.detail) ? `\`${action.detail}\`` : escapeCell(say(action.detail));
+    out.push(`${index + 1}. **${escapeCell(say(action.action))}**: ${detail}`);
+  });
   out.push('');
   for (const wave of roadmap.waves) {
-    out.push(`### ${L('wave')} ${wave.id}. ${wave.name}`);
+    out.push(`### ${L('wave')} ${wave.id}: ${say(wave.name)}`);
     out.push('');
-    out.push(`${L('window')}: ${wave.window}`);
+    out.push(`${L('window')}: ${say(wave.window)}`);
     out.push('');
-    out.push(wave.goal);
+    out.push(say(wave.goal));
     out.push('');
     if (!wave.items.length) {
       out.push(L('noItems'));
@@ -148,7 +170,7 @@ export function toMarkdown(model, locale = 'en') {
     out.push(`| ${L('colAsset')} | ${L('colTarget')} | ${L('colRisk')} | ${L('colUses')} | ${L('colEffort')} |`);
     out.push('| --- | --- | ---: | ---: | --- |');
     for (const item of wave.items) {
-      out.push(`| ${escapeCell(item.from)} | ${escapeCell(item.to)} | ${item.risk} | ${item.occurrences} | ${item.effort} |`);
+      out.push(`| ${escapeCell(say(item.from))} | ${escapeCell(say(item.to))} | ${item.risk} | ${item.occurrences} | ${say(item.effort)} |`);
     }
     out.push('');
   }
@@ -160,7 +182,7 @@ export function toMarkdown(model, locale = 'en') {
   out.push(`| ${L('colStatus')} | ${L('colCheck')} | ${L('colAdvice')} |`);
   out.push('| --- | --- | --- |');
   for (const check of agility.results) {
-    out.push(`| ${L(`status.${check.status}`)} | ${escapeCell(check.title)} | ${escapeCell(check.detail)} |`);
+    out.push(`| ${L(`status.${check.status}`)} | ${escapeCell(say(check.title))} | ${escapeCell(say(check.detail))} |`);
   }
   out.push('');
 
@@ -176,35 +198,27 @@ export function toMarkdown(model, locale = 'en') {
 
 // ---------------------------------------------------------------------- html
 
-function chip(label, background) {
-  return `<span class="chip" style="--chip-dot:${background}">${escapeHtml(label)}</span>`;
-}
-
-// Severity stays solid, because in the findings table it is the thing being
-// sorted on and a dot is too quiet to scan.
-function solidChip(label, background) {
-  return `<span class="chip solid" style="background:${background};color:${readableOn(background)}">${escapeHtml(label)}</span>`;
-}
-
+// Severity is a filled label, so it stands out down a long table.
 function severityChip(label, severity) {
-  return solidChip(label, severityColour(severity));
+  const background = severityColour(severity);
+  return `<span class="chip" style="background:${background};color:${readableOn(background)}">${escapeHtml(label)}</span>`;
 }
 
-// A quantum verdict is not a severity. Routing one through the other made
-// "resistant" borrow whatever colour "info" happened to be.
-function quantumChip(label, verdict) {
-  return chip(label, quantumColour(verdict));
+// A quantum verdict is a word in its own colour. It is not a severity, so it
+// does not borrow the colours of one.
+function quantumWord(label, verdict) {
+  return `<strong class="verdict-word" style="color:${verdictText(verdict)}">${escapeHtml(label)}</strong>`;
 }
 
 function table(headers, rows, align = [], cols = []) {
   const group = cols.length
     ? `<colgroup>${cols.map((c) => `<col class="${c}">`).join('')}</colgroup>`
     : '';
-  const head = headers.map((h, i) => `<th${align[i] === 'right' ? ' class="num"' : ''}>${escapeHtml(h)}</th>`).join('');
+  const head = headers.map((h, i) => `<th${align[i] ? ` class="${align[i]}"` : ''}>${escapeHtml(h)}</th>`).join('');
   const body = rows
-    .map((row) => `<tr>${row.map((cell, i) => `<td${align[i] === 'right' ? ' class="num"' : ''}>${cell}</td>`).join('')}</tr>`)
+    .map((row) => `<tr>${row.map((cell, i) => `<td${align[i] ? ` class="${align[i]}"` : ''}>${cell}</td>`).join('')}</tr>`)
     .join('\n');
-  return `<table>${group}<thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+  return `<div class="scroll"><table>${group}<thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
 const SEVERITY_ORDER = { critical: 0, high: 1, medium: 2, low: 3, info: 4 };
@@ -220,44 +234,48 @@ function riskColour(score) {
 
 export function toHtml(model, locale = 'en') {
   const L = (key, vars) => t(locale, key, vars);
+  const say = speaker(locale);
+  const put = (text) => asHtml(say(text), locale);
   const dir = STRINGS[locale] ? STRINGS[locale].dir : 'ltr';
   const { scan, estate, roadmap, agility, severity } = model;
   const mosca = estate.mosca;
 
-  const horizon = horizonStrip(mosca, {
+  // Drawn twice, for a desk and for a phone, so the labels keep their size.
+  const horizon = [['wide', 1212], ['narrow', 400]].map(([name, width]) => `<div class="${name}">${horizonStrip(mosca, {
     theme: 'dark',
+    width,
+    inset: 16,
     rtl: dir === 'rtl',
     yearWord: L('years'),
     labels: {
       migration: L('migrationTime'),
       shelf: L('shelfLife'),
       horizon: L('horizonLabel'),
-      exposed: locale === 'ar' ? 'نافذة الانكشاف' : 'Exposed window',
-      today: locale === 'ar' ? 'اليوم' : 'Today'
+      exposed: L('exposed'),
+      today: L('today')
     }
-  });
+  })}</div>`).join('\n');
 
-  const composition = compositionBar(estate.counts, {
-    rtl: dir === 'rtl',
-    labels: {
-      broken: L('quantum.broken'),
-      weakened: L('quantum.weakened'),
-      resistant: L('quantum.resistant')
-    }
-  });
+  const composition = [['broken', estate.counts.quantumBroken], ['weakened', estate.counts.quantumWeakened], ['resistant', estate.counts.quantumResistant]]
+    .filter(([, count]) => count > 0)
+    .map(([verdict, count]) => {
+      const fill = shareColour(verdict);
+      return `<div style="--n:${count};--of:${estate.counts.assets}"><b style="background:${fill};color:${readableOn(fill)}">${count}</b><span>${escapeHtml(L(`quantum.${verdict}`))}</span></div>`;
+    })
+    .join('\n');
 
   const scored = new Map(estate.assets.map((a) => [a.id, a]));
 
   const inventoryRows = (scan.assets || []).map((asset) => {
     const score = scored.get(asset.id) || { score: 0, band: 'none' };
     return [
-      `<strong>${escapeHtml(asset.name)}</strong>${asset.note ? `<span class="note">${escapeHtml(asset.note)}</span>` : ''}`,
-      escapeHtml(asset.primitive),
+      `<strong>${put(asset.name)}</strong>${asset.note ? `<span class="note">${put(asset.note)}</span>` : ''}`,
+      escapeHtml(L(`primitive.${asset.primitive}`)),
       escapeHtml(L(`classical.${asset.classical}`)),
-      quantumChip(L(`quantum.${asset.quantum}`), asset.quantum),
+      quantumWord(L(`quantum.${asset.quantum}`), asset.quantum),
       `<span class="risk"><span class="risk-track"><span class="risk-fill" style="width:${score.score}%;background:${riskColour(score.score)}"></span></span><span class="risk-value">${score.score}</span></span>`,
       String(asset.occurrences.length),
-      escapeHtml(asset.replacement || '')
+      put(asset.replacement)
     ];
   });
 
@@ -266,39 +284,38 @@ export function toHtml(model, locale = 'en') {
     .slice(0, 200)
     .map((finding) => [
       severityChip(L(`severity.${finding.severity}`), finding.severity),
-      `<strong>${escapeHtml(finding.title)}</strong>${finding.detail ? `<span class="note">${escapeHtml(finding.detail)}</span>` : ''}`,
+      `<strong>${put(finding.title)}</strong>${finding.detail ? `<span class="note">${put(finding.detail)}</span>` : ''}`,
       `<code>${escapeHtml(finding.line ? `${finding.file}:${finding.line}` : finding.file)}</code>`,
-      escapeHtml(finding.advice)
+      put(finding.advice)
     ]);
 
   const agilityRows = agility.results.map((check) => [
     `<span class="status status-${check.status}">${escapeHtml(L(`status.${check.status}`))}</span>`,
-    `<strong>${escapeHtml(check.title)}</strong><span class="note">${escapeHtml(check.why)}</span>`,
-    escapeHtml(check.detail)
+    `<strong>${put(check.title)}</strong><span class="note">${put(check.why)}</span>`,
+    put(check.detail)
   ]);
 
   const waves = roadmap.waves
     .map((wave) => {
       const rows = wave.items.map((item) => [
-        escapeHtml(item.from),
-        escapeHtml(item.to),
+        put(item.from),
+        put(item.to),
         String(item.risk),
         String(item.occurrences),
-        escapeHtml(item.effort)
+        escapeHtml(say(item.effort))
       ]);
       return `<section class="wave">
-  <h3><span class="wave-mark">${wave.id}</span>${escapeHtml(wave.name)}</h3>
-  <p class="wave-window">${escapeHtml(L('window'))}: ${escapeHtml(wave.window)}</p>
-  <p class="wave-goal">${escapeHtml(wave.goal)}</p>
+  <h3>${escapeHtml(L('wave'))} ${wave.id}: ${escapeHtml(say(wave.name))} <span class="wave-window">${escapeHtml(say(wave.window))}</span></h3>
+  <p>${escapeHtml(say(wave.goal))}</p>
   ${wave.items.length
-    ? table([L('colAsset'), L('colTarget'), L('colRisk'), L('colUses'), L('colEffort')], rows, ['', '', 'right', 'right', ''])
+    ? table([L('colAsset'), L('colTarget'), L('colRisk'), L('colUses'), L('colEffort')], rows, ['', '', 'num', 'num', ''], ['c-asset', 'c-target', 'c-num', 'c-num', 'c-effort'])
     : `<p class="empty">${escapeHtml(L('noItems'))}</p>`}
 </section>`;
     })
     .join('\n');
 
   const actions = roadmap.actions
-    .map((action) => `<li><strong>${escapeHtml(action.action)}</strong><span class="note">${escapeHtml(action.detail)}</span></li>`)
+    .map((action) => `<li><strong>${put(action.action)}</strong><span class="note">${put(action.detail)}</span></li>`)
     .join('\n');
 
   const certificates = (scan.certificates || []).filter((c) => !c.error);
@@ -312,7 +329,7 @@ export function toHtml(model, locale = 'en') {
           String(cert.daysLeft),
           severityChip(L(`severity.${cert.severity}`), cert.severity)
         ]),
-        ['', '', '', 'right', '']
+        ['', '', '', 'num', '']
       )}</section>`
     : '';
 
@@ -327,7 +344,7 @@ ${styles(dir)}
 </style>
 </head>
 <body>
-<div class="vault">
+<div class="vault"><div class="inner">
   <header class="bar">
     <div class="brand">
       <span class="wordmark">miftah</span>
@@ -350,7 +367,7 @@ ${styles(dir)}
 
   <figure class="horizon-figure">${horizon}</figure>
   <p class="horizon-note">${escapeHtml(L('moscaExplain'))}</p>
-</div>
+</div></div>
 
 <main>
   <section class="figures">
@@ -365,8 +382,8 @@ ${styles(dir)}
   </section>
 
   <section id="composition">
-    <h2>${escapeHtml(L('sectionHorizon'))}</h2>
-    <figure>${composition}</figure>
+    <h2>${escapeHtml(L('sectionComposition'))}</h2>
+    <div class="shares">${composition}</div>
   </section>
 
   ${(scan.dependencies || []).length ? `<section id="dependencies">
@@ -380,9 +397,9 @@ ${styles(dir)}
           `<strong>${escapeHtml(dep.name)}</strong>`,
           escapeHtml(dep.ecosystem),
           `<code>${escapeHtml(dep.version || '')}</code>`,
-          escapeHtml((dep.provides || []).join(', ')),
-          quantumChip(L(`quantum.${dep.quantum}`), dep.quantum),
-          escapeHtml(dep.advice)
+          put((dep.provides || []).join(', ')),
+          quantumWord(L(`quantum.${dep.quantum}`), dep.quantum),
+          put(dep.advice)
         ]),
       [],
       ['c-lib', 'c-eco', 'c-ver', 'c-prov', 'c-q', 'c-adv']
@@ -395,7 +412,7 @@ ${styles(dir)}
       ? table(
         [L('colAsset'), L('colPrimitive'), L('colClassical'), L('colQuantum'), L('colRisk'), L('colUses'), L('colTarget')],
         inventoryRows,
-        ['', '', '', '', '', 'right', ''],
+        ['', '', '', '', '', 'num', ''],
         ['c-asset', 'c-primitive', 'c-classical', 'c-quantum', 'c-risk', 'c-uses', 'c-target']
       )
       : `<p class="empty">${escapeHtml(L('noFindings'))}</p>`}
@@ -421,7 +438,7 @@ ${styles(dir)}
     <h2>${escapeHtml(L('sectionAgility'))}</h2>
     <p class="agility-score">${escapeHtml(L('agilityScore'))} <strong>${agility.score}</strong> / 100
       <span class="muted">${escapeHtml(L('acrossChecks', { scorable: agility.scorable, total: agility.results.length }))}</span></p>
-    ${table([L('colStatus'), L('colCheck'), L('colAdvice')], agilityRows)}
+    ${table([L('colStatus'), L('colCheck'), L('colAdvice')], agilityRows, [], ['c-status', 'c-check', 'c-advice'])}
   </section>
 
   <section id="method">
@@ -451,12 +468,13 @@ function styles(dir) {
   --on-vault-dim: ${THEME.onVaultDim};
   --signal: ${THEME.signal};
   --live: ${THEME.live};
-  --alarm: ${THEME.alarm};
+  --live-deep: ${THEME.liveDeep};
+  --alarm-deep: ${THEME.alarmDeep};
 }
 
 * { box-sizing: border-box; }
 
-html { overflow-x: hidden; }
+html, body { overflow-x: clip; }
 
 body {
   margin: 0;
@@ -471,36 +489,35 @@ body {
 }
 
 .vault { background: var(--vault); color: var(--on-vault); padding: 0 32px 44px; }
-.vault > * { max-width: 1180px; margin-left: auto; margin-right: auto; }
+.inner { max-width: 1180px; margin: 0 auto; }
 
 .bar {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   flex-wrap: wrap;
+  gap: 12px 32px;
   padding: 22px 0 34px;
 }
 
 .brand { display: flex; align-items: baseline; }
-.wordmark { font-size: 19px; font-weight: 600; letter-spacing: 0.02em; margin-${end}: 12px; }
+.wordmark { font-size: 19px; font-weight: 600; margin-${end}: 12px; }
 .wordmark-ar { font-size: 19px; color: var(--signal); }
 
-.meta { display: flex; flex-wrap: wrap; margin: 0; font-size: 13px; min-width: 0; max-width: 100%; }
-.meta > div { margin-${start}: 26px; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 0; font-size: 14px; min-width: 0; max-width: 100%; }
 .meta dt { color: var(--on-vault-dim); margin: 0 0 2px; }
 .meta dd { margin: 0; color: var(--on-vault); }
-.meta code { font-family: ${MONO}; font-size: 12.5px; }
+.meta code { font-family: ${MONO}; font-size: 13px; color: var(--on-vault); }
 
-.vault h1 { font-size: 21px; font-weight: 400; color: var(--on-vault-dim); margin: 0 0 18px; letter-spacing: 0; }
+.vault h1 { font-size: 26px; font-weight: 600; line-height: 1.4; color: var(--on-vault); margin: 0 0 22px; }
 
 .readout-number { display: flex; align-items: baseline; flex-wrap: wrap; }
 
 .huge {
-  font-size: 116px;
-  font-size: clamp(58px, 12vw, 128px);
-  font-weight: 300;
-  line-height: 0.88;
-  letter-spacing: -0.035em;
+  font-size: 80px;
+  font-size: clamp(48px, 7vw, 80px);
+  font-weight: 400;
+  line-height: 1;
   color: var(--signal);
   margin-${end}: 16px;
 }
@@ -510,36 +527,36 @@ body {
 
 .verdict { margin: 18px 0 0; max-width: 62ch; font-size: 17px; color: var(--on-vault); }
 .horizon-figure { margin: 28px 0 0; }
-.horizon-figure svg { display: block; width: 100%; height: auto; }
+.horizon-figure svg { display: block; width: calc(100% + 32px); height: auto; margin: 0 -16px; }
+.horizon-figure .narrow { display: none; }
 .horizon-note { margin: 16px 0 0; max-width: 68ch; font-size: 14px; color: var(--on-vault-dim); }
 
 main { padding: 0 32px 80px; }
 main > * { max-width: 1180px; margin-left: auto; margin-right: auto; }
 
 .figures {
-  display: -webkit-box;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0 24px;
   border-bottom: 1px solid var(--paper-line);
-  margin-bottom: 40px;
+  margin-bottom: 48px;
 }
 
-@supports (display: grid) {
-  .figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
-}
-
-.figure { flex: 1 1 140px; min-width: 140px; padding: 24px 20px 24px 0; }
-.figure-value { display: block; font-size: 34px; font-weight: 300; line-height: 1.05; letter-spacing: -0.02em; }
-.figure-label { display: block; font-size: 13px; color: var(--slate); margin-top: 2px; }
+.figure { padding: 26px 0; }
+.figure-value { display: block; font-size: 30px; font-weight: 600; line-height: 1.2; }
+.figure-label { display: block; font-size: 14px; color: var(--slate); margin-top: 2px; }
 .headline .figure-value { color: var(--alarm-deep); }
 
-section { margin-bottom: 46px; }
-h2 { font-size: 22px; font-weight: 600; margin: 0 0 8px; letter-spacing: -0.01em; }
-h3 { font-size: 17px; font-weight: 600; margin: 26px 0 6px; }
+section { margin-bottom: 56px; }
+h2 { font-size: 24px; font-weight: 600; line-height: 1.4; margin: 0 0 12px; }
+h3 { font-size: 18px; font-weight: 600; line-height: 1.5; margin: 32px 0 6px; }
 p { margin: 0 0 14px; max-width: 74ch; }
-figure { margin: 20px 0; }
-figure svg { display: block; width: 100%; height: auto; max-width: 920px; }
+.shares { display: flex; margin: 20px 0; }
+.shares div { flex: var(--n); }
+.shares b { display: block; padding: 8px 12px; font-weight: 600; }
+.shares span { display: block; padding: 6px 0; padding-${end}: 12px; font-size: 14px; color: var(--slate); }
 
+.scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; margin: 14px 0; table-layout: fixed; }
 #inventory col.c-asset { width: 27%; }
 #inventory col.c-primitive { width: 10%; }
@@ -554,43 +571,62 @@ table { width: 100%; border-collapse: collapse; margin: 14px 0; table-layout: fi
 #dependencies col.c-prov { width: 16%; }
 #dependencies col.c-q { width: 12%; }
 #dependencies col.c-adv { width: 36%; }
+.wave col.c-asset { width: 24%; }
+.wave col.c-target { width: 46%; }
+.wave col.c-num { width: 10%; }
+.wave col.c-effort { width: 10%; }
+#agility col.c-status { width: 16%; }
+#agility col.c-check { width: 50%; }
+#agility col.c-advice { width: 34%; }
 #findings col.c-sev { width: 9%; }
 #findings col.c-what { width: 26%; }
 #findings col.c-where { width: 22%; }
 #findings col.c-adv { width: 43%; }
 th, td { overflow-wrap: break-word; }
 td .mono, td code { overflow-wrap: anywhere; }
-th { text-align: ${start}; font-size: 12px; font-weight: 600; color: var(--slate); padding: 0 14px 10px 0; border-bottom: 2px solid var(--ink); }
-td { padding: 13px 14px 13px 0; border-bottom: 1px solid var(--paper-rule); vertical-align: top; }
-td.right, th.right { text-align: ${end}; }
+th { text-align: ${start}; font-size: 13px; font-weight: 600; line-height: 1.4; vertical-align: bottom; color: var(--slate); padding: 0 0 10px; padding-${end}: 16px; border-bottom: 2px solid var(--ink); }
+td { padding: 13px 0; padding-${end}: 16px; border-bottom: 1px solid var(--paper-line); vertical-align: top; }
+td.num { font-variant-numeric: tabular-nums; }
+.nb { white-space: nowrap; }
 tbody tr:hover { background: var(--paper-raised); }
 
-.note { display: block; color: var(--slate); font-size: 13.5px; margin-top: 3px; max-width: 46ch; }
+.note { display: block; font-weight: 400; color: var(--slate); font-size: 14px; margin-top: 3px; max-width: 52ch; }
 .mono, code { font-family: ${MONO}; font-size: 13px; }
 /* A file path reads left to right even inside a right to left document. */
 code, .mono { direction: ltr; unicode-bidi: isolate; display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
 code { color: var(--slate); }
 
-.chip { display: inline-flex; align-items: center; gap: 6px; padding: 0; font-size: 12.5px; font-weight: 500; color: var(--ink); background: none !important; white-space: normal; }
-.chip::before { content: ''; display: inline-block; flex: 0 0 auto; width: 8px; height: 8px; margin-${end}: 7px; border-radius: 50%; background: var(--chip-dot); box-shadow: 0 0 0 1px rgba(11,26,36,0.55); }
+.chip { display: inline-block; padding: 2px 9px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.verdict-word { font-weight: 600; }
+bdi { unicode-bidi: isolate; }
 .risk { white-space: nowrap; }
 .risk-track { display: inline-block; vertical-align: middle; width: 58px; height: 6px; background: var(--paper-line); overflow: hidden; }
 .risk-fill { display: block; height: 6px; }
 .risk-value { display: inline-block; vertical-align: middle; margin-${start}: 8px; font-variant-numeric: tabular-nums; font-size: 13px; color: var(--slate); }
-.chip.solid { padding: 3px 9px; font-weight: 600; white-space: nowrap; }
-.chip.solid::before { display: none; }
 
-.wave { margin-bottom: 30px; }
-.wave-window { font-size: 13px; font-weight: 400; color: var(--slate); margin-${start}: 10px; }
+.wave { margin-bottom: 40px; }
+.wave-window { font-size: 14px; font-weight: 400; color: var(--slate); margin-${start}: 8px; }
+.agility-score strong { font-size: 18px; }
+.status { font-weight: 600; }
+.status-pass { color: var(--live-deep); }
+.status-fail { color: var(--alarm-deep); }
+.status-manual, .muted { color: var(--slate); font-weight: 400; }
 .empty { color: var(--slate); }
 
-ul { margin: 0 0 14px; padding-${start}: 20px; }
-li { margin-bottom: 5px; }
+ol { margin: 0 0 14px; padding: 0; padding-${start}: 24px; }
+li { margin-bottom: 12px; }
 
 @media (max-width: 620px) {
   .vault { padding: 0 18px 32px; }
   main { padding: 0 18px 60px; }
-  .meta > div { margin-${start}: 0; margin-${end}: 24px; }
+  table { min-width: 720px; }
+  .figure { padding: 14px 0; }
+  .shares { display: block; }
+  .shares div { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .shares b { flex: none; width: calc(var(--n) / var(--of) * 80%); min-width: 36px; }
+  .shares span { padding: 0; }
+  .horizon-figure .wide { display: none; }
+  .horizon-figure .narrow { display: block; }
 }
 
 @media print {
@@ -598,7 +634,7 @@ li { margin-bottom: 5px; }
   .vault { background: #fff; color: var(--ink); padding: 0 0 20pt; border-bottom: 2px solid var(--ink); }
   .vault h1, .horizon-note, .meta dt { color: var(--slate); }
   .verdict, .meta dd, .wordmark { color: var(--ink); }
-  .huge { font-size: 60pt; color: var(--alarm-deep); }
+  .huge { font-size: 44pt; color: var(--alarm-deep); }
   .huge.clear { color: var(--live-deep); }
   main { padding: 0; }
   section { break-inside: avoid; margin-bottom: 24pt; }

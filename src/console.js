@@ -1,14 +1,14 @@
-// Console builder.
-// Produces one self contained page. Drop a scan result on it and it rescores
-// the estate live as the planning assumptions move, because the assumptions are
-// the argument, not the numbers that fall out of them.
+// Builds the console, one self contained page. Drop a scan result on it and it
+// scores the estate again each time one of the assumptions moves.
 //
-// The page script is deliberately a classic script rather than a module, so it
-// runs in file:// context and in a headless DOM without a server.
+// The page script is a classic script rather than a module, so it runs from
+// file:// without a server.
 
 import { PALETTE } from './timeline.js';
 import { VERSION } from './version.js';
-import { THEME, SANS, MONO, severityColour, quantumColour, readableOn } from './theme.js';
+import { STRINGS } from './i18n.js';
+import { WAVES } from './roadmap.js';
+import { THEME, SANS, MONO, severityColour, verdictText, readableOn } from './theme.js';
 
 function escapeHtml(text) {
   return String(text ?? '')
@@ -21,6 +21,8 @@ function escapeHtml(text) {
 export function buildConsole(scan = null, options = {}) {
   const seeded = scan ? JSON.stringify(scan) : 'null';
   const version = options.version || VERSION;
+  // The copy on the website links its name back to the home page.
+  const brand = options.home ? ['a', ` href="${escapeHtml(options.home)}"`] : ['div', ''];
 
   return `<!doctype html>
 <html lang="en" dir="ltr">
@@ -34,10 +36,10 @@ export function buildConsole(scan = null, options = {}) {
 
 <div class="vault">
   <header class="bar">
-    <div class="brand">
+    <${brand[0]} class="brand"${brand[1]}>
       <span class="wordmark">miftah</span>
       <span class="wordmark-ar" lang="ar" dir="rtl">مفتاح</span>
-    </div>
+    </${brand[0]}>
     <div class="bar-actions">
       <button type="button" id="load">Load a scan</button>
       <button type="button" id="sample">Use the sample</button>
@@ -45,6 +47,8 @@ export function buildConsole(scan = null, options = {}) {
       <input type="file" id="file" accept="application/json,.json" hidden>
     </div>
   </header>
+
+  <h1>Your cryptography against a quantum computer</h1>
 
   <section id="empty" class="dropzone">
     <h2>Drop a scan result here</h2>
@@ -59,10 +63,7 @@ export function buildConsole(scan = null, options = {}) {
 
   <div id="readout" hidden>
     <p class="sample-note" id="sampleNote" role="note" hidden>Demo data: the results shown here are hardcoded samples that only show how the tool works. Every brand, domain and organisation in them is fictional.</p>
-    <div class="readout-number">
-      <span class="huge" id="deficit">0</span>
-      <span class="huge-unit" id="deficitUnit">years exposed</span>
-    </div>
+    <p class="readout-number"><span class="huge" id="deficit">0</span> <span class="huge-unit" id="deficitUnit">years exposed</span></p>
     <p class="verdict" id="verdict"></p>
     <figure id="horizonFigure"></figure>
 
@@ -76,7 +77,7 @@ export function buildConsole(scan = null, options = {}) {
         <input type="range" id="migration" min="1" max="15" value="5">
       </label>
       <label class="control">
-        <span class="control-name">Quantum horizon <b id="horizonOut">2033</b></span>
+        <span class="control-name">Quantum computer in <b id="horizonOut">2033</b></span>
         <input type="range" id="horizon" min="2028" max="2045" value="2033">
       </label>
       <label class="control control-select">
@@ -98,7 +99,7 @@ export function buildConsole(scan = null, options = {}) {
 
     <nav class="tabs" role="tablist">
       <button type="button" class="tab active" data-panel="inventory" role="tab">Inventory</button>
-      <button type="button" class="tab" data-panel="debt" role="tab">Technical debt</button>
+      <button type="button" class="tab" data-panel="debt" role="tab">Findings</button>
       <button type="button" class="tab" data-panel="roadmap" role="tab">Roadmap</button>
       <input type="search" id="search" placeholder="Filter by algorithm, file or rule" aria-label="Filter">
     </nav>
@@ -137,8 +138,7 @@ var C = ${JSON.stringify({
     exposed: THEME.signal,
     live: THEME.live,
     alarm: THEME.alarm,
-    alarmDeep: THEME.alarmDeep,
-    slate: THEME.slate
+    alarmDeep: THEME.alarmDeep
   })};
 
 var QUANTUM_EXPOSURE = { broken: 1, weakened: 0.45, unknown: 0.3, resistant: 0 };
@@ -160,12 +160,13 @@ var SEVERITY_TEXT = ${JSON.stringify({
     low: readableOn(severityColour('low')),
     info: readableOn(severityColour('info'))
   })};
-var QUANTUM_COLOUR = ${JSON.stringify({
-    broken: quantumColour('broken'),
-    weakened: quantumColour('weakened'),
-    resistant: quantumColour('resistant'),
-    unknown: quantumColour('unknown')
+var VERDICT_COLOUR = ${JSON.stringify({
+    broken: verdictText('broken'),
+    weakened: verdictText('weakened'),
+    resistant: verdictText('resistant'),
+    unknown: verdictText('unknown')
   })};
+var PRIMITIVE = ${JSON.stringify(STRINGS.en.primitive)};
 
 var state = { scan: null, profile: { shelfLife: 10, migrationYears: 5, crqcYear: 2033, exposure: 'internet' }, filter: '', panel: 'inventory' };
 
@@ -253,29 +254,24 @@ function assignWave(asset) {
   return 3;
 }
 
-var WAVES = [
-  { id: 0, name: 'Stop the bleeding', window: 'now', goal: 'Remove cryptography that is already broken against a classical attacker.' },
-  { id: 1, name: 'Know and govern', window: 'months 0 to 6', goal: 'Hold a complete inventory and make the CBOM a build artefact.' },
-  { id: 2, name: 'Protect traffic in flight', window: 'months 3 to 12', goal: 'Deploy hybrid key establishment wherever a session key is negotiated.' },
-  { id: 3, name: 'Protect data at rest', window: 'months 9 to 24', goal: 'Raise symmetric keys to 256 bits and re wrap long lived data.' },
-  { id: 4, name: 'Re root identity and signing', window: 'months 18 to 36', goal: 'Move certificates and code signing to ML-DSA or a hash based signature.' }
-];
+var WAVES = ${JSON.stringify(WAVES.map(({ id, name, window, goal }) => ({ id, name, window, goal })))};
 
 function horizonSvg(mosca) {
-  var width = 960, height = 200;
-  var startYear = new Date().getFullYear();
+  // As wide as the page, so the labels keep their size on a phone.
+  var width = Math.max(320, document.getElementById('horizonFigure').clientWidth || 960) + 32, height = 200;
+  var today = mosca.crqcYear - mosca.yearsToHorizon;
   var migration = Math.max(0, mosca.migrationYears);
   var shelf = Math.max(0, mosca.shelfLife);
   var horizonYears = Math.max(0.1, mosca.yearsToHorizon);
   var span = Math.max(migration + shelf, horizonYears) * 1.08 + 0.8;
-  var left = 28, right = width - 28, usable = right - left;
+  var left = 16, right = width - 16, usable = right - left;
   function x(years) { return left + (years / span) * usable; }
   function between(a, b) { var p = x(a), q = x(b); return { x: Math.min(p, q), w: Math.abs(q - p) }; }
   var barY = 64, barH = 56, axisY = barY + barH + 34;
   var secrecyEnd = migration + shelf;
   var splitAt = Math.min(Math.max(horizonYears, migration), secrecyEnd);
 
-  var svg = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + width + ' ' + height + '" width="100%" role="img" aria-label="Quantum horizon">'];
+  var svg = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + width + ' ' + height + '" width="100%" role="img" aria-label="Years of migration and secrecy against the quantum computer">'];
   function text(v, tx, ty, size, fill, anchor, weight) {
     return '<text x="' + Number(tx).toFixed(1) + '" y="' + ty + '" font-size="' + size + '"'
       + (weight ? ' font-weight="' + weight + '"' : '') + ' fill="' + fill + '" text-anchor="'
@@ -284,10 +280,12 @@ function horizonSvg(mosca) {
 
   svg.push('<line x1="' + left + '" y1="' + axisY + '" x2="' + right + '" y2="' + axisY + '" stroke="' + C.axis + '"/>');
   var step = span > 18 ? 4 : span > 9 ? 2 : 1;
-  for (var year = 0; year <= Math.floor(span); year += step) {
-    var tick = x(year);
+  var year = Math.ceil(today);
+  while ((mosca.crqcYear - year) % step) year += 1;
+  for (; year - today <= span; year += step) {
+    var tick = x(year - today);
     svg.push('<line x1="' + tick.toFixed(1) + '" y1="' + axisY + '" x2="' + tick.toFixed(1) + '" y2="' + (axisY + 5) + '" stroke="' + C.axis + '"/>');
-    svg.push(text(startYear + year, tick, axisY + 22, 12, C.axisText, 'middle'));
+    svg.push(text(year, tick, axisY + 22, 12, C.axisText, 'middle'));
   }
 
   var mig = between(0, migration);
@@ -326,7 +324,7 @@ function horizonSvg(mosca) {
   svg.push('<line x1="' + hx.toFixed(1) + '" y1="' + (barY - 30) + '" x2="' + hx.toFixed(1) + '" y2="' + axisY + '" stroke="' + C.exposed + '" stroke-width="2"/>');
   svg.push('<circle cx="' + hx.toFixed(1) + '" cy="' + (barY - 30) + '" r="4" fill="' + C.exposed + '"/>');
   var nearEnd = hx > width - 210;
-  svg.push(text('Quantum horizon ' + (mosca.crqcYear || Math.round(startYear + horizonYears)), hx + (nearEnd ? -10 : 10), barY - 26, 14, C.exposed, nearEnd ? 'end' : 'start', 600));
+  svg.push(text('Quantum computer ' + mosca.crqcYear, hx + (nearEnd ? -10 : 10), barY - 26, 14, C.exposed, nearEnd ? 'end' : 'start', 600));
   svg.push(text('Today', left, barY - 14, 12, C.axisText, 'start'));
   svg.push('</svg>');
   return svg.join('');
@@ -355,12 +353,12 @@ function renderInventory(estate) {
     return matches(asset.name + ' ' + asset.primitive + ' ' + (asset.replacement || ''));
   }).map(function (asset) {
     var score = scored[asset.id] || { score: 0 };
-    var chipColour = QUANTUM_COLOUR[asset.quantum] || QUANTUM_COLOUR.unknown;
+    var verdict = VERDICT_COLOUR[asset.quantum] || VERDICT_COLOUR.unknown;
     return '<tr>'
       + '<td><span class="asset-name">' + esc(asset.name) + '</span>' + (asset.note ? '<span class="asset-note">' + esc(asset.note) + '</span>' : '') + '</td>'
-      + '<td>' + esc(asset.primitive) + '</td>'
+      + '<td>' + esc(PRIMITIVE[asset.primitive] || asset.primitive) + '</td>'
       + '<td>' + esc(asset.classical) + '</td>'
-      + '<td><span class="chip" style="--chip-dot:' + chipColour + '">' + esc(asset.quantum) + '</span></td>'
+      + '<td><strong style="color:' + verdict + '">' + esc(asset.quantum) + '</strong></td>'
       + '<td><span class="risk"><span class="risk-track"><span class="risk-fill" style="width:' + score.score + '%;background:' + riskColour(score.score) + '"></span></span><span class="risk-value">' + score.score + '</span></span></td>'
       + '<td class="num">' + (asset.occurrences ? asset.occurrences.length : 0) + '</td>'
       + '<td>' + esc(asset.replacement || '') + '</td>'
@@ -383,7 +381,7 @@ function renderDebt() {
   var rows = findings.slice(0, 400).map(function (finding) {
     var where = finding.line ? finding.file + ':' + finding.line : finding.file;
     return '<tr>'
-      + '<td><span class="chip solid" style="background:' + (SEVERITY_COLOUR[finding.severity] || SEVERITY_FALLBACK.bg) + ';color:' + (SEVERITY_TEXT[finding.severity] || SEVERITY_FALLBACK.fg) + '">' + esc(finding.severity) + '</span></td>'
+      + '<td><span class="chip" style="background:' + (SEVERITY_COLOUR[finding.severity] || SEVERITY_FALLBACK.bg) + ';color:' + (SEVERITY_TEXT[finding.severity] || SEVERITY_FALLBACK.fg) + '">' + esc(finding.severity) + '</span></td>'
       + '<td><strong>' + esc(finding.title) + '</strong>' + (finding.detail ? '<span class="note">' + esc(finding.detail) + '</span>' : '') + '</td>'
       + '<td><code>' + esc(where) + '</code></td>'
       + '<td>' + esc(finding.advice) + '</td>'
@@ -410,8 +408,8 @@ function renderRoadmap(estate) {
           }).join('')
         + '</tbody></table>'
       : '<p class="empty">Nothing in this wave.</p>';
-    return '<section class="wave"><h3><span class="wave-mark">' + bucket.wave.id + '</span>' + esc(bucket.wave.name) + '</h3>'
-      + '<p class="wave-window">' + esc(bucket.wave.window) + '</p><p class="wave-goal">' + esc(bucket.wave.goal) + '</p>' + body + '</section>';
+    return '<section class="wave"><h3>Wave ' + bucket.wave.id + ': ' + esc(bucket.wave.name) + ' <span class="wave-window">' + esc(bucket.wave.window) + '</span></h3>'
+      + '<p class="wave-goal">' + esc(bucket.wave.goal) + '</p>' + body + '</section>';
   }).join('');
 }
 
@@ -445,8 +443,8 @@ function render() {
   var verdict = document.getElementById('verdict');
   verdict.className = 'verdict ' + (estate.mosca.breached ? 'breached' : 'clear');
   verdict.textContent = estate.mosca.breached
-    ? 'The secrecy requirement outruns the horizon by ' + estate.mosca.deficit + ' years, so traffic recorded today is readable before the data stops mattering.'
-    : 'The secrecy requirement fits inside the horizon with ' + Math.abs(estate.mosca.deficit) + ' years to spare, though the margin shrinks every year the migration is deferred.';
+    ? 'Secrecy and migration together run ' + estate.mosca.deficit + ' years past the quantum computer, so traffic recorded today can be read while it still matters.'
+    : 'Secrecy and migration together end ' + Math.abs(estate.mosca.deficit) + ' years before the quantum computer is assumed to exist, and that margin shrinks every year the migration waits.';
 
   document.getElementById('inventory').innerHTML = renderInventory(estate);
   document.getElementById('debt').innerHTML = renderDebt();
@@ -478,16 +476,6 @@ function fail(message) {
   box.hidden = false;
 }
 
-// A native range track gives no read on position, so paint the travelled part.
-function paintRange(input) {
-  var min = Number(input.min), max = Number(input.max);
-  var pct = max === min ? 0 : ((Number(input.value) - min) / (max - min)) * 100;
-  input.style.backgroundImage =
-    'linear-gradient(to right, ' + C.exposed + ' 0%, ' + C.exposed + ' ' + pct + '%, transparent ' + pct + '%)';
-  input.style.backgroundSize = '100% 3px';
-  input.style.backgroundPosition = 'center';
-}
-
 function bind() {
   var shelf = document.getElementById('shelf');
   var migration = document.getElementById('migration');
@@ -499,9 +487,6 @@ function bind() {
     state.profile.migrationYears = Number(migration.value);
     state.profile.crqcYear = Number(horizon.value);
     state.profile.exposure = exposure.value;
-    paintRange(shelf);
-    paintRange(migration);
-    paintRange(horizon);
     document.getElementById('shelfOut').textContent = shelf.value;
     document.getElementById('migrationOut').textContent = migration.value;
     document.getElementById('horizonOut').textContent = horizon.value;
@@ -509,6 +494,7 @@ function bind() {
   }
   [shelf, migration, horizon].forEach(function (input) { input.addEventListener('input', sync); });
   exposure.addEventListener('change', sync);
+  window.addEventListener('resize', function () { if (state.estate) document.getElementById('horizonFigure').innerHTML = horizonSvg(state.estate.mosca); });
 
   document.getElementById('search').addEventListener('input', function (event) {
     state.filter = event.target.value.trim().toLowerCase();
@@ -541,8 +527,7 @@ function bind() {
     try { load(document.getElementById('paste').value); } catch (error) { fail('That is not valid JSON. ' + error.message); }
   });
 
-  // Both sample buttons do the same thing, one in the bar and one in the empty
-  // state, because an empty screen should offer the way forward itself.
+  // One button is in the bar and one in the empty screen.
   ['sample', 'sample2'].forEach(function (id) {
     var button = document.getElementById(id);
     if (button) button.addEventListener('click', function () { load(sampleScan(), true); });
@@ -615,7 +600,6 @@ function consoleStyles() {
   --paper: ${THEME.paper};
   --paper-raised: ${THEME.paperRaised};
   --paper-line: ${THEME.paperLine};
-  --paper-rule: #C2CDD4;
   --ink: ${THEME.ink};
   --slate: ${THEME.slate};
   --on-vault: ${THEME.onVault};
@@ -623,8 +607,6 @@ function consoleStyles() {
   --signal: ${THEME.signal};
   --live: ${THEME.live};
   --alarm: ${THEME.alarm};
-  --alarm-deep: ${THEME.alarmDeep};
-  --steel: ${THEME.steel};
   --sans: ${SANS};
   --mono: ${MONO};
 }
@@ -632,6 +614,7 @@ function consoleStyles() {
 * { box-sizing: border-box; }
 
 html { -webkit-text-size-adjust: 100%; }
+html, body { overflow-x: clip; }
 
 body {
   margin: 0;
@@ -647,15 +630,18 @@ body {
 :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
 
 /* Content is capped; the bands behind it are not. */
-.bar, #readout, .dropzone, #report { max-width: 1240px; margin-left: auto; margin-right: auto; }
+.bar, .vault h1, #readout, .dropzone, #report { max-width: 1240px; margin-left: auto; margin-right: auto; }
 
-/* ----------------------------------------------------------- the archive */
+/* the dark band */
 
 .vault {
   background: var(--vault);
   color: var(--on-vault);
   padding: 0 32px 40px;
+  color-scheme: dark;
 }
+
+.vault h1 { margin-top: 0; margin-bottom: 20px; font-size: 24px; font-weight: 600; line-height: 1.3; }
 
 .bar {
   display: flex;
@@ -666,61 +652,52 @@ body {
   padding: 20px 0 30px;
 }
 
-.brand { display: flex; align-items: baseline; gap: 12px; }
-.brand > * + * { margin-left: 12px; }
-@supports (gap: 1px) { .brand > * + * { margin-left: 0; } }
+.brand { display: flex; align-items: baseline; gap: 12px; text-decoration: none; }
 
 .wordmark {
   font-size: 19px;
   font-weight: 600;
-  letter-spacing: 0.02em;
   color: var(--on-vault);
 }
 
 .wordmark-ar { font-size: 19px; color: var(--signal); }
 
 .bar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.bar-actions > * + * { margin-left: 8px; }
-@supports (gap: 1px) { .bar-actions > * + * { margin-left: 0; } }
 
 .bar-actions button {
   font-family: inherit;
-  font-size: 14px;
+  font-size: 15px;
+  min-height: 44px;
   color: var(--on-vault);
   background: transparent;
-  border: 1px solid var(--vault-line);
-  padding: 8px 15px;
+  border: 1px solid var(--on-vault-dim);
+  border-radius: 3px;
+  padding: 6px 16px;
   cursor: pointer;
 }
 
 .bar-actions button:hover:not(:disabled) { border-color: var(--signal); color: var(--signal); }
-.bar-actions button:disabled { opacity: 0.4; cursor: default; }
+.bar-actions button:disabled { color: var(--on-vault-dim); border-color: var(--vault-line); cursor: default; }
 
-/* The readout. One number, large enough that nothing else competes with it. */
+/* the years exposed */
 
-.readout-number { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
-.readout-number > * + * { margin-left: 16px; }
-@supports (gap: 1px) { .readout-number > * + * { margin-left: 0; } }
+.readout-number { display: flex; align-items: baseline; gap: 4px 16px; flex-wrap: wrap; margin: 0; }
 
 .huge {
-  font-size: 116px;
-  font-size: clamp(64px, 13vw, 136px);
-  font-weight: 300;
-  line-height: 0.88;
-  letter-spacing: -0.035em;
+  font-size: clamp(48px, 7vw, 80px);
+  font-weight: 400;
+  line-height: 1;
   color: var(--signal);
 }
 
 .huge.clear { color: var(--live); }
 
-.huge-unit { font-size: 17px; color: var(--on-vault-dim); }
+.huge-unit { font-size: 18px; color: var(--on-vault-dim); }
 
 .sample-note {
-  margin: 0 0 18px;
-  padding: 8px 12px;
-  max-width: 62ch;
-  border-left: 3px solid var(--signal);
-  font-size: 13px;
+  margin: 0 0 24px;
+  max-width: 80ch;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--on-vault-dim);
 }
@@ -734,9 +711,10 @@ body {
 }
 
 #horizonFigure { margin: 26px 0 0; }
-#horizonFigure svg { display: block; width: 100%; height: auto; }
+/* The first and the last year may stand outside the edge of the text. */
+#horizonFigure svg { display: block; width: calc(100% + 32px); height: auto; margin: 0 -16px; }
 
-/* Controls sit under the strip because they drive it directly. */
+/* the assumptions, under the strip they move */
 
 .controls {
   display: grid;
@@ -748,57 +726,28 @@ body {
 }
 
 .control { display: block; }
-.control-name { display: block; font-size: 13px; color: var(--on-vault-dim); margin-bottom: 10px; }
+.control-name { display: block; font-size: 14px; color: var(--on-vault-dim); margin-bottom: 8px; }
 .control-name b { color: var(--signal); font-weight: 600; font-size: 15px; }
 
-input[type=range] {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  height: 3px;
-  margin: 8px 0;
-  background: var(--vault-line);
-  background-repeat: no-repeat;
-  cursor: pointer;
-}
-
-input[type=range]::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--signal);
-  border: 0;
-  cursor: pointer;
-}
-
-input[type=range]::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--signal);
-  border: 0;
-  cursor: pointer;
-}
-
-input[type=range]::-moz-range-track { height: 3px; background: var(--vault-line); }
+input[type=range] { width: 100%; height: 28px; margin: 0; accent-color: var(--signal); cursor: pointer; }
 
 select {
   font-family: inherit;
-  font-size: 14px;
+  font-size: 15px;
   width: 100%;
+  min-height: 44px;
   color: var(--on-vault);
   background: var(--vault-raised);
-  border: 1px solid var(--vault-line);
-  padding: 8px 10px;
+  border: 1px solid var(--on-vault-dim);
+  border-radius: 3px;
+  padding: 6px 10px;
 }
 
-/* Empty state. An invitation to act rather than a blank panel. */
+/* before a scan is loaded */
 
 .dropzone { padding: 8px 0 40px; }
 .dropzone h2, .dropzone p, .dropzone textarea { max-width: 62ch; }
-.dropzone h2 { font-size: 26px; font-weight: 500; margin: 0 0 10px; letter-spacing: -0.01em; }
+.dropzone h2 { font-size: 20px; font-weight: 600; margin: 0 0 8px; }
 .dropzone p { color: var(--on-vault-dim); margin: 0 0 16px; }
 .dropzone code { font-family: var(--mono); font-size: 13px; color: var(--signal); }
 
@@ -817,10 +766,12 @@ select {
 
 .dropzone-actions button {
   font-family: inherit;
-  font-size: 14px;
+  font-size: 15px;
+  min-height: 44px;
   cursor: pointer;
-  padding: 9px 16px;
-  border: 1px solid var(--vault-line);
+  padding: 6px 18px;
+  border-radius: 3px;
+  border: 1px solid var(--on-vault-dim);
   background: transparent;
   color: var(--on-vault);
 }
@@ -832,34 +783,21 @@ select {
 
 .error { color: var(--alarm); margin-top: 12px; }
 
-/* ------------------------------------------------------ working surface */
+/* the tables */
 
 #app { padding: 0 32px 80px; }
 
 .figures {
-  display: -webkit-box;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0 24px;
   border-bottom: 1px solid var(--paper-line);
-  margin-bottom: 34px;
+  margin-bottom: 28px;
 }
 
-@supports (display: grid) {
-  .figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
-}
-
-.figure {
-  flex: 1 1 140px;
-  min-width: 140px;
-  padding: 22px 20px 22px 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.figure-value { font-size: 34px; font-weight: 300; line-height: 1.05; letter-spacing: -0.02em; }
-.figure-label { font-size: 13px; color: var(--slate); }
-.headline .figure-value { color: var(--alarm-deep); }
+.figure { display: grid; gap: 2px; padding: 24px 0; }
+.figure-value { font-size: 28px; font-weight: 600; line-height: 1.2; }
+.figure-label { font-size: 14px; color: var(--slate); }
 
 .tabs {
   display: flex;
@@ -877,85 +815,58 @@ select {
   background: none;
   border: 0;
   border-bottom: 2px solid transparent;
-  padding: 11px 14px;
+  min-height: 44px;
+  padding: 8px 14px;
   margin-bottom: -1px;
   cursor: pointer;
 }
 
+.tab:first-child { padding-left: 0; }
+
 .tab:hover { color: var(--ink); }
-.tab.active { color: var(--ink); border-bottom-color: var(--signal); font-weight: 500; }
+.tab.active { color: var(--ink); border-bottom-color: var(--ink); font-weight: 600; }
 
 #search {
   font-family: inherit;
-  font-size: 14px;
+  font-size: 15px;
+  min-height: 40px;
   margin-left: auto;
-  margin-bottom: 6px;
-  padding: 8px 12px;
-  min-width: 240px;
+  margin-bottom: 8px;
+  padding: 6px 12px;
+  min-width: 280px;
   color: var(--ink);
   background: var(--paper-raised);
-  border: 1px solid var(--paper-line);
+  border: 1px solid var(--slate);
+  border-radius: 3px;
 }
 
 table { width: 100%; border-collapse: collapse; }
 
 th {
   text-align: left;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--slate);
   padding: 0 14px 10px 0;
   border-bottom: 1px solid var(--paper-line);
 }
 
-td { padding: 14px 14px 14px 0; border-bottom: 1px solid var(--paper-rule); vertical-align: top; }
+td { padding: 14px 14px 14px 0; border-bottom: 1px solid var(--paper-line); vertical-align: top; }
 
 tbody tr:hover { background: var(--paper-raised); }
 
 .asset-name { font-weight: 600; }
-.asset-note { display: block; color: var(--slate); font-size: 13.5px; margin-top: 3px; max-width: 46ch; }
-.num { text-align: right; white-space: nowrap; }
+.asset-note, .note { display: block; color: var(--slate); font-size: 14px; margin-top: 3px; max-width: 46ch; }
+.num { white-space: nowrap; }
 .mono { font-family: var(--mono); font-size: 13px; color: var(--slate); }
 
-/* The verdict column repeated a solid block on every row, which reads as
-   decoration rather than information. The colour becomes a dot and the word
-   carries itself. Severity keeps the solid chip, because in the debt table it
-   is the thing being scanned for. */
-.chip {
-  display: inline-block;
-  padding: 0;
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--ink);
-  white-space: nowrap;
-}
+.chip { display: inline-block; padding: 2px 9px; font-size: 13px; font-weight: 600; white-space: nowrap; }
 
-.chip::before {
-  content: '';
-  display: inline-block;
-  vertical-align: middle;
-  width: 8px;
-  height: 8px;
-  margin-right: 7px;
-  border-radius: 50%;
-  background: var(--chip-dot);
-  /* The bright alarm fill is 2.81:1 on this surface. The ring carries the
-     shape so the dot stays visible without giving up the signal colour. */
-  box-shadow: 0 0 0 1px rgba(11, 26, 36, 0.55);
-}
-
-.chip.solid { padding: 3px 9px; font-weight: 600; }
-.chip.solid::before { display: none; }
-
-/* Inline blocks rather than flexbox, because gap degrades to nothing in older
-   engines and the bar disappears entirely. */
 .risk { white-space: nowrap; }
 .risk-track { display: inline-block; vertical-align: middle; width: 56px; height: 6px; background: var(--paper-line); overflow: hidden; }
 .risk-fill { display: block; height: 6px; }
 .risk-value { display: inline-block; vertical-align: middle; margin-left: 8px; font-variant-numeric: tabular-nums; font-size: 13px; color: var(--slate); }
 
-/* Without widths the asset column takes a quarter of the table and the uses
-   column wraps its own header. */
 table { table-layout: fixed; }
 #inventory col.c-asset { width: 30%; }
 #inventory col.c-primitive { width: 11%; }
@@ -966,9 +877,9 @@ table { table-layout: fixed; }
 #inventory col.c-target { width: 20%; }
 
 .wave { margin-bottom: 34px; }
-.wave h3 { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; font-size: 19px; font-weight: 600; margin: 0 0 4px; }
-.wave-window { font-size: 13px; font-weight: 400; color: var(--slate); }
-.wave-why { color: var(--slate); margin: 0 0 14px; max-width: 68ch; }
+.wave h3 { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
+.wave-window { margin-left: 8px; font-size: 14px; font-weight: 400; color: var(--slate); }
+.wave-goal { color: var(--slate); margin: 0 0 14px; max-width: 68ch; }
 
 .panel h2 { font-size: 21px; font-weight: 600; margin: 0 0 6px; }
 .panel > p { color: var(--slate); max-width: 68ch; margin: 0 0 18px; }
@@ -976,9 +887,9 @@ table { table-layout: fixed; }
 @media (max-width: 620px) {
   .vault { padding: 0 18px 30px; }
   #app { padding: 0 18px 60px; }
-  .huge { line-height: 0.9; }
   #search { margin-left: 0; width: 100%; }
-  .figure { padding-right: 12px; }
+  .panel { overflow-x: auto; }
+  table { min-width: 720px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

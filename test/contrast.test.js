@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 
-import { THEME, contrast, luminance, readableOn, severityColour, quantumColour } from '../src/theme.js';
+import { THEME, contrast, luminance, readableOn, severityColour, quantumColour, verdictText } from '../src/theme.js';
 import { toHtml, assemble } from '../src/report.js';
 import { buildConsole } from '../src/console.js';
 import { SURFACE } from '../src/timeline.js';
@@ -63,17 +63,12 @@ test('every severity chip has a readable label', () => {
   }
 });
 
-test('every quantum verdict dot is distinguishable from the surface', () => {
-  // The dot is a graphical object carrying meaning, so three to one applies.
-  // Two of the four fills sit under that on the light surface, the amber at
-  // 1.66 and the green at 2.12, and no fill that still reads as amber or green
-  // will clear it. A visible boundary is allowed to carry the requirement
-  // instead, so the ring is what has to be measured.
-  const ring = '#5A6D77'; // the ink at 55 percent over the light surface
-  assert.ok(contrast(ring, THEME.paper) >= LARGE, `the ring is ${contrast(ring, THEME.paper).toFixed(2)}:1 and cannot bound the dot`);
-
-  for (const html of [buildConsole(scan), toHtml(assemble(scan, {}))]) {
-    assert.match(html, /\.chip::before[^}]*box-shadow/, 'the verdict dot has no ring to carry its shape');
+test('every quantum verdict reads as text on the light surface', () => {
+  for (const verdict of ['broken', 'weakened', 'resistant', 'unknown']) {
+    for (const [name, surface] of [['the page', THEME.paper], ['a white row', THEME.paperRaised]]) {
+      const ratio = contrast(verdictText(verdict), surface);
+      assert.ok(ratio >= SMALL, `${verdict} on ${name} is ${ratio.toFixed(2)}:1`);
+    }
   }
 });
 
@@ -146,8 +141,7 @@ test('no two verdicts collapse into one colour for a dichromat', () => {
 });
 
 test('no two severities collapse into one colour for a dichromat', () => {
-  // The chips carry the same risk as the dots, and the critical and high reds
-  // are the pair most likely to merge.
+  // The critical and high reds are the pair most likely to merge.
   const severities = ['critical', 'high', 'medium', 'low', 'info'];
   for (const plane of ['normal', ...Object.keys(PLANES)]) {
     for (let i = 0; i < severities.length; i += 1) {
@@ -169,13 +163,11 @@ test('the text colour is measured rather than listed', () => {
 });
 
 test('no verdict is carried by colour alone', () => {
-  // A dot with no word beside it would leave the column unreadable to anyone
-  // who cannot separate the hues.
-  const html = buildConsole(scan);
-  assert.match(html, /\.chip::before/, 'the dot exists');
-  for (const word of ['broken', 'weakened', 'resistant', 'unknown']) {
-    assert.ok(html.includes(word), `the ${word} verdict has no text beside its dot`);
-  }
+  // The word is there in every row, so the column still reads without the hues.
+  const html = toHtml(assemble(scan, {}));
+  const words = [...html.matchAll(/class="verdict-word"[^>]*>([^<]*)</g)].map((m) => m[1]);
+  assert.ok(words.length >= 10, `only ${words.length} verdicts were found in the report`);
+  for (const word of ['broken', 'weakened', 'resistant']) assert.ok(words.includes(word), `no row says ${word}`);
 });
 
 test('every colour pairing in the shipped pages is measured, not asserted here', () => {
@@ -223,7 +215,7 @@ test('the rendered pages carry no colour the palette does not define', () => {
   // and past the measurements above.
   const known = new Set([
     ...Object.values(THEME).map((v) => String(v).toUpperCase()),
-    '#FFFFFF', '#FFF', '#C2CDD4'
+    '#FFFFFF', '#FFF'
   ]);
 
   for (const [name, html] of [['console', buildConsole(scan)], ['report', toHtml(assemble(scan, {}))]]) {

@@ -31,7 +31,7 @@ npx github:SiteQ8/miftah <command>
 
 Every asset gets two verdicts. The **classical** verdict is whether it is broken today. The **quantum** verdict is whether Shor or Grover breaks it later. They are independent, and saying so matters:
 
-- RSA-4096 is classically **strong** and quantum **broken**. It is not a weak key, it is a doomed scheme.
+- RSA-4096 is classically **strong** and quantum **broken**. The length of the key does not help it.
 - SHA-256 is classically **strong** and quantum **weakened**. Grover halves it, which still leaves 128 bits. Usually fine.
 - MD5 is broken in both senses and does not need a quantum computer to hurt anyone.
 
@@ -63,10 +63,10 @@ Exits non zero at that severity or worse.
 
 ## Arabic
 
-`--lang ar` produces the report in Arabic with a mirrored horizon strip. The Arabic is written as connected prose, with clauses joined by حروف العطف rather than broken by full stops.
+`--lang ar` writes the whole report in Arabic, right to left, with the strip mirrored. File paths, commands and algorithm names stay as they are.
 
 ## Do not
 
-- Do not present the horizon year as a prediction. It is an assumption and the tool draws it as a dashed line so it can be argued with.
+- Do not present the horizon year as a prediction. It is an assumption, and the reader may choose another year.
 - Do not collapse the classical and quantum verdicts into one number when explaining a finding.
 - Do not recommend migrating signatures before traffic. Recorded traffic is being harvested now; signatures are forged only in the future.

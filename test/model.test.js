@@ -12,6 +12,10 @@ import { runChecklist } from '../src/agility.js';
 import { assemble, toMarkdown, toHtml } from '../src/report.js';
 import { horizonStrip, compositionBar } from '../src/timeline.js';
 import { t, STRINGS, LOCALES } from '../src/i18n.js';
+import { arabic } from '../src/arabic.js';
+import { RULES } from '../src/rules.js';
+import { CATALOG } from '../src/catalog.js';
+import { LIBRARIES } from '../src/deps.js';
 import { QUANTUM, CLASSICAL } from '../src/catalog.js';
 
 const ROOT = path.join(import.meta.dirname, '..', 'examples', 'sample-estate');
@@ -251,6 +255,46 @@ test('the report escapes content rather than interpolating it', () => {
   assert.ok(html.includes('&lt;img src=x'));
 });
 
+test('the two languages hold the same keys', () => {
+  const keys = (table, path = '') => Object.entries(table).flatMap(([key, value]) => (
+    typeof value === 'object' ? keys(value, `${path}${key}.`) : [`${path}${key}`]
+  ));
+  assert.deepEqual(keys(STRINGS.ar).sort(), keys(STRINGS.en).sort());
+});
+
+test('everything a report says has its Arabic', () => {
+  const said = new Set();
+  const add = (...texts) => texts.filter(Boolean).forEach((text) => said.add(text));
+  for (const rule of RULES) add(rule.title, rule.advice, rule.assetLabel);
+  for (const entry of Object.values(CATALOG)) add(entry.note, entry.replacement);
+  for (const group of Object.values(LIBRARIES)) for (const library of Object.values(group)) add(library.advice);
+
+  const model = assemble(scan, DEFAULT_PROFILE, NOW);
+  for (const asset of model.scan.assets) add(asset.name);
+  for (const finding of model.scan.findings) add(finding.title, finding.detail, finding.advice);
+  for (const check of model.agility.results) add(check.title, check.why, check.detail);
+  for (const action of model.roadmap.actions) add(action.action, action.detail);
+  for (const wave of model.roadmap.waves) {
+    add(wave.name, wave.window, wave.goal);
+    for (const item of wave.items) add(item.to, item.effort);
+  }
+
+  const missing = [...said].filter((text) => arabic(text) === null);
+  assert.deepEqual(missing, [], 'these have no Arabic in src/arabic.js');
+});
+
+test('the Arabic takes one full stop, at the end', () => {
+  const texts = [];
+  for (const rule of RULES) texts.push(arabic(rule.advice));
+  for (const entry of Object.values(CATALOG)) if (entry.note) texts.push(arabic(entry.note));
+  for (const group of Object.values(LIBRARIES)) for (const library of Object.values(group)) texts.push(arabic(library.advice));
+  for (const text of texts) {
+    assert.ok(text.endsWith('.'), `no full stop at the end: ${text}`);
+    assert.doesNotMatch(text, /[\u0621-\u064a]\. /, `a full stop inside: ${text}`);
+    assert.doesNotMatch(text, /[\u064b-\u0652]|؛|,/, `a mark that does not belong: ${text}`);
+  }
+});
+
 test('every string key resolves in every locale', () => {
   const keys = Object.keys(STRINGS.en);
   for (const locale of LOCALES) {
@@ -260,8 +304,8 @@ test('every string key resolves in every locale', () => {
   }
 });
 
-// Arabic clauses join with حروف العطف وأدوات الربط, so the full stop belongs at
-// the end of the sentence and nowhere inside it.
+// An Arabic sentence joins its clauses with و or ف or ثم and takes one full stop,
+// at its end.
 test('the Arabic strings place the full stop only at the end', () => {
   const flat = [];
   const walk = (node) => {
@@ -325,6 +369,16 @@ test('the horizon strip always names the secrecy span', () => {
   const wide = horizonStrip(moscaDeficit({ shelfLife: 4, migrationYears: 2, crqcYear: 2044 }, NOW));
   assert.ok(narrow.includes('Must stay secret'), 'the secrecy span went unnamed when the safe part was narrow');
   assert.ok(wide.includes('Must stay secret'));
+});
+
+test('the quantum computer stands on the tick of its own year', () => {
+  for (const crqcYear of [2030, 2033, 2040]) {
+    const svg = horizonStrip(moscaDeficit({ shelfLife: 10, migrationYears: 5, crqcYear }, NOW));
+    const line = svg.match(/<line x1="([\d.]+)" y1="44"/)[1];
+    const tick = svg.match(new RegExp(`<text x="([\\d.]+)" y="186"[^>]*>${crqcYear}<`));
+    assert.ok(tick, `${crqcYear} is not on the axis`);
+    assert.equal(line, tick[1]);
+  }
 });
 
 test('the horizon strip mirrors for right to left', () => {

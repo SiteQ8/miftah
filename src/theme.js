@@ -1,24 +1,17 @@
-// Design tokens.
+// Colours and type of the console, the reports and the drawings.
 //
-// The subject is an instrument reading a deadline nobody can see, so the number
-// is the interface and everything else gets out of its way.
+// Dark is the band that holds the horizon, light is where the tables are read.
 //
-// Dark is the archive that already holds your recorded traffic. Light is your
-// working surface. The split is structural rather than decorative, which is why
-// the hero band and the data tables do not share a background.
-//
-// Literal hex only. These values are read by SVG generators as well as CSS, and
-// a rasteriser cannot resolve a custom property.
+// Literal hex only. These values are read by the SVG drawings as well as by CSS,
+// and an SVG on its own cannot resolve a custom property.
 
 export const THEME = {
-  // The archive. A true petrol blue rather than a tinted near black, because
-  // near black with one bright accent is the look every generated page reaches
-  // for and this needs its own.
+  // The dark band, a petrol blue.
   vault: '#0B1A24',
   vaultRaised: '#132C3A',
   vaultLine: '#1F4256',
 
-  // Your working surface. Cool grey, deliberately not warm cream.
+  // The working surface.
   paper: '#F2F4F5',
   paperRaised: '#FFFFFF',
   paperLine: '#D5DCE0',
@@ -29,8 +22,8 @@ export const THEME = {
   onVault: '#E8EFF2',
   onVaultDim: '#8FA9B6',
 
-  // Two signal colours used as a system. Amber is time running out, green is
-  // what survives the machine, red is what is already broken today.
+  // Amber is the exposed years, green is what a quantum computer does not break,
+  // red is what is broken. The deep and dim ones are for text on the light side.
   signal: '#FFB020',
   signalDim: '#7A5410',
   live: '#2FBF8F',
@@ -44,9 +37,8 @@ export const THEME = {
   steelDim: '#9DB2BD'
 };
 
-// One family everywhere. Webfonts are not an option because the console has to
-// work offline as a single file, so the deliberate choice lives in the
-// treatment: tabular figures, a wide weight range and extreme scale contrast.
+// The console and the reports are single files that work offline, so they use the
+// fonts of the machine.
 export const SANS =
   "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, 'Helvetica Neue', Arial, sans-serif";
 export const SANS_AR =
@@ -57,13 +49,8 @@ export const MONO = "ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, 
 // ---------------------------------------------------------------------------
 // Contrast.
 //
-// Text colour on a coloured chip used to be a hardcoded list of which two
-// backgrounds get dark text. That is a guess frozen in place: change a palette
-// value and a label silently drops below the readable threshold. Measuring it
-// means the right answer follows the colour.
-//
-// WCAG 2.1 relative luminance, so the numbers here are the same numbers an
-// auditor would produce.
+// The text colour on a filled label is measured, so it follows the palette when a
+// colour changes. WCAG 2.1 relative luminance.
 // ---------------------------------------------------------------------------
 
 function channel(value) {
@@ -84,8 +71,7 @@ export function contrast(foreground, background) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-// Whichever of the two reads better on this background. Both candidates are
-// from the palette, so a chip never introduces a colour of its own.
+// Whichever of the two reads better on this background.
 export function readableOn(background, light = '#FFFFFF', dark = THEME.vault) {
   return contrast(dark, background) >= contrast(light, background) ? dark : light;
 }
@@ -106,6 +92,22 @@ export function quantumColour(verdict) {
     broken: THEME.alarmDeep,
     weakened: THEME.signal,
     resistant: THEME.live,
+    unknown: THEME.slate
+  }[verdict] || THEME.slate;
+}
+
+// The fills of the bar that shows how much of an estate falls under each verdict.
+export function shareColour(verdict) {
+  return { broken: THEME.alarm, weakened: THEME.signal, resistant: THEME.live }[verdict] || THEME.slate;
+}
+
+// The same verdicts as words on the light surface, where the bright fills are too
+// pale to read.
+export function verdictText(verdict) {
+  return {
+    broken: THEME.alarmDeep,
+    weakened: THEME.signalDim,
+    resistant: THEME.liveDeep,
     unknown: THEME.slate
   }[verdict] || THEME.slate;
 }

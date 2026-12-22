@@ -76,7 +76,7 @@ const ASYMMETRIC = {
     functions: ['sign', 'verify'],
     oid: '1.2.840.10040.4.1',
     replacement: 'ML-DSA-65',
-    note: 'Finite field discrete log. Withdrawn for new signatures by NIST SP 800 186.'
+    note: 'Finite field discrete log. Withdrawn for new signatures by FIPS 186-5.'
   }),
   DH: entry('DH', {
     primitive: PRIMITIVE.KEY_AGREE,

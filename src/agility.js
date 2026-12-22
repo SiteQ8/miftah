@@ -19,7 +19,7 @@ export const CHECKS = [
   {
     id: 'AGL-02',
     title: 'The inventory is machine readable and regenerated automatically',
-    why: 'A CBOM in a spreadsheet is a snapshot. A CBOM in CI is a control.',
+    why: 'A CBOM kept in a spreadsheet is out of date by the next commit. One written by the pipeline is not.',
     evaluate: (scan) => {
       const signals = scan.signals || {};
       if (signals.ciCryptoInventory) {
@@ -131,7 +131,7 @@ export const CHECKS = [
   {
     id: 'AGL-11',
     title: 'A named owner is accountable for the migration',
-    why: 'Every cryptographic migration that succeeded had one. Every one that stalled did not.',
+    why: 'Work without a name beside it waits for whoever finds the time.',
     evaluate: (scan) => {
       // Ownership is organisational, but CODEOWNERS and a security policy are
       // the closest evidence a repository can carry, so read them rather than

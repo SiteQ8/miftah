@@ -10,14 +10,14 @@ export const WAVES = [
   {
     id: 0,
     key: 'stop',
-    name: 'Stop the bleeding',
+    name: 'Fix what is broken today',
     window: 'now',
     goal: 'Remove cryptography that is already broken against a classical attacker. None of this needs a quantum computer to hurt you.'
   },
   {
     id: 1,
     key: 'inventory',
-    name: 'Know and govern',
+    name: 'Keep an inventory',
     window: 'months 0 to 6',
     goal: 'Hold a complete inventory, put crypto agility in place, and make the CBOM a build artefact rather than a one off report.'
   },
@@ -38,7 +38,7 @@ export const WAVES = [
   {
     id: 4,
     key: 'identity',
-    name: 'Re root identity and signing',
+    name: 'Move identity and signing',
     window: 'months 18 to 36',
     goal: 'Move certificates, code signing and firmware roots of trust to ML-DSA or a hash based signature. Slowest wave because trust anchors propagate slowly.'
   }
@@ -188,7 +188,7 @@ function deriveActions(scan, estate, waves) {
     wave: 1,
     priority: 2,
     action: 'Put every algorithm choice behind configuration rather than a literal',
-    detail: 'Crypto agility is what makes the next migration cheap. This one is already expensive.'
+    detail: 'The next migration then costs a setting and a test, where this one costs a rebuild.'
   });
   if (estate.counts.quantumBroken > 0) {
     actions.push({
@@ -201,7 +201,7 @@ function deriveActions(scan, estate, waves) {
       wave: 2,
       priority: 3,
       action: 'Add sntrup761x25519-sha512 or mlkem768x25519-sha256 to SSH',
-      detail: 'Administrative sessions carry the credentials that unlock everything else.'
+      detail: 'Administrative sessions carry the credentials for everything else.'
     });
   }
   if (estate.counts.quantumWeakened > 0) {

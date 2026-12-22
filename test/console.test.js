@@ -125,7 +125,7 @@ test('the console tabs swap panels', { skip: !JSDOM && 'jsdom is not installed' 
 
   assert.equal(window.document.getElementById('roadmap').hidden, false);
   assert.equal(window.document.getElementById('inventory').hidden, true);
-  assert.ok(window.document.getElementById('roadmap').textContent.includes('Stop the bleeding'));
+  assert.ok(window.document.getElementById('roadmap').textContent.includes('Fix what is broken today'));
   window.close();
 });
 
@@ -186,16 +186,15 @@ test('the risk column draws a bar, not a number on a block', { skip: !JSDOM && '
   window.close();
 });
 
-test('the verdict column is a dot rather than a wall of blocks', { skip: !JSDOM && 'jsdom is not installed' }, async () => {
-  const html = buildConsole(scan);
-  assert.match(html, /\.chip::before/, 'the chip carries no dot');
-  assert.match(html, /--chip-dot:/, 'the chip colour is not passed as a dot');
-
-  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true });
+test('the verdict column is a coloured word', { skip: !JSDOM && 'jsdom is not installed' }, async () => {
+  const dom = new JSDOM(buildConsole(scan), { runScripts: 'dangerously', pretendToBeVisual: true });
   const { window } = dom;
   await new Promise((resolve) => setTimeout(resolve, 30));
-  for (const chip of window.document.querySelectorAll('#inventory .chip')) {
-    assert.ok(!/background:\s*#/.test(chip.getAttribute('style') || ''), 'a verdict chip is still solid filled');
+  const words = window.document.querySelectorAll('#inventory td:nth-child(4) strong');
+  assert.ok(words.length > 0, 'the verdict column is empty');
+  for (const word of words) {
+    assert.match(word.getAttribute('style') || '', /color:\s*#/, 'a verdict has no colour');
+    assert.ok(word.textContent.trim(), 'a verdict has no word');
   }
   window.close();
 });

@@ -3,12 +3,10 @@
 // Literal colours only, no CSS variables, so the same SVG renders identically in
 // a browser, in a Markdown viewer and in anything that rasterises it.
 //
-// The horizon strip is the hero. It draws one continuous timeline: the years the
-// migration takes, then the years the data must stay secret, against the year a
-// capable quantum computer is assumed to exist. The part of the secrecy
-// requirement falling past that line is drawn in the alarm colour rather than
-// shaded behind glass, because that segment is not "at risk" in the abstract, it
-// is the specific span during which recorded traffic becomes readable.
+// The horizon strip draws one line of time: the years the migration takes, then
+// the years the data must stay secret, against the year a capable quantum computer
+// is assumed to exist. The part of the secrecy that falls past that year is in the
+// alarm colour: traffic recorded today can be read in those years.
 
 import { THEME, SANS, SANS_AR, readableOn } from './theme.js';
 
@@ -81,22 +79,27 @@ export function horizonStrip(mosca, options = {}) {
     {
       migration: 'Migration',
       shelf: 'Must stay secret',
-      horizon: 'Quantum horizon',
+      horizon: 'Quantum computer',
       exposed: 'Exposed',
       today: 'Today'
     },
     options.labels || {}
   );
 
-  const startYear = options.startYear || new Date().getFullYear();
+  // The strip starts today, which is rarely the first of January, so a year stands
+  // as far from the start as it is from today.
+  const today = options.startYear
+    || (mosca.crqcYear ? mosca.crqcYear - mosca.yearsToHorizon : new Date().getFullYear());
   const migration = Math.max(0, mosca.migrationYears);
   const shelf = Math.max(0, mosca.shelfLife);
   const horizonYears = Math.max(0.1, mosca.yearsToHorizon);
-  const horizonYear = options.horizonYear || mosca.crqcYear || startYear + Math.round(horizonYears);
+  const horizonYear = options.horizonYear || mosca.crqcYear || Math.round(today + horizonYears);
   const span = Math.max(migration + shelf, horizonYears) * 1.08 + 0.8;
 
-  const left = 28;
-  const right = width - 28;
+  // Room for the first and the last year. A page pulls the drawing out by the same
+  // width, so the bar starts at the edge of its text.
+  const left = options.inset ?? 28;
+  const right = width - left;
   const usable = right - left;
   const x = (years) => (rtl ? right - (years / span) * usable : left + (years / span) * usable);
 
@@ -124,10 +127,12 @@ export function horizonStrip(mosca, options = {}) {
 
   parts.push(`<line x1="${left}" y1="${axisY}" x2="${right}" y2="${axisY}" stroke="${surface.axis}" stroke-width="1"/>`);
   const step = span > 18 ? 4 : span > 9 ? 2 : 1;
-  for (let year = 0; year <= Math.floor(span); year += step) {
-    const tick = x(year);
+  let year = Math.ceil(today);
+  while ((horizonYear - year) % step) year += 1;
+  for (; year - today <= span; year += step) {
+    const tick = x(year - today);
     parts.push(`<line x1="${tick.toFixed(1)}" y1="${axisY}" x2="${tick.toFixed(1)}" y2="${axisY + 5}" stroke="${surface.axis}" stroke-width="1"/>`);
-    parts.push(text(startYear + year, tick, axisY + 22, 12, surface.axisText, 'middle'));
+    parts.push(text(year, tick, axisY + 22, 12, surface.axisText, 'middle'));
   }
 
   const migBox = between(0, migration);
@@ -177,10 +182,10 @@ export function horizonStrip(mosca, options = {}) {
 
   const nearEnd = rtl ? horizonX < 210 : horizonX > width - 210;
   parts.push(
-    text(`${labels.horizon} ${horizonYear}`, horizonX + (nearEnd ? -10 : 10), barY - 26, 14, surface.horizonText, nearEnd ? 'end' : 'start', 600)
+    text(`${labels.horizon} ${horizonYear}`, horizonX + (nearEnd !== rtl ? -10 : 10), barY - 26, 14, surface.horizonText, nearEnd ? 'end' : 'start', 600)
   );
 
-  parts.push(text(labels.today, rtl ? right : left, barY - 14, 12, surface.label, rtl ? 'end' : 'start'));
+  parts.push(text(labels.today, rtl ? right : left, barY - 14, 13, surface.label, 'start'));
   parts.push('</svg>');
   return parts.join('\n');
 }
