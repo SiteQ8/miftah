@@ -224,7 +224,7 @@ The endpoint tests start TLS and SSH servers on your machine and make their cert
 
 Miftah is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When NIST moves a date or approves a new standard, the list of algorithms in the tool is corrected first, and the table of deadlines in the post quantum chapter is then read against it. It adds:
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When NIST moves a date or approves a new standard, the list of algorithms in the tool changes, and with it the table of deadlines in the post quantum chapter. It adds:
 
 - What a TLS or SSH server offers for exchanging keys, which is the first thing a migration changes (chapter 8, Network and Cloud Security, Residency and Sovereignty)
 - Common mistakes with cryptography as they are written in six programming languages, from MD5 to ECB mode (chapter 9, Application Security and Open Banking)
@@ -247,7 +247,7 @@ The [About page](https://siteq8.github.io/miftah/about/) shows where each of the
 
 تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
 
-حين تغير NIST موعدا أو يعتمد معيار جديد يعدل فهرس الخوارزميات في الأداة، ثم يراجع عليه جدول الخيارات المعتمدة في فصل التشفير.
+إذا غيرت NIST موعدا أو اعتمد معيار جديد تغير فهرس الخوارزميات في الأداة، وتغير معه جدول الخيارات المعتمدة في فصل التشفير.
 
 - جرد تشفيري كامل لبيئة صغيرة، يقابل به القارئ الجرد الذي يعده في تمارين الفصل (الفصل 5، التشفير)
 - حساب السنوات التي تنكشف فيها البيانات، من مدة سريتها ومدة الانتقال وموعد الحاسوب الكمي (الفصل 5، التشفير)
