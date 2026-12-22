@@ -3,22 +3,22 @@
 What cryptography we run, and what breaks first.
 
 Target: `examples/sample-estate`
-Report date: 2026-12-22T18:34:11.099Z
+Report date: 2026-12-22T20:59:53.690Z
 
 ## Summary
 
 | | |
 | --- | --- |
-| Post quantum readiness | 21 / 100 |
+| Post quantum readiness | 22 / 100 |
 | Highest asset risk | 77 (critical) |
-| Cryptographic assets | 21 |
-| Assets needing migration | 15 |
+| Cryptographic assets | 20 |
+| Assets needing migration | 14 |
 | Already quantum resistant | 3 |
-| Findings | 47 |
+| Findings | 46 |
 | Files read | 7 |
 | Agility score | 22 / 100 over 9 of the 14 checks, the rest need a person |
 
-critical 5, high 21, medium 6, low 3, info 12.
+critical 4, high 21, medium 6, low 3, info 12.
 
 ## The horizon
 
@@ -36,7 +36,6 @@ Secrecy and migration together run 8.92 years past the quantum computer, so traf
 
 | Asset | Primitive | Today | Against a quantum computer | Risk | Uses | Replace with |
 | --- | --- | --- | --- | ---: | ---: | --- |
-| DES | block cipher | broken | broken | 74 | 1 | AES-256-GCM |
 | RC4 | stream cipher | broken | broken | 74 | 1 | ChaCha20-Poly1305 or AES-256-GCM |
 | Embedded secret key material | not an algorithm | broken | unknown | 48 | 1 |  |
 | RSA | public key encryption | acceptable | broken | 49 | 4 | ML-KEM-768 for key establishment, ML-DSA-65 for signatures |
@@ -65,7 +64,6 @@ Secrecy and migration together run 8.92 years past the quantum computer, so traf
 | high | Deprecated TLS version permitted | `config/app.yaml:4` | Require TLS 1.2 as a floor and TLS 1.3 wherever the peer supports it. |
 | high | MD5 in use | `config/app.yaml:5` | Replace with SHA-256. For passwords move to Argon2id. |
 | high | Triple DES in use | `config/app.yaml:5` | Replace with AES-256-GCM. Disallowed by NIST SP 800-131A. |
-| critical | Single DES in use | `config/app.yaml:5` | Replace with AES-256-GCM. A 56-bit key falls in hours. |
 | critical | RC4 in use | `config/app.yaml:5` | Remove. Prohibited in TLS by RFC 7465. |
 | low | AES-128 recorded | `config/app.yaml:5` | Move to AES-256 for anything with a secrecy horizon past 2035. |
 | medium | RSA in use | `config/app.yaml:5` | Plan a move to ML-KEM-768 for key establishment and ML-DSA-65 for signatures. |
@@ -102,7 +100,7 @@ Secrecy and migration together run 8.92 years past the quantum computer, so traf
 
 ### Priority actions
 
-1. **Deal with what is broken or weak today before anything else, 11 in all**: SHA-1, MD5, 3DES, DES, RC4 and 6 more
+1. **Deal with what is broken or weak today before anything else, 10 in all**: SHA-1, MD5, 3DES, RC4, RSA 1024 and 5 more
 2. **Rotate every key found in the tree and purge it from history**: A key in a repository is a key in every clone, every fork and every backup.
 3. **Turn certificate verification back on**: Disabled verification defeats the transport layer entirely, quantum computers not required.
 4. **Generate the CBOM in CI and fail the build on new cryptography that a quantum computer breaks**: `miftah scan . --cbom cbom.json --fail-on high`
@@ -123,7 +121,6 @@ Remove cryptography that is already broken against a classical attacker. None of
 | SHA-1 | SHA-256 or SHA-384 | 77 | 4 | low |
 | MD5 | SHA-256 for integrity, Argon2id or scrypt for passwords | 75 | 2 | low |
 | 3DES | AES-256-GCM | 75 | 2 | low |
-| DES | AES-256-GCM | 74 | 1 | low |
 | RC4 | ChaCha20-Poly1305 or AES-256-GCM | 74 | 1 | low |
 | RSA 1024 | ML-KEM-768 for key establishment, ML-DSA-65 for signatures | 74 | 1 | low |
 | SSH configuration | rsa-sha2-512 and ssh-ed25519 host keys with sntrup761x25519-sha512 key exchange | 66 | 3 | low |
@@ -184,11 +181,11 @@ Agility score: 22 / 100 over 9 of the 14 checks, the rest need a person
 
 | Status | Check | Advice |
 | --- | --- | --- |
-| in place | A cryptographic inventory exists and is current | 21 cryptographic assets identified |
+| in place | A cryptographic inventory exists and is current | 20 cryptographic assets identified |
 | missing | The inventory is machine-readable and written again on every build | No pipeline configuration found, so the inventory is a snapshot |
-| missing | No broken primitive remains in the estate | 11 occurrences of broken primitives |
+| missing | No broken primitive remains in the estate | 10 occurrences of broken primitives |
 | missing | No key material is held in source or configuration | 1 occurrence of embedded key material |
-| missing | Algorithm choices are configuration, not literals | 24 percent of algorithm references sit in configuration, the rest are hardcoded |
+| missing | Algorithm choices are configuration, not literals | 22 percent of algorithm references sit in configuration, the rest are hardcoded |
 | partial | Symmetric keys are 256 bits where the data outlives 2035 | Reduced margin in AES-128, SHA-256, PBKDF2 |
 | partial | Key establishment uses a hybrid post quantum group | Hybrid key establishment beside paths that are classical only |
 | needs a person | Certificates carry SHA-256 or stronger and expire inside 398 days | No certificates inspected in this run |

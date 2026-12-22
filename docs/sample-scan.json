@@ -1,8 +1,8 @@
 {
   "generator": "miftah",
   "target": "examples/sample-estate",
-  "startedAt": "2026-12-22T18:34:11.012Z",
-  "durationMs": 25,
+  "startedAt": "2026-12-22T20:59:53.640Z",
+  "durationMs": 32,
   "filesFound": 7,
   "truncated": false,
   "limits": {
@@ -80,27 +80,6 @@
       "classical": "broken",
       "quantum": "broken",
       "advice": "Replace with AES-256-GCM. Disallowed by NIST SP 800-131A.",
-      "file": "config/app.yaml",
-      "context": null,
-      "line": 5,
-      "column": 36,
-      "bits": null,
-      "detail": "",
-      "evidence": "ciphers: \"ECDHE-RSA-AES128-SHA:DES-CBC3-SHA:RC4-MD5\""
-    },
-    {
-      "rule": "MFT-C002",
-      "title": "Single DES in use",
-      "severity": "critical",
-      "algorithm": "DES",
-      "mode": null,
-      "protocol": null,
-      "materialType": null,
-      "assetLabel": null,
-      "assetPrimitive": null,
-      "classical": "broken",
-      "quantum": "broken",
-      "advice": "Replace with AES-256-GCM. A 56-bit key falls in hours.",
       "file": "config/app.yaml",
       "context": null,
       "line": 5,
@@ -1024,34 +1003,6 @@
   "dependencies": [],
   "certificates": [],
   "assets": [
-    {
-      "id": "DES",
-      "name": "DES",
-      "algorithm": "DES",
-      "mode": null,
-      "protocol": null,
-      "materialType": null,
-      "primitive": "block-cipher",
-      "classical": "broken",
-      "quantum": "broken",
-      "nistLevel": 0,
-      "oid": "1.3.14.3.2.7",
-      "replacement": "AES-256-GCM",
-      "note": "56-bit key. Found by brute force in hours on ordinary hardware.",
-      "bits": null,
-      "functions": [
-        "encrypt",
-        "decrypt"
-      ],
-      "severity": "critical",
-      "occurrences": [
-        {
-          "file": "config/app.yaml",
-          "line": 5,
-          "rule": "MFT-C002"
-        }
-      ]
-    },
     {
       "id": "RC4",
       "name": "RC4",
