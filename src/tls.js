@@ -4,7 +4,7 @@
 // and the certificate chain.
 
 import tls from 'node:tls';
-import { describeCertificate } from './certs.js';
+import { describeCertificate, certificateIdentity } from './certs.js';
 import { CLASSICAL, QUANTUM, gradeModulus } from './catalog.js';
 
 const VERSIONS = ['TLSv1', 'TLSv1.1', 'TLSv1.2', 'TLSv1.3'];
@@ -244,7 +244,8 @@ export async function probe(endpoint, options = {}) {
         advice: `${cert.signature ? cert.signature.advice : ''} ${cert.publicKey ? cert.publicKey.advice : ''}`.trim(),
         file: `${host}:${port}`,
         line: 0,
-        detail: `expires in ${cert.daysLeft} days`
+        detail: `expires in ${cert.daysLeft} days`,
+        ...certificateIdentity(cert)
       });
     }
   }
@@ -267,11 +268,12 @@ export async function probe(endpoint, options = {}) {
 }
 
 // The same suite or group is reported once per protocol version. That is three
-// copies of one fact, so collapse them and note which versions carried it.
+// copies of one fact, so collapse them and note which versions carried it. Two
+// certificates of a chain can share a title and stay two, each with its own end.
 export function dedupe(findings) {
   const merged = new Map();
   for (const finding of findings) {
-    const key = `${finding.rule}|${finding.title}`;
+    const key = `${finding.rule}|${finding.title}|${finding.identity || ''}|${finding.expiry || ''}`;
     const existing = merged.get(key);
     if (!existing) {
       merged.set(key, Object.assign({}, finding));

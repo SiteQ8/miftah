@@ -9,7 +9,7 @@
 // An estate that was left completely alone is measurably worse than it was, and
 // a report that only lists changed files will never say so.
 
-import { fingerprint } from './baseline.js';
+import { fingerprint, standing } from './baseline.js';
 import { moscaDeficit, scoreEstate } from './risk.js';
 
 const SEVERITY_RANK = { critical: 0, high: 1, medium: 2, low: 3, info: 4 };
@@ -42,14 +42,19 @@ export function diffScans(before, after, options = {}) {
 
   const introduced = [];
   const unchanged = [];
+  // The ids a certificate had before it came nearer to its end. It is new again, and the
+  // earlier finding was not fixed by that.
+  const left = new Set();
   for (const [id, finding] of afterIndex) {
-    if (beforeIndex.has(id)) unchanged.push(finding);
+    const place = standing(finding);
+    for (const earlier of place.left) left.add(earlier);
+    if (place.ids.some((known) => beforeIndex.has(known))) unchanged.push(finding);
     else introduced.push(Object.assign({ fingerprint: id }, finding));
   }
 
   const resolved = [];
   for (const [id, finding] of beforeIndex) {
-    if (!afterIndex.has(id)) resolved.push(Object.assign({ fingerprint: id }, finding));
+    if (!afterIndex.has(id) && !left.has(id)) resolved.push(Object.assign({ fingerprint: id }, finding));
   }
 
   // Assets, so the report can talk about SHA-1 rather than about forty lines.

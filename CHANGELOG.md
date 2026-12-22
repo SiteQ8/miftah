@@ -15,4 +15,6 @@
 - The body of a certificate or a key is no longer searched for the names of algorithms. About one certificate in three hundred spelled RC4 or 3DES by chance and was reported for it.
 - 3DES is no longer reported as single DES as well. `DES-CBC3-SHA` in a cipher list, `3des-cbc` in an SSH configuration and `TripleDES/CBC` in Java each counted as both, so the sample estate loses one critical finding and one asset that were never there.
 - `miftah scan . | head` ends quietly. It used to print an error of Node when the pipe closed.
-- 211 tests.
+- An accepted certificate stays accepted. The days it had left were part of its entry in the baseline, so a build with `--baseline --fail-on high` failed the next morning although nothing had changed. Now it is new again only when it has less than 90 days left, less than 30, and when it has expired, and a renewed one stays accepted. `miftah diff` had the same fault and counted every certificate as fixed and as new. Certificates in a baseline have to be accepted once more. Everything else in it holds.
+- Two certificates of a live chain with the same kind of key and signature are two findings. They were folded into one, which kept the date of the first and hid that the other had expired.
+- 217 tests.

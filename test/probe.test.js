@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-import { parseEndpoint, classifySuite, classifyGroup, probe as probeTls } from '../src/tls.js';
+import { parseEndpoint, classifySuite, classifyGroup, dedupe, probe as probeTls } from '../src/tls.js';
 import { probeSsh, parseKexInit, evaluate as evaluateSsh } from '../src/ssh.js';
 import { describeCertificate, readCertificates, gradeSignature, gradePublicKey } from '../src/certs.js';
 
@@ -284,6 +284,16 @@ test('a short key on a live endpoint is broken today, whatever signed it', async
   const [finding] = result.findings.filter((f) => f.rule === 'MFT-X001');
   assert.match(finding.title, /RSA-1024 signed with sha256/);
   assert.equal(finding.classical, 'broken');
+  assert.match(finding.identity, /CN=short-live\.test\|RSA-1024\|sha256WithRSAEncryption$/, 'nothing to recognise the certificate by tomorrow');
+  assert.equal(finding.expiry, 'info');
+});
+
+test('two certificates of a chain stay two when their titles are the same', () => {
+  const cert = (identity, expiry, severity, days) => ({
+    rule: 'MFT-X001', title: 'Certificate RSA-2048 signed with sha256WithRSAEncryption', severity, identity, expiry, detail: `expires in ${days} days`
+  });
+  const both = dedupe([cert('CN=service.test|RSA-2048|s', 'info', 'medium', 300), cert('CN=issuing.test|RSA-2048|s', 'critical', 'critical', -4)]);
+  assert.deepEqual(both.map((f) => f.severity), ['medium', 'critical'], 'the expired one was folded into the other');
 });
 
 test('an unreachable TLS endpoint fails without throwing', async () => {

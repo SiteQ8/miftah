@@ -189,6 +189,18 @@ export function gradePublicKey(publicKey) {
   return { name: type || 'unknown', severity: 'low', quantum: QUANTUM.UNKNOWN, advice: 'Unrecognised key type.' };
 }
 
+// How near a certificate is to its end, from far to past.
+export const EXPIRY_STEPS = ['info', 'medium', 'high', 'critical'];
+
+// What a finding about a certificate is recognised by on another day. The days left are
+// not in it, because they change every day while the certificate stays the same.
+export function certificateIdentity(described) {
+  return {
+    identity: [described.subject || '', described.publicKey ? described.publicKey.name : '', described.signatureAlgorithm].join('|'),
+    expiry: described.expirySeverity
+  };
+}
+
 // The verdicts of today, the worst first.
 const WORST_FIRST = [CLASSICAL.BROKEN, CLASSICAL.WEAK, CLASSICAL.LEGACY, CLASSICAL.ACCEPTABLE, CLASSICAL.STRONG];
 

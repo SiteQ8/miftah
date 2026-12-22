@@ -437,8 +437,95 @@ test('a short key in a certificate is broken today, whatever signed it', async (
   ], { stdio: 'ignore' });
   const read = JSON.parse(fs.readFileSync(out, 'utf8')).findings.filter((f) => f.rule === 'MFT-X002');
   assert.deepEqual(read.map((f) => [f.file, f.classical]), [['cert1024.pem', 'broken'], ['cert2048.pem', 'acceptable']]);
+  assert.deepEqual(read.map((f) => f.expiry), ['info', 'info'], 'nothing but the days to tell two scans apart by');
   fs.rmSync(dir, { recursive: true, force: true });
   fs.rmSync(keys, { recursive: true, force: true });
+});
+
+// One certificate file and a clock that can be set to any day after today. The clock is
+// moved and the file is not, as in a pipeline that runs every morning.
+async function certificateOnDays(days) {
+  const { execFileSync } = await import('node:child_process');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'miftah-days-'));
+  const key = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'miftah-days-key-')), 'service.key');
+  const sign = (length) => execFileSync('openssl', [
+    'req', '-x509', '-nodes', '-newkey', 'rsa:2048', '-keyout', key,
+    '-out', path.join(dir, 'service.pem'), '-subj', '/CN=service.test', '-sha256', '-days', String(length)
+  ], { stdio: 'ignore' });
+  sign(days + 1);
+  const real = Date.now;
+  return {
+    scanOn(day) {
+      Date.now = () => real() + day * 86400000 + 3600000;
+      try { return scanTree(dir); } finally { Date.now = real; }
+    },
+    renew: () => sign(366),
+    done: () => [dir, path.dirname(key)].forEach((d) => fs.rmSync(d, { recursive: true, force: true }))
+  };
+}
+
+const daysLeft = (scan) => Number(scan.findings[0].evidence.match(/(-?\d+) days left/)[1]);
+
+test('an accepted certificate is still accepted the next day', async () => {
+  const cert = await certificateOnDays(120);
+  const baseline = createBaseline(cert.scanOn(0));
+  const tomorrow = cert.scanOn(1);
+  assert.equal(daysLeft(tomorrow), 119);
+  const split = applyBaseline(tomorrow, baseline);
+  assert.equal(split.introduced.length, 0, 'a day that passed made the certificate new');
+  assert.equal(split.suppressed.length, 1);
+  assert.equal(split.resolved.length, 0);
+  cert.done();
+});
+
+test('an accepted certificate is new again each time its end comes near', async () => {
+  const cert = await certificateOnDays(120);
+  let accepted = cert.scanOn(0);
+  assert.equal(daysLeft(accepted), 120);
+  // under 90 days, under 30, and past the end
+  for (const [day, left] of [[31, 89], [91, 29], [121, -1]]) {
+    const scan = cert.scanOn(day);
+    assert.equal(daysLeft(scan), left);
+    const split = applyBaseline(scan, createBaseline(accepted));
+    assert.equal(split.introduced.length, 1, `accepted once and silent at ${left} days`);
+    assert.equal(split.resolved.length, 0, 'a certificate nearer to its end was counted as fixed');
+    assert.equal(applyBaseline(cert.scanOn(day), createBaseline(scan)).introduced.length, 0, 'it could not be accepted again');
+    accepted = scan;
+  }
+  cert.done();
+});
+
+test('a renewed certificate does not ask to be accepted again', async () => {
+  const cert = await certificateOnDays(20);
+  const baseline = createBaseline(cert.scanOn(0));
+  cert.renew();
+  const split = applyBaseline(cert.scanOn(0), baseline);
+  assert.equal(split.introduced.length, 0);
+  assert.equal(pruneBaseline(baseline, cert.scanOn(0)).removed, 0);
+  cert.done();
+});
+
+test('a comparison of two scans does not count the days of a certificate', async () => {
+  const { diffScans } = await import('../src/diff.js');
+  const cert = await certificateOnDays(120);
+  const counts = (before, after) => {
+    const { introduced, resolved } = diffScans(before, after).findings;
+    return [introduced.length, resolved.length];
+  };
+  assert.deepEqual(counts(cert.scanOn(0), cert.scanOn(1)), [0, 0]);
+  assert.deepEqual(counts(cert.scanOn(0), cert.scanOn(31)), [1, 0], 'nearer to its end: new, and nothing fixed');
+  const before = cert.scanOn(91);
+  cert.renew();
+  assert.deepEqual(counts(before, cert.scanOn(91)), [0, 1], 'renewed: fixed, and nothing new');
+  cert.done();
+});
+
+test('only certificates changed their fingerprint, so the rest of a baseline holds', () => {
+  // Both were taken with 0.10.3.
+  assert.equal(fingerprint({
+    rule: 'MFT-H001', file: 'src/legacy.js', detail: '', evidence: "return crypto.createHash('md5').update(input).digest('hex');"
+  }), 'b9eb8fa7d0aa0b39');
+  assert.equal(fingerprint({ rule: 'MFT-A001', file: 'src/keys.js', detail: 'modulus 1024 bits', evidence: 'x' }), 'bc75a43621740ebd');
 });
 
 test('a key only PEM is not reported twice', async () => {

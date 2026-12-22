@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { RULES, SCANNABLE, SCANNABLE_NAMES, SKIP_DIRS, SEVERITY_WEIGHT } from './rules.js';
 import { isManifest, scanDependencies } from './deps.js';
-import { readCertificates, describeCertificate } from './certs.js';
+import { readCertificates, describeCertificate, certificateIdentity } from './certs.js';
 import { lookup, gradeModulus, CLASSICAL, QUANTUM } from './catalog.js';
 
 const MAX_BYTES = 2 * 1024 * 1024;
@@ -239,7 +239,8 @@ export function gradeCertificateFile(file, relative) {
       column: 1,
       bits: detail.publicKey.bits || null,
       detail: `${detail.subject || ''} expires in ${detail.daysLeft} days`.trim(),
-      evidence: `${detail.publicKey.name}, ${detail.signatureAlgorithm}, ${detail.daysLeft} days left`
+      evidence: `${detail.publicKey.name}, ${detail.signatureAlgorithm}, ${detail.daysLeft} days left`,
+      ...certificateIdentity(detail)
     });
   }
   return { described, findings };

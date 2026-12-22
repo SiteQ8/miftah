@@ -11,6 +11,7 @@
 
 import fs from 'node:fs';
 import crypto from 'node:crypto';
+import { EXPIRY_STEPS } from './certs.js';
 
 export const BASELINE_VERSION = 1;
 export const DEFAULT_BASELINE = '.miftah-baseline.json';
@@ -18,15 +19,27 @@ export const DEFAULT_BASELINE = '.miftah-baseline.json';
 // The fingerprint deliberately excludes the line number. Code moves constantly,
 // and a baseline that expires on every refactor is worse than no baseline
 // because it teaches people to regenerate it without reading the diff.
+//
+// For a certificate it leaves out the days as well, which are different every
+// morning, and takes how near the end is in their place.
 export function fingerprint(finding) {
   const evidence = String(finding.evidence || '').replace(/\s+/g, ' ').trim();
   const parts = [
     finding.rule,
     finding.file,
-    finding.detail || '',
-    evidence
+    ...(finding.identity ? [finding.identity, finding.expiry] : [finding.detail || '', evidence])
   ].join('|');
   return crypto.createHash('sha256').update(parts).digest('hex').slice(0, 16);
+}
+
+// A certificate accepted near its end is accepted further away from it too, as after a
+// renewal. Coming nearer makes it new again, and `left` holds the ids it had before that:
+// they are gone from the scan, and nobody fixed anything.
+export function standing(finding) {
+  if (!finding.identity) return { ids: [fingerprint(finding)], left: [] };
+  const ids = EXPIRY_STEPS.map((expiry) => fingerprint({ ...finding, expiry }));
+  const now = EXPIRY_STEPS.indexOf(finding.expiry);
+  return { ids: ids.slice(now), left: ids.slice(0, now) };
 }
 
 // Entries carry the rule, file and title alongside the hash so the file can be
@@ -81,10 +94,10 @@ export function applyBaseline(scan, baseline) {
   const suppressed = [];
 
   for (const finding of scan.findings || []) {
-    const id = fingerprint(finding);
-    finding.fingerprint = id;
-    present.add(id);
-    if (accepted.has(id)) {
+    const { ids, left } = standing(finding);
+    finding.fingerprint = ids[0];
+    for (const id of [...ids, ...left]) present.add(id);
+    if (ids.some((id) => accepted.has(id))) {
       finding.baselined = true;
       suppressed.push(finding);
     } else {
@@ -103,7 +116,7 @@ export function applyBaseline(scan, baseline) {
 // Rewrites a baseline against the current scan: keeps what still occurs, drops
 // what was fixed, and does not silently adopt anything new.
 export function pruneBaseline(baseline, scan) {
-  const present = new Set((scan.findings || []).map(fingerprint));
+  const present = new Set((scan.findings || []).flatMap((finding) => Object.values(standing(finding)).flat()));
   const kept = (baseline.accepted || []).filter((entry) => present.has(entry.id));
   const removed = (baseline.accepted || []).length - kept.length;
   return {

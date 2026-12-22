@@ -6,7 +6,7 @@ import path from 'node:path';
 import process from 'node:process';
 
 import { scanTree, countBySeverity } from '../src/scan.js';
-import { inspectPath } from '../src/certs.js';
+import { inspectPath, certificateIdentity } from '../src/certs.js';
 import { probe as probeTls } from '../src/tls.js';
 import { probeSsh } from '../src/ssh.js';
 import { buildCbom, validateCbom } from '../src/cbom.js';
@@ -299,7 +299,8 @@ async function commandScan(options) {
         advice: cert.advice,
         file: cert.source,
         line: 0,
-        detail: `${cert.publicKey.name}, expires in ${cert.daysLeft} days`
+        detail: `${cert.publicKey.name}, expires in ${cert.daysLeft} days`,
+        ...certificateIdentity(cert)
       });
     }
   }
@@ -369,7 +370,9 @@ function printBaseline(split, file) {
   if (split.introduced.length) {
     process.stdout.write(`\n  ${bold('New since the baseline')}\n`);
     for (const finding of split.introduced.slice(0, 10)) {
-      process.stdout.write(`    ${(SEVERITY_PAINT[finding.severity] || dim)(finding.severity.padEnd(8))} ${finding.file}:${finding.line}  ${finding.title}\n`);
+      // A certificate can be new again for its date alone, so the date is shown with it.
+      const date = finding.expiry && finding.expiry !== 'info' ? dim(`  ${String(finding.detail).replace(/\s+/g, ' ')}`) : '';
+      process.stdout.write(`    ${(SEVERITY_PAINT[finding.severity] || dim)(finding.severity.padEnd(8))} ${finding.file}:${finding.line}  ${finding.title}${date}\n`);
     }
     if (split.introduced.length > 10) {
       process.stdout.write(`    ${dim(`and ${split.introduced.length - 10} more`)}\n`);

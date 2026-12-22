@@ -138,7 +138,7 @@ From then on the build fails only on what is added later:
 miftah scan . --baseline .miftah-baseline.json --fail-on high --sarif miftah.sarif
 ```
 
-The accepted findings stay in the JSON, the CBOM and the report, and every run says how many the baseline covers and how many of them are fixed. The baseline lists the rule, file and title of each entry, so it can be read in a pull request. It leaves out the line number, so moving code does not disturb it.
+The accepted findings stay in the JSON, the CBOM and the report, and every run says how many the baseline covers and how many of them are fixed. The baseline lists the rule, file and title of each entry, so it can be read in a pull request. It leaves out the line number, so moving code does not disturb it. An accepted certificate is new again when it has less than 90 days left, less than 30, and when it has expired.
 
 ```bash
 miftah baseline . --prune     # remove the entries that are fixed
