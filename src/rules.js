@@ -111,7 +111,9 @@ export const RULES = [
     id: 'MFT-C002',
     title: 'Single DES in use',
     algorithm: 'DES',
-    pattern: /(?:des-cbc|des-ecb|DES\/(?:CBC|ECB)|crypto\/des|\bdes\.New(?!TripleDES)|DESKeySpec|(?<!Triple)DESCryptoServiceProvider|kCCAlgorithmDES(?!3)|MCRYPT_DES(?!EDE)|["']DES["'])/i,
+    // OpenSSL calls 3DES "DES-CBC3" and SSH calls it "3des-cbc", so the plain name
+    // counts only when neither edge says triple.
+    pattern: /(?:(?<!3|triple|triple-)des-(?:cbc(?!3)|ecb)|(?<!3|triple)DES\/(?:CBC|ECB)|crypto\/des|\bdes\.New(?!TripleDES)|DESKeySpec|(?<!Triple)DESCryptoServiceProvider|kCCAlgorithmDES(?!3)|MCRYPT_DES(?!EDE)|["']DES["'])/i,
     severity: 'critical',
     classical: CLASSICAL.BROKEN,
     quantum: QUANTUM.BROKEN,

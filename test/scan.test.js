@@ -60,6 +60,17 @@ test('3DES is found under both the library and the suite spelling', () => {
   assert.equal(scanText('ciphers: "DES-CBC3-SHA"', 'a.yaml').filter((f) => f.rule === 'MFT-C001').length, 1);
 });
 
+test('3DES is not reported as single DES as well', () => {
+  const single = (source, file) => scanText(source, file).filter((f) => f.rule === 'MFT-C002').length;
+  assert.equal(single('ciphers: "ECDHE-RSA-AES128-SHA:DES-CBC3-SHA"', 'a.yaml'), 0, 'the OpenSSL name');
+  assert.equal(single('Ciphers 3des-cbc,aes256-ctr', 'sshd_config'), 0, 'the SSH name');
+  assert.equal(single('Cipher.getInstance("TripleDES/CBC/PKCS5Padding")', 'A.java'), 0, 'the Java name');
+  assert.equal(single('Algorithm="http://www.w3.org/2001/04/xmlenc#tripledes-cbc"', 'a.xml'), 0, 'the XML name');
+  assert.equal(single('ciphers: "DES-CBC-SHA"', 'a.yaml'), 1, 'single DES in a cipher list');
+  assert.equal(single("createCipheriv('des-cbc', k, iv)", 'a.js'), 1, 'single DES in code');
+  assert.equal(single('Cipher.getInstance("DES/ECB/PKCS5Padding")', 'A.java'), 1, 'single DES in Java');
+});
+
 test('RSA modulus size changes the severity', () => {
   const weak = scanText('rsa.generate_private_key(key_size=1024)', 'a.py').find((f) => f.rule === 'MFT-A001');
   const sound = scanText('rsa.generate_private_key(key_size=4096)', 'a.py').find((f) => f.rule === 'MFT-A001');
