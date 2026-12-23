@@ -3,22 +3,22 @@
 What cryptography we run, and what breaks first.
 
 Target: `examples/sample-estate`
-Report date: 2026-12-22T20:59:53.690Z
+Report date: 2026-12-23T00:51:47.645Z
 
 ## Summary
 
 | | |
 | --- | --- |
-| Post quantum readiness | 22 / 100 |
+| Post quantum readiness | 23 / 100 |
 | Highest asset risk | 77 (critical) |
-| Cryptographic assets | 20 |
-| Assets needing migration | 14 |
+| Cryptographic assets | 21 |
+| Assets needing migration | 15 |
 | Already quantum resistant | 3 |
-| Findings | 46 |
+| Findings | 47 |
 | Files read | 7 |
 | Agility score | 22 / 100 over 9 of the 14 checks, the rest need a person |
 
-critical 4, high 21, medium 6, low 3, info 12.
+critical 4, high 21, medium 6, low 4, info 12.
 
 ## The horizon
 
@@ -51,6 +51,7 @@ Secrecy and migration together run 8.92 years past the quantum computer, so traf
 | Curve25519 family | signature | strong | broken | 42 | 4 | ML-DSA-65 |
 | RSA 2048 | public key encryption | acceptable | broken | 46 | 1 | ML-KEM-768 for key establishment, ML-DSA-65 for signatures |
 | AES-128 | block cipher | strong | weakened | 21 | 3 | AES-256 |
+| HMAC-SHA1 | MAC | legacy | weakened | 36 | 1 | HMAC-SHA-256 |
 | SHA-256 | hash | strong | weakened | 22 | 4 |  |
 | AES-256 | block cipher | strong | resistant | 5 | 3 |  |
 | X25519MLKEM768 | hybrid | strong | resistant | 2 | 1 |  |
@@ -66,6 +67,7 @@ Secrecy and migration together run 8.92 years past the quantum computer, so traf
 | high | Triple DES in use | `config/app.yaml:5` | Replace with AES-256-GCM. Disallowed by NIST SP 800-131A. |
 | critical | RC4 in use | `config/app.yaml:5` | Remove. Prohibited in TLS by RFC 7465. |
 | low | AES-128 recorded | `config/app.yaml:5` | Move to AES-256 for anything with a secrecy horizon past 2035. |
+| low | HMAC-SHA1 in a cipher suite | `config/app.yaml:5` | Prefer the suites with GCM or POLY1305 in their name. No attack on this use is known, but it keeps SHA-1 in your systems. |
 | medium | RSA in use | `config/app.yaml:5` | Plan a move to ML-KEM-768 for key establishment and ML-DSA-65 for signatures. |
 | high | ECDH or ECDHE key agreement | `config/app.yaml:5` | Move to the X25519MLKEM768 hybrid group. Session keys are what an attacker records today to decrypt later. |
 | critical | Hardcoded secret | `config/app.yaml:16` | Move to a KMS or an HSM and rotate the exposed value. A key in source is a key in every clone. |
@@ -162,6 +164,7 @@ Raise symmetric keys to 256 bits, and wrap the keys of long-lived data again wit
 
 | Asset | Replace with | Risk | Uses | Effort |
 | --- | --- | ---: | ---: | --- |
+| HMAC-SHA1 | HMAC-SHA-256 | 36 | 1 | low |
 | SHA-256 | SHA-384 | 22 | 4 | low |
 | AES-128 | AES-256 | 21 | 3 | low |
 
@@ -181,12 +184,12 @@ Agility score: 22 / 100 over 9 of the 14 checks, the rest need a person
 
 | Status | Check | Advice |
 | --- | --- | --- |
-| in place | A cryptographic inventory exists and is current | 20 cryptographic assets identified |
+| in place | A cryptographic inventory exists and is current | 21 cryptographic assets identified |
 | missing | The inventory is machine-readable and written again on every build | No pipeline configuration found, so the inventory is a snapshot |
 | missing | No broken primitive remains in the estate | 10 occurrences of broken primitives |
 | missing | No key material is held in source or configuration | 1 occurrence of embedded key material |
-| missing | Algorithm choices are configuration, not literals | 22 percent of algorithm references sit in configuration, the rest are hardcoded |
-| partial | Symmetric keys are 256 bits where the data outlives 2035 | Reduced margin in AES-128, SHA-256, PBKDF2 |
+| missing | Algorithm choices are configuration, not literals | 24 percent of algorithm references sit in configuration, the rest are hardcoded |
+| partial | Symmetric keys are 256 bits where the data outlives 2035 | Reduced margin in AES-128, HMAC-SHA1, SHA-256, PBKDF2 |
 | partial | Key establishment uses a hybrid post quantum group | Hybrid key establishment beside paths that are classical only |
 | needs a person | Certificates carry SHA-256 or stronger and expire inside 398 days | No certificates inspected in this run |
 | missing | Randomness comes from a cryptographic source everywhere | 1 occurrence of weak randomness or static IVs |

@@ -1,8 +1,8 @@
 {
   "generator": "miftah",
   "target": "examples/sample-estate",
-  "startedAt": "2026-12-22T20:59:53.640Z",
-  "durationMs": 32,
+  "startedAt": "2026-12-23T00:51:47.621Z",
+  "durationMs": 16,
   "filesFound": 7,
   "truncated": false,
   "limits": {
@@ -122,6 +122,27 @@
       "classical": "strong",
       "quantum": "weakened",
       "advice": "Move to AES-256 for anything with a secrecy horizon past 2035.",
+      "file": "config/app.yaml",
+      "context": null,
+      "line": 5,
+      "column": 25,
+      "bits": null,
+      "detail": "",
+      "evidence": "ciphers: \"ECDHE-RSA-AES128-SHA:DES-CBC3-SHA:RC4-MD5\""
+    },
+    {
+      "rule": "MFT-C010",
+      "title": "HMAC-SHA1 in a cipher suite",
+      "severity": "low",
+      "algorithm": "HMAC-SHA1",
+      "mode": null,
+      "protocol": null,
+      "materialType": null,
+      "assetLabel": null,
+      "assetPrimitive": null,
+      "classical": "legacy",
+      "quantum": "weakened",
+      "advice": "Prefer the suites with GCM or POLY1305 in their name. No attack on this use is known, but it keeps SHA-1 in your systems.",
       "file": "config/app.yaml",
       "context": null,
       "line": 5,
@@ -1503,6 +1524,33 @@
           "file": "src/legacy.js",
           "line": 18,
           "rule": "MFT-C007"
+        }
+      ]
+    },
+    {
+      "id": "HMAC-SHA1",
+      "name": "HMAC-SHA1",
+      "algorithm": "HMAC-SHA1",
+      "mode": null,
+      "protocol": null,
+      "materialType": null,
+      "primitive": "mac",
+      "classical": "legacy",
+      "quantum": "weakened",
+      "nistLevel": 0,
+      "oid": null,
+      "replacement": "HMAC-SHA-256",
+      "note": "Not yet broken as a MAC, but it keeps SHA-1 alive in the estate.",
+      "bits": null,
+      "functions": [
+        "tag"
+      ],
+      "severity": "low",
+      "occurrences": [
+        {
+          "file": "config/app.yaml",
+          "line": 5,
+          "rule": "MFT-C010"
         }
       ]
     },

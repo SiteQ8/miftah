@@ -101,7 +101,7 @@ export const RULES = [
     id: 'MFT-C001',
     title: 'Triple DES in use',
     algorithm: '3DES',
-    pattern: anywhere('3des(?!ign)|triple-?des(?!ign)|des-?ede3?|des-cbc3|tdea|NewTripleDESCipher'),
+    pattern: anywhere('3des(?!ign)|triple-?des(?!ign)|des[-_]?ede3?|des-cbc3|(?<![a-z0-9])des3(?![a-z0-9])|tdea|NewTripleDESCipher'),
     severity: 'high',
     classical: CLASSICAL.BROKEN,
     quantum: QUANTUM.BROKEN,
@@ -191,6 +191,17 @@ export const RULES = [
     classical: CLASSICAL.STRONG,
     quantum: QUANTUM.RESISTANT,
     advice: 'No action. The 256-bit key leaves 128 bits against Grover.'
+  },
+  {
+    id: 'MFT-C010',
+    title: 'HMAC-SHA1 in a cipher suite',
+    algorithm: 'HMAC-SHA1',
+    // the suites that end with SHA and no number, AES128-SHA
+    pattern: /(?<![A-Za-z0-9])(?:(?:AES|CAMELLIA|RC4|ARIA)-?(?:128|256)|(?:DES-)?CBC3?|RC4|SEED|IDEA|NULL)-SHA(?![-_A-Za-z0-9])/,
+    severity: 'low',
+    classical: CLASSICAL.LEGACY,
+    quantum: QUANTUM.WEAKENED,
+    advice: 'Prefer the suites with GCM or POLY1305 in their name. No attack on this use is known, but it keeps SHA-1 in your systems.'
   },
 
   // ----- asymmetric, all of it quantum exposed --------------------------

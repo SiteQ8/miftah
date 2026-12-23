@@ -1,21 +1,20 @@
-<!-- logo -->
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/about/logo-dark.svg">
-    <img src="docs/about/logo.svg" height="84" alt="Miftah">
-  </picture>
-</p>
-<!-- /logo -->
+# <img src="docs/mark.svg" width="36" height="36" alt="" align="center"> Miftah
 
-# Miftah
+<!-- film -->
+![Ten seconds of Miftah: the year of the quantum computer, the migration and the secrecy change, the exposed years follow, and the findings open](docs/flow.gif)
 
-Miftah (**مفتاح**, Arabic for key) lists the cryptography in your code, certificates and live endpoints. It works out which of it a quantum computer would break while your data still has to stay secret, and puts the work that follows in order.
+Which of your encryption a quantum computer would break, and what to replace it with.
+
+**[How it works](https://siteq8.github.io/miftah/)** | [بالعربية](#بالعربية)
+<!-- /film -->
+
+Miftah (**مفتاح**, Arabic for key) reads your code, certificates and live endpoints, lists the cryptography in them and puts the work that follows in order.
 
 ```
 npx github:SiteQ8/miftah scan .
 ```
 
-It needs Node 18 or later and no other package, and nothing leaves your machine. A guide in four steps, a sample report and the console are at [siteq8.github.io/miftah](https://siteq8.github.io/miftah/).
+It needs Node 18 or later and no other package, and nothing leaves your machine. There is [a guide in four steps](https://siteq8.github.io/miftah/start.html), [a sample report](https://siteq8.github.io/miftah/sample-report-en.html) and [the console of the film](https://siteq8.github.io/miftah/console.html) with the same sample in it.
 
 ## The sum behind it
 
@@ -25,13 +24,11 @@ Nobody knows in which year a quantum computer will break RSA. Mosca's inequality
 
 Traffic recorded today can be kept and decrypted later, so waiting for an announcement does not help.
 
-![Ten years of secrecy and five years of migration against a quantum computer in 2033](docs/media/horizon.png)
-
-In this example the data must stay secret for ten years, the migration takes five and a quantum computer exists in 2033. The amber part is the years in which traffic recorded today can be read and still matters. All three numbers are yours to set.
+The film begins with data that must stay secret for ten years, a migration that takes five and a quantum computer in 2033. The yellow part of the strip is the years in which traffic recorded today can be read and still matters. All three numbers are yours to set.
 
 ## What it reads
 
-**Code and configuration.** The rules cover MD5, SHA-1, 3DES, DES, RC4, ECB mode, RSA with the length of its key, DH, fixed initialisation vectors, keys left in the code, weak randomness near cryptography, low PBKDF2 counts, old TLS versions and certificate checks that are switched off. Post quantum algorithms are recorded as well. Each language is read in its own spelling:
+**Code and configuration.** The rules cover MD5, SHA-1, 3DES, DES, RC4, ECB mode, RSA with the length of its key, DH, fixed initialisation vectors, keys left in the code, weak randomness near cryptography, low PBKDF2 counts, old TLS versions and certificate checks that are switched off. Post quantum algorithms are recorded as well. What a line switches off, such as `!MD5`, `-SSLv3` or `OP_NO_TLSv1`, is not counted as in use, and a suite is read under both of its names, `ECDHE-RSA-AES256-SHA` and `TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA`. Each language is read in its own spelling:
 
 | Language | For example |
 | --- | --- |
@@ -170,8 +167,6 @@ curl -sO https://raw.githubusercontent.com/CycloneDX/specification/master/schema
 
 **A console**, one HTML file that works without a server or a network. Drop a scan on it and move the three numbers to see what changes.
 
-![The console with the sample scan](docs/media/console.png)
-
 The console on the website opens with a scan of `examples/sample-estate`, and the files under `docs/sample-*` come from the same scan. The mistakes in it are there on purpose, and every brand, domain and organisation is fictional.
 
 ## The order of the work
@@ -215,46 +210,34 @@ cd miftah
 npm test
 ```
 
-The endpoint tests start TLS and SSH servers on your machine and make their certificates with openssl. The tests of the console page need jsdom and are skipped without it. `node scripts/build-docs.mjs` writes the website under `docs/` again.
+The endpoint tests start TLS and SSH servers on your machine and make their certificates with openssl. The tests of the console page need jsdom and are skipped without it. `node scripts/build-docs.mjs` writes the guide, the console and the samples under `docs/` again. The front page is written by hand.
 
 <!-- about -->
-## The author and the book
+## In my textbook
 
-<a href="https://cyberingulf.3li.info/"><img src="docs/about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
+<a href="https://cyberingulf.3li.info/"><img src="docs/about/books-en.webp" width="280" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
-Miftah is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
+Exercise 13.1 of my textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/), asks for a cryptographic bill of materials, ranked by how long the data has to last. Miftah writes that file. When NIST moves a date, the tool changes first and the chapter’s table of deadlines after it.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When NIST moves a date or approves a new standard, the list of algorithms in the tool changes, and with it the table of deadlines in the post quantum chapter. It adds:
-
-- What a TLS or SSH server offers for exchanging keys, which is the first thing a migration changes (chapter 8, Network and Cloud Security, Residency and Sovereignty)
-- Common mistakes with cryptography as they are written in six programming languages, from MD5 to ECB mode (chapter 9, Application Security and Open Banking)
-- A finished inventory of a small estate, to hold against the one readers build in the exercises (chapter 13, Post Quantum Migration)
-- The years a secret stays exposed, worked out from its lifetime, the length of the migration and the date of the machine (chapter 13, Post Quantum Migration)
-
-The [About page](https://siteq8.github.io/miftah/about/) shows where each of these lands in the book.
+Miftah is the work of [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait. [My other tools](https://github.3li.info/)
 
 <br clear="both">
 
 <div dir="rtl">
 
-## عن الأداة والكتاب
+## بالعربية
 
-<a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+<!-- film-ar -->
+أي تشفير عندك يكسره الحاسوب الكمي، وبماذا تستبدله.
 
-«مفتاح» أداة لمن يدير أمن الأنظمة، تجرد التشفير المستخدم في الشيفرة والشهادات والخوادم، وتبين ما يكسره الحاسوب الكمي منه وما يحل محله.
+**[شرحها](https://siteq8.github.io/miftah/ar/)**
+<!-- /film-ar -->
 
-الأداة من إعداد [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
+<a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="280" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
+في فصل التشفير من كتابي [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/) تمرين تعد فيه جردا تشفيريا لنظام تعرفه، فإذا انتهيت منه شغل الأداة على النظام نفسه وقارن بينهما، وإذا غيرت NIST موعدا تغير هنا أولا ثم في الكتاب.
 
-إذا غيرت NIST موعدا أو اعتمد معيار جديد تغير فهرس الخوارزميات في الأداة، وتغير معه جدول الخيارات المعتمدة في فصل التشفير.
-
-- جرد تشفيري كامل لبيئة صغيرة، يقابل به القارئ الجرد الذي يعده في تمارين الفصل (الفصل 5، التشفير)
-- حساب السنوات التي تنكشف فيها البيانات، من مدة سريتها ومدة الانتقال وموعد الحاسوب الكمي (الفصل 5، التشفير)
-- طريقة تبادل المفاتيح التي يعرضها خادم TLS أو SSH، وهي أول ما يتغير في خطة الانتقال (الفصل 7، أمن الشبكات)
-- أخطاء التشفير الشائعة كما تكتب في ست لغات برمجة، من MD5 إلى نمط ECB (الفصل 9، أمن التطبيقات والتطوير الآمن)
-
-في [صفحة عن الأداة](https://siteq8.github.io/miftah/about/ar/) موضع كل إضافة من فصول الكتاب.
+مفتاح من عمل [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات في الكويت، و[هذه بقية أدواتي](https://github.3li.info/ar/).
 
 <br clear="both">
 

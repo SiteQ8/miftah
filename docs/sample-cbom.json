@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:81c2bf90-afd7-4c59-b370-77b45fee2896",
+  "serialNumber": "urn:uuid:3901c459-2507-4137-b4cd-84f03e31bb1c",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-22T20:59:53.687Z",
+    "timestamp": "2026-12-23T00:51:47.643Z",
     "tools": {
       "components": [
         {
@@ -29,11 +29,11 @@
       },
       {
         "name": "miftah:findings",
-        "value": "46"
+        "value": "47"
       },
       {
         "name": "miftah:assets",
-        "value": "20"
+        "value": "21"
       }
     ]
   },
@@ -836,6 +836,57 @@
     },
     {
       "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/hmac-sha1",
+      "name": "HMAC-SHA1",
+      "description": "Not yet broken as a MAC, but it keeps SHA-1 alive in the estate.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "executionEnvironment": "software-plain-ram",
+          "implementationPlatform": "generic",
+          "certificationLevel": [
+            "none"
+          ],
+          "cryptoFunctions": [
+            "tag"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "config/app.yaml",
+            "line": 5
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "miftah:classical",
+          "value": "legacy"
+        },
+        {
+          "name": "miftah:quantum",
+          "value": "weakened"
+        },
+        {
+          "name": "miftah:severity",
+          "value": "low"
+        },
+        {
+          "name": "miftah:occurrences",
+          "value": "1"
+        },
+        {
+          "name": "miftah:replacement",
+          "value": "HMAC-SHA-256"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
       "bom-ref": "crypto/algorithm/sha-256",
       "name": "SHA-256",
       "description": "Sound today. Prefer SHA-384 where the artefact must stay trustworthy past 2035.",
@@ -1157,6 +1208,10 @@
     },
     {
       "ref": "crypto/algorithm/aes-128",
+      "dependsOn": []
+    },
+    {
+      "ref": "crypto/algorithm/hmac-sha1",
       "dependsOn": []
     },
     {

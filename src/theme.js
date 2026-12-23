@@ -22,13 +22,14 @@ export const THEME = {
   onVault: '#E8EFF2',
   onVaultDim: '#8FA9B6',
 
-  // Amber is the exposed years, green is what a quantum computer does not break,
-  // red is what is broken. The deep and dim ones are for text on the light side.
-  signal: '#FFB020',
+  // Brass is the exposed years, green is what a quantum computer does not break,
+  // red is what is broken. The deep and dim ones are for text on the light side,
+  // and the orange stands between the brass and the red.
+  signal: '#DCB665',
   signalDim: '#7A5410',
-  live: '#2FBF8F',
-  alarm: '#FF5A3C',
-  alarmDeep: '#B3341F',
+  live: '#5CB28F',
+  alarm: '#C88A48',
+  alarmDeep: '#9E2A1C',
   liveDeep: '#1A7A5C',
 
   // The chart bands read as one material at three depths.
@@ -99,7 +100,7 @@ export function quantumColour(verdict) {
 
 // The fills of the bar that shows how much of an estate falls under each verdict.
 export function shareColour(verdict) {
-  return { broken: THEME.alarm, weakened: THEME.signal, resistant: THEME.live }[verdict] || THEME.slate;
+  return { broken: THEME.alarmDeep, weakened: THEME.signal, resistant: THEME.live }[verdict] || THEME.slate;
 }
 
 // The same verdicts as words on the light surface, where the bright fills are too

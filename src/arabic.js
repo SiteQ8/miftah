@@ -33,6 +33,8 @@ const TEXT = {
   'No action. AES-256 survives Grover.': 'لا تحتاج إلى إجراء، فهي تصمد أمام خوارزمية Grover.',
   'ChaCha20 recorded': 'وجود ChaCha20',
   'No action. The 256-bit key leaves 128 bits against Grover.': 'لا تحتاج إلى إجراء، فمفتاحها ذو 256 بتا يبقي لها قوة 128 بتا أمام خوارزمية Grover.',
+  'HMAC-SHA1 in a cipher suite': 'وجود HMAC-SHA1 في حزمة تشفير',
+  'Prefer the suites with GCM or POLY1305 in their name. No attack on this use is known, but it keeps SHA-1 in your systems.': 'قدم عليها الحزم التي في اسمها GCM أو POLY1305، فلا يعرف هجوم على هذا الاستخدام لكنه يبقي SHA-1 في أنظمتك.',
   'RSA in use': 'استخدام RSA',
   'Plan a move to ML-KEM-768 for key establishment and ML-DSA-65 for signatures.': 'خطط للانتقال إلى ML-KEM-768 لإنشاء المفاتيح وML-DSA-65 للتوقيع.',
   'ECDSA in use': 'استخدام ECDSA',

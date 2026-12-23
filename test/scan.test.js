@@ -71,6 +71,68 @@ test('3DES is not reported as single DES as well', () => {
   assert.equal(single('Cipher.getInstance("DES/ECB/PKCS5Padding")', 'A.java'), 1, 'single DES in Java');
 });
 
+const algorithms = (line, file = 'nginx.conf') => scanText(line, file).map((f) => f.algorithm || f.rule).sort();
+
+test('what a server configuration switches off is not in use', () => {
+  for (const [line, file] of [
+    ['ssl_ciphers HIGH:!aNULL:!MD5;', 'nginx.conf'],
+    ['SSLCipherSuite "HIGH:!aNULL:!MD5:!3DES:!RC4"', 'httpd.conf'],
+    ['SSLProtocol all -SSLv2 -SSLv3 -TLSv1 -TLSv1.1', 'httpd.conf'],
+    ['smtpd_tls_mandatory_protocols = !SSLv2, !SSLv3, !TLSv1, !TLSv1.1', 'main.cnf'],
+    ['Ciphers -3des-cbc,arcfour', 'sshd_config'],
+    ['MACs -hmac-sha1*,hmac-md5', 'sshd_config'],
+    ['context.options |= ssl.OP_NO_SSLv3 | ssl.OP_NO_TLSv1', 'a.py'],
+    ['SSL_CTX_set_options(ctx, SSL_OP_NO_SSLv3);', 'a.c'],
+    ['ServicePointManager.SecurityProtocol &= ~SecurityProtocolType.Ssl3;', 'a.cs'],
+    ['jdk.tls.disabledAlgorithms=SSLv3, TLSv1, RC4, DES, MD5withRSA, \\\n    DH keySize < 1024, 3DES_EDE_CBC, NULL', 'java.properties']
+  ]) {
+    assert.deepEqual(algorithms(line, file), [], line);
+  }
+});
+
+test('what stays on in the same line is still found', () => {
+  assert.deepEqual(algorithms('ssl_ciphers "RC4-MD5:!aNULL";'), ['MD5', 'RC4']);
+  assert.deepEqual(algorithms('SSLProtocol all -SSLv3 +TLSv1', 'httpd.conf'), ['MFT-T001']);
+  assert.deepEqual(algorithms('Ciphers 3des-cbc', 'sshd_config'), ['3DES']);
+  assert.deepEqual(algorithms('jdk.tls.disabledAlgorithms=SSLv3\nother=RC4', 'java.properties'), ['RC4']);
+});
+
+test('a sign before a name means "off" only in a list', () => {
+  assert.deepEqual(algorithms('if (!md5 && ready) return;', 'a.js'), ['MD5']);
+  assert.deepEqual(algorithms('openssl dgst -md5 file', 'a.sh'), ['MD5']);
+  assert.deepEqual(algorithms('HASH=${HASH:-md5}', 'a.sh'), ['MD5']);
+});
+
+test('a column still points at the name after what was switched off', () => {
+  const line = 'ssl_ciphers "!aNULL:!MD5:RC4-SHA";';
+  const [found] = scanText(line, 'nginx.conf').filter((f) => f.algorithm === 'RC4');
+  assert.equal(found.column, line.indexOf('RC4') + 1);
+  assert.equal(found.evidence, line);
+});
+
+test('a suite is read under the name of the standard as well', () => {
+  assert.deepEqual(algorithms('TLS_RSA_WITH_AES_128_CBC_SHA', 'a.txt'), ['AES-128', 'HMAC-SHA1', 'RSA']);
+  assert.deepEqual(algorithms('tls.TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,', 'a.go'), ['AES-256', 'ECDH', 'ECDSA', 'SHA-384']);
+  assert.deepEqual(algorithms('MBEDTLS_TLS_RSA_WITH_3DES_EDE_CBC_SHA', 'a.c'), ['3DES', 'HMAC-SHA1', 'RSA']);
+  assert.deepEqual(algorithms('TLS_CHACHA20_POLY1305_SHA256', 'a.txt'), ['CHACHA20', 'SHA-256']);
+});
+
+test('a suite that ends with SHA and no number uses SHA-1', () => {
+  for (const suite of ['ECDHE-RSA-AES256-SHA', 'AES128-SHA', 'DES-CBC3-SHA', 'CAMELLIA128-SHA', 'PSK-AES128-CBC-SHA']) {
+    assert.ok(algorithms(suite).includes('HMAC-SHA1'), suite);
+  }
+  for (const other of ['AES128-SHA256', 'GITHUB_SHA', 'commit-SHA', 'image-sha']) {
+    assert.ok(!algorithms(other).includes('HMAC-SHA1'), other);
+  }
+});
+
+test('Triple DES is found as DES3 and as OpenSSL spells it in C', () => {
+  for (const line of ['from Crypto.Cipher import DES3', 'openssl enc -des3 -in x', 'EVP_des_ede3_cbc()']) {
+    assert.deepEqual(algorithms(line, 'a.txt'), ['3DES'], line);
+  }
+  assert.deepEqual(algorithms('const nodes3 = codes3;', 'a.js'), []);
+});
+
 test('RSA modulus size changes the severity', () => {
   const weak = scanText('rsa.generate_private_key(key_size=1024)', 'a.py').find((f) => f.rule === 'MFT-A001');
   const sound = scanText('rsa.generate_private_key(key_size=4096)', 'a.py').find((f) => f.rule === 'MFT-A001');

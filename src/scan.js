@@ -8,6 +8,7 @@ import { RULES, SCANNABLE, SCANNABLE_NAMES, SKIP_DIRS, SEVERITY_WEIGHT } from '.
 import { isManifest, scanDependencies } from './deps.js';
 import { readCertificates, describeCertificate, certificateIdentity } from './certs.js';
 import { lookup, gradeModulus, CLASSICAL, QUANTUM } from './catalog.js';
+import { asUsed, listGoesOn } from './line.js';
 
 const MAX_BYTES = 2 * 1024 * 1024;
 const MAX_LINE = 4000;
@@ -480,19 +481,23 @@ export function scanText(text, file, options = {}) {
   const pathContext = classifyPath(file);
   const lines = text.split(/\r?\n/);
   const seen = new Set();
+  let off = false;
 
   for (let i = 0; i < lines.length; i += 1) {
     const raw = lines[i];
+    const partOfList = off;
+    off = listGoesOn(raw, off);
     if (!raw || !raw.trim()) continue;
     // The body of a certificate or a key is base64, and in enough of it the
     // letters rC4 or 3DES turn up by chance.
     if (/^[A-Za-z0-9+/]{64}$/.test(raw)) continue;
     const line = raw.length > MAX_LINE ? raw.slice(0, MAX_LINE) : raw;
+    const used = asUsed(line, partOfList);
     const context = windowAround(lines, i);
 
     for (const rule of RULES) {
       rule.pattern.lastIndex = 0;
-      const match = scanLine(line, rule, context);
+      const match = scanLine(used, rule, context);
       if (!match) continue;
 
       let severity = rule.severity;
