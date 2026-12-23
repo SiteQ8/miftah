@@ -5,7 +5,7 @@ import sys
 
 BAD = {0x2012: 'figure dash', 0x2013: 'en dash', 0x2014: 'em dash', 0x2015: 'horizontal bar'}
 SKIP_DIRS = {'.git', 'node_modules', '.venv', 'coverage'}
-SKIP_EXT = ('.png', '.jpg', '.jpeg', '.gif', '.ico', '.tgz', '.zip', '.woff', '.woff2')
+SKIP_EXT = ('.png', '.jpg', '.jpeg', '.gif', '.webp', '.mp4', '.ico', '.tgz', '.zip', '.woff', '.woff2')
 
 hits = []
 files = 0
