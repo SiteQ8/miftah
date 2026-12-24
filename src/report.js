@@ -179,7 +179,7 @@ export function toMarkdown(model, locale = 'en') {
 
   out.push(`## ${L('sectionAgility')}`);
   out.push('');
-  out.push(`${L('agilityScore')}: ${agility.score} / 100 ${L('acrossChecks', { scorable: agility.scorable, total: agility.results.length })}`);
+  out.push(`${L('score')}: ${agility.score} / 100 ${L('acrossChecks', { scorable: agility.scorable, total: agility.results.length })}`);
   out.push('');
   out.push(`| ${L('colStatus')} | ${L('colCheck')} | ${L('colAdvice')} |`);
   out.push('| --- | --- | --- |');
@@ -381,8 +381,8 @@ ${styles(dir)}
       <span class="figure-value">${outOf100(estate.readiness)}</span>
       <span class="figure-label">${escapeHtml(L('readiness'))}</span>
     </div>
-    <div class="figure"><span class="figure-value">${estate.counts.needsMigration}</span><span class="figure-label">${escapeHtml(L('needsMigration'))}</span></div>
     <div class="figure"><span class="figure-value">${estate.counts.assets}</span><span class="figure-label">${escapeHtml(L('assets'))}</span></div>
+    <div class="figure"><span class="figure-value">${estate.counts.needsMigration}</span><span class="figure-label">${escapeHtml(L('needsMigration'))}</span></div>
     <div class="figure"><span class="figure-value">${severity.critical + severity.high}</span><span class="figure-label">${escapeHtml(L('criticalHigh'))}</span></div>
     <div class="figure"><span class="figure-value">${outOf100(agility.score)}</span><span class="figure-label">${escapeHtml(L('agilityScore'))}</span></div>
   </section>
@@ -442,7 +442,7 @@ ${styles(dir)}
 
   <section id="agility">
     <h2>${escapeHtml(L('sectionAgility'))}</h2>
-    <p class="agility-score">${escapeHtml(L('agilityScore'))} ${outOf100(agility.score)}
+    <p class="agility-score">${escapeHtml(L('score'))} ${outOf100(agility.score)}
       <span class="muted">${escapeHtml(L('acrossChecks', { scorable: agility.scorable, total: agility.results.length }))}</span></p>
     ${table([[L('colStatus'), 'c-status', 'line'], [L('colCheck'), 'c-check', 'line'], [L('colAdvice'), 'c-advice', 'line']], agilityRows)}
   </section>
