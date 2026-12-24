@@ -16,6 +16,8 @@ import path from 'node:path';
 export const CONFIG_FILES = ['.miftahrc.json', '.miftahrc', 'miftah.config.json'];
 
 const EXPOSURES = new Set(['internet', 'partner', 'internal', 'airgapped']);
+export const STANDARDS = ['ncs2'];
+export const LEVELS = ['moderate', 'advanced'];
 
 function coerceProfile(raw, errors) {
   const profile = {};
@@ -68,12 +70,22 @@ export function parseConfig(text, source = '') {
     strict: raw.strict === true,
     lockfiles: raw.lockfiles === true,
     maxFiles: Number.isFinite(Number(raw.maxFiles)) ? Number(raw.maxFiles) : null,
+    standard: raw.standard || null,
+    level: raw.level || null,
     errors
   };
 
-  if (config.failOn && !['critical', 'high', 'medium', 'low', 'info'].includes(config.failOn)) {
-    errors.push(`failOn must be a severity, got ${JSON.stringify(config.failOn)}`);
+  if (config.failOn && !['critical', 'high', 'medium', 'low', 'info', 'standard'].includes(config.failOn)) {
+    errors.push(`failOn must be a severity or the word standard, got ${JSON.stringify(config.failOn)}`);
     config.failOn = null;
+  }
+  if (config.standard && !STANDARDS.includes(config.standard)) {
+    errors.push(`standard must be ${STANDARDS.join(' or ')}, got ${JSON.stringify(config.standard)}`);
+    config.standard = null;
+  }
+  if (config.level && !LEVELS.includes(config.level)) {
+    errors.push(`level must be ${LEVELS.join(' or ')}, got ${JSON.stringify(config.level)}`);
+    config.level = null;
   }
 
   return config;

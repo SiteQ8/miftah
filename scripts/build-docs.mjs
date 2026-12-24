@@ -7,6 +7,7 @@ import path from 'node:path';
 import { scanTree } from '../src/scan.js';
 import { buildConsole } from '../src/console.js';
 import { assemble, toHtml, toMarkdown } from '../src/report.js';
+import { toRegister } from '../src/register.js';
 import { buildCbom } from '../src/cbom.js';
 import { VERSION } from '../src/index.js';
 
@@ -25,7 +26,10 @@ fs.writeFileSync(path.join(DOCS, 'sample-scan.json'), JSON.stringify(scan, null,
 fs.writeFileSync(path.join(DOCS, 'sample-cbom.json'), JSON.stringify(buildCbom(scan, { profile }), null, 2));
 
 const report = assemble(scan, profile);
+const judged = assemble(scan, profile, new Date(), { level: 'moderate' });
 for (const locale of ['en', 'ar']) {
+  fs.writeFileSync(path.join(DOCS, `sample-ncs2-${locale}.html`), toHtml(judged, locale));
+  fs.writeFileSync(path.join(DOCS, `sample-register-${locale}.csv`), toRegister(judged, locale));
   fs.writeFileSync(path.join(DOCS, `sample-report-${locale}.html`), toHtml(report, locale));
   fs.writeFileSync(path.join(DOCS, `sample-report-${locale}.md`), toMarkdown(report, locale));
 }
@@ -164,6 +168,15 @@ ${step(4, 'Set your own numbers', `    <p>The defaults are ten years of secrecy,
         <tr><td><code class="nb">--exposure</code></td><td><code>internet</code>, <code>partner</code>, <code>internal</code> or <code>airgapped</code>. A closer network lowers the risk, but never to zero.</td></tr>
       </tbody>
     </table>`)}
+
+<section id="ncs2">
+  <h2>Judge it by the Saudi standard</h2>
+  <p>The National Cybersecurity Authority of Saudi Arabia published NCS-2:2026 in December 2026, with two levels. An entity picks its level by the nature and the sensitivity of its data.</p>
+  ${snippet('miftah scan . --standard ncs2 --level moderate --html report.html --register assets.csv')}
+  <p>The report says what the level does not accept, with the number of the section and what it accepts in its place, and the replacements in the rest of the report follow the same level. <code class="nb">--fail-on standard</code> fails a build when the standard refuses something, and with a baseline only when that something is new.</p>
+  <p>The register is a spreadsheet of the cryptographic assets. The scan fills what it knows, and the owner, the data, the supplier and the date of the move stay empty for the people who know the systems. If the Saudi Central Bank supervises you, the same report sets out the four measures of its circular on quantum computing and the dates of two of them: the assets identified and classified by 31 December 2026, and the risk assessment by 31 March 2027.</p>
+  <p>Look at <a href="sample-ncs2-en.html">a sample of the report</a> and <a href="sample-register-en.csv">of the register</a>, or read <a href="https://nca.gov.sa/en/regulatory-documents/frameworks-and-standard-list/ncs/">the standard itself</a>.</p>
+</section>
 
 <section id="wrong">
   <h2>When the result looks wrong</h2>

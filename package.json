@@ -1,7 +1,7 @@
 {
   "name": "miftah",
-  "version": "0.10.3",
-  "description": "Cryptographic inventory and post quantum readiness. Scans code, config, certificates, TLS endpoints and SSH hosts, writes a CycloneDX 1.6 CBOM, scores quantum risk and plans the migration to ML-KEM and ML-DSA.",
+  "version": "0.11.0",
+  "description": "Cryptographic inventory and post quantum readiness. Scans code, config, certificates, TLS endpoints and SSH hosts, writes a CycloneDX 1.6 CBOM, scores quantum risk, judges by the Saudi standard NCS-2:2026 and plans the migration to ML-KEM and ML-DSA.",
   "type": "module",
   "bin": {
     "miftah": "bin/miftah.js"
@@ -41,6 +41,8 @@
     "x509",
     "security",
     "compliance",
+    "ncs-2",
+    "saudi-arabia",
     "sbom"
   ],
   "author": "Ali AlEnezi (https://3li.info)",

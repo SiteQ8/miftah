@@ -1,16 +1,16 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:7c651991-d4be-4e3e-b166-4eab033346fa",
+  "serialNumber": "urn:uuid:f5174bef-ab0e-4939-8cf8-14567636fd43",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-24T07:29:44.188Z",
+    "timestamp": "2026-12-24T09:04:45.762Z",
     "tools": {
       "components": [
         {
           "type": "application",
           "name": "miftah",
-          "version": "0.10.3",
+          "version": "0.11.0",
           "author": "SiteQ8",
           "description": "Cryptographic inventory and post-quantum readiness"
         }
@@ -29,11 +29,11 @@
       },
       {
         "name": "miftah:findings",
-        "value": "47"
+        "value": "50"
       },
       {
         "name": "miftah:assets",
-        "value": "21"
+        "value": "23"
       }
     ]
   },
@@ -157,11 +157,11 @@
           },
           {
             "location": "src/keys.js",
-            "line": 19
+            "line": 23
           },
           {
             "location": "src/keys.js",
-            "line": 19
+            "line": 23
           }
         ]
       },
@@ -217,15 +217,15 @@
           },
           {
             "location": "src/keys.js",
-            "line": 13
+            "line": 17
           },
           {
             "location": "src/keys.js",
-            "line": 14
+            "line": 18
           },
           {
             "location": "src/keys.js",
-            "line": 15
+            "line": 19
           }
         ]
       },
@@ -497,8 +497,8 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto/algorithm/dh",
-      "name": "DH",
+      "bom-ref": "crypto/algorithm/dh-2048",
+      "name": "DH 2048",
       "description": "Finite field discrete log.",
       "cryptoProperties": {
         "assetType": "algorithm",
@@ -512,7 +512,8 @@
           "cryptoFunctions": [
             "keyderive"
           ],
-          "nistQuantumSecurityLevel": 0
+          "nistQuantumSecurityLevel": 0,
+          "parameterSetIdentifier": "2048"
         },
         "oid": "1.2.840.113549.1.3.1"
       },
@@ -685,7 +686,7 @@
           },
           {
             "location": "src/keys.js",
-            "line": 23
+            "line": 27
           },
           {
             "location": "src/modern.js",
@@ -713,6 +714,59 @@
         {
           "name": "miftah:replacement",
           "value": "ML-DSA-65"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/pbkdf2",
+      "name": "PBKDF2",
+      "description": "Strength rests entirely on the iteration count. Under 600000 with SHA-256 is below OWASP guidance.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "executionEnvironment": "software-plain-ram",
+          "implementationPlatform": "generic",
+          "certificationLevel": [
+            "none"
+          ],
+          "cryptoFunctions": [
+            "keyderive"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "config/app.yaml",
+            "line": 12,
+            "additionalContext": "10000 iterations, below guidance"
+          },
+          {
+            "location": "src/modern.js",
+            "line": 18,
+            "additionalContext": "600000 iterations"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "miftah:classical",
+          "value": "weak"
+        },
+        {
+          "name": "miftah:quantum",
+          "value": "weakened"
+        },
+        {
+          "name": "miftah:severity",
+          "value": "medium"
+        },
+        {
+          "name": "miftah:occurrences",
+          "value": "2"
         }
       ]
     },
@@ -754,6 +808,59 @@
         {
           "name": "miftah:classical",
           "value": "acceptable"
+        },
+        {
+          "name": "miftah:quantum",
+          "value": "broken"
+        },
+        {
+          "name": "miftah:severity",
+          "value": "medium"
+        },
+        {
+          "name": "miftah:occurrences",
+          "value": "1"
+        },
+        {
+          "name": "miftah:replacement",
+          "value": "ML-KEM-768 for key establishment, ML-DSA-65 for signatures"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ec",
+      "name": "Elliptic curve key",
+      "description": "Elliptic curve discrete log. Find out whether this key signs or agrees on a secret, because each has its own replacement.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "executionEnvironment": "software-plain-ram",
+          "implementationPlatform": "generic",
+          "certificationLevel": [
+            "none"
+          ],
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.10045.2.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/keys.js",
+            "line": 13,
+            "additionalContext": "curve P-384"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "miftah:classical",
+          "value": "strong"
         },
         {
           "name": "miftah:quantum",
@@ -918,7 +1025,7 @@
           },
           {
             "location": "src/keys.js",
-            "line": 19
+            "line": 23
           },
           {
             "location": "src/modern.js",
@@ -1102,9 +1209,8 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto/algorithm/pbkdf2",
-      "name": "PBKDF2",
-      "description": "Strength rests entirely on the iteration count. Under 600000 with SHA-256 is below OWASP guidance.",
+      "bom-ref": "crypto/algorithm/scrypt",
+      "name": "scrypt",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
@@ -1124,19 +1230,18 @@
         "occurrences": [
           {
             "location": "src/modern.js",
-            "line": 18,
-            "additionalContext": "600000 iterations"
+            "line": 14
           }
         ]
       },
       "properties": [
         {
           "name": "miftah:classical",
-          "value": "weak"
+          "value": "strong"
         },
         {
           "name": "miftah:quantum",
-          "value": "weakened"
+          "value": "resistant"
         },
         {
           "name": "miftah:severity",
@@ -1187,7 +1292,7 @@
       "dependsOn": []
     },
     {
-      "ref": "crypto/algorithm/dh",
+      "ref": "crypto/algorithm/dh-2048",
       "dependsOn": []
     },
     {
@@ -1203,7 +1308,15 @@
       "dependsOn": []
     },
     {
+      "ref": "crypto/algorithm/pbkdf2",
+      "dependsOn": []
+    },
+    {
       "ref": "crypto/algorithm/rsa-2048",
+      "dependsOn": []
+    },
+    {
+      "ref": "crypto/algorithm/ec",
       "dependsOn": []
     },
     {
@@ -1231,7 +1344,7 @@
       "dependsOn": []
     },
     {
-      "ref": "crypto/algorithm/pbkdf2",
+      "ref": "crypto/algorithm/scrypt",
       "dependsOn": []
     }
   ]

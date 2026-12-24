@@ -217,7 +217,7 @@ test('the getting started page is built from the real CI files', () => {
   assert.match(html, /miftah baseline/, 'the page never tells anyone to record a baseline');
   assert.ok(!/<script src=/.test(html), 'the page loads external script');
   for (const url of html.match(/https?:\/\/[^"'\s)]+/g) || []) {
-    assert.ok(/^https:\/\/(github\.com\/SiteQ8|siteq8\.github\.io\/miftah\/)/.test(url), `unexpected outbound link: ${url}`);
+    assert.ok(/^https:\/\/(github\.com\/SiteQ8|siteq8\.github\.io\/miftah\/|nca\.gov\.sa\/)/.test(url), `unexpected outbound link: ${url}`);
   }
 });
 

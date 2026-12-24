@@ -1,6 +1,6 @@
 ---
 name: miftah
-description: Build a cryptographic inventory and judge post quantum readiness. Use when asked to audit cryptography in a codebase, produce a CBOM, check what a quantum computer would break, assess TLS or SSH endpoints, find weak algorithms such as MD5, SHA-1, 3DES, RC4 or short RSA keys, or plan a migration to ML-KEM and ML-DSA.
+description: Build a cryptographic inventory and judge post quantum readiness. Use when asked to audit cryptography in a codebase, produce a CBOM, check what a quantum computer would break, assess TLS or SSH endpoints, find weak algorithms such as MD5, SHA-1, 3DES, RC4 or short RSA keys, judge cryptography by the Saudi standard NCS-2:2026, build a register of cryptographic assets, or plan a migration to ML-KEM and ML-DSA.
 ---
 
 # Miftah
@@ -25,6 +25,8 @@ npx github:SiteQ8/miftah <command>
 | What should we fix first | `miftah roadmap <scan.json>` |
 | Will the next migration be cheap | `miftah checklist <scan.json>` |
 | Give me something to hand over | `miftah scan <path> --html report.html` |
+| Do we meet the Saudi standard | `miftah scan <path> --standard ncs2 --level moderate --html report.html` |
+| A register of our cryptographic assets | `miftah scan <path> --register assets.csv` |
 | Let me explore the result myself | `miftah console <scan.json> --out console.html` |
 
 ## The model, so you can explain the output
@@ -52,6 +54,14 @@ miftah scan . --shelf-life 25 --migration 7 --horizon 2035 --exposure internal
 ```
 
 Medical records, legal archives and state secrets justify a long shelf life. A session token justifies almost none. `--exposure airgapped` lowers risk but never to zero.
+
+## The Saudi standard
+
+`--standard ncs2` judges the scan by NCS-2:2026 at `--level moderate` or `advanced`. The entity picks the level, so ask which one if nobody said. Every verdict names its section, so quote the section with it.
+
+- The usual hybrid group X25519MLKEM768 is not accepted, because Curve25519 left the standard. SecP384r1MLKEM1024 is.
+- A classical algorithm that is still accepted needs a post quantum one beside it, and the other way round.
+- The verdict is a reading of the scan. Key lifetimes, IPsec, Wi-Fi and bought products are listed in the report for a person to check, and no result of this tool is an assessment by the authority.
 
 ## In CI
 

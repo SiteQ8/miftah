@@ -28,7 +28,7 @@ The film begins with data that must stay secret for ten years, a migration that 
 
 ## What it reads
 
-**Code and configuration.** The rules cover MD5, SHA-1, 3DES, DES, RC4, ECB mode, RSA with the length of its key, DH, fixed initialisation vectors, keys left in the code, weak randomness near cryptography, low PBKDF2 counts, old TLS versions and certificate checks that are switched off. Post quantum algorithms are recorded as well. What a line switches off, such as `!MD5`, `-SSLv3` or `OP_NO_TLSv1`, is not counted as in use, and a suite is read under both of its names, `ECDHE-RSA-AES256-SHA` and `TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA`. Each language is read in its own spelling:
+**Code and configuration.** The rules cover MD5, SHA-1, 3DES, DES, RC4, ECB mode, RSA and DH with the length of the key, elliptic curves by name, fixed initialisation vectors, keys left in the code, weak randomness near cryptography, low PBKDF2 counts, old TLS versions and certificate checks that are switched off. Post quantum algorithms are recorded as well, each with its size. What a line switches off, such as `!MD5`, `-SSLv3` or `OP_NO_TLSv1`, is not counted as in use, and a suite is read under both of its names, `ECDHE-RSA-AES256-SHA` and `TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA`. Each language is read in its own spelling:
 
 | Language | For example |
 | --- | --- |
@@ -38,6 +38,7 @@ The film begins with data that must stay secret for ten years, a migration that 
 | PHP | `mcrypt_encrypt`, `MCRYPT_3DES`, `MCRYPT_MODE_ECB`, `mt_rand` |
 | Ruby | `OpenSSL::Digest::MD5`, `OpenSSL::Cipher.new('DES-EDE3-CBC')` |
 | Swift | `CC_MD5`, `kCCAlgorithm3DES`, `kCCOptionECBMode` |
+| nginx, Apache, OpenSSL and SSH | the suites, the groups and the algorithms a server allows, such as `ssl_ecdh_curve` and `KexAlgorithms` |
 
 However it is spelled, 3DES is one asset in the inventory.
 
@@ -98,8 +99,40 @@ miftah console scan.json --out console.html
 | `--horizon` | Year a quantum computer that breaks RSA is assumed to exist | 2033 |
 | `--exposure` | `internet`, `partner`, `internal` or `airgapped` | internet |
 | `--fail-on` | Exit with an error at this severity or worse | none |
+| `--standard` | `ncs2` judges the scan by the Saudi standard NCS-2:2026 | none |
+| `--level` | The level of that standard, `moderate` or `advanced` | moderate |
+| `--register` | Write a register of the cryptographic assets as CSV | none |
 
 `miftah --help` prints the rest.
+
+### Judge by the Saudi standard
+
+The National Cybersecurity Authority of Saudi Arabia published [NCS-2:2026](https://nca.gov.sa/en/regulatory-documents/frameworks-and-standard-list/ncs/) in December 2026. It has two levels, and each entity picks its own by the nature and the sensitivity of its data.
+
+```bash
+miftah scan . --standard ncs2 --level advanced --html report.html --register assets.csv
+```
+
+The report then says, for each thing it found, whether the level accepts it, in which section that stands and what is accepted in its place. Some answers surprise people:
+
+| Name | MODERATE | ADVANCED | Section |
+| --- | --- | --- | --- |
+| X25519MLKEM768, the usual hybrid group of TLS | no | no | 2-5-2 |
+| SecP384r1MLKEM1024 | yes | yes | 2-5-2 |
+| P-256 and Curve25519 | no | no | 2-4-3 |
+| RSA of 3072 bits or more | beside a post quantum algorithm | no | 2-4-1 |
+| ssh-ed25519 | no | no | 4-5-2 |
+| mlkem768x25519-sha256 in SSH | yes | no | 4-5-3 |
+| AES-128, SHA-256 | yes | no | 2-2-1, 2-3-1 |
+| bcrypt | no | no | 3-5 |
+
+The standard lists no groups for TLS, so the first two rows follow from its rule that a hybrid needs an accepted classical half. SSH has a list of its own.
+
+With the option on, the replacements in the whole report follow the level, so the plan never recommends what the standard refuses. `--fail-on standard` fails a build when something is refused, and with a baseline only when that something is new. The scan cannot see how long a key stays in use, how IPsec or Wi-Fi is set up, or what a supplier built in, and the report lists those for a person to check.
+
+If the Saudi Central Bank supervises your institution, the same report sets out the four measures of its circular 482021280 on quantum computing. Two have a date: identifying and classifying the cryptographic assets by 31 December 2026, and the risk assessment by 31 March 2027. The register is where the first one starts. The scan fills what it knows, and the owner, the data, the supplier and the date of the move stay empty for the people who know the systems.
+
+Samples: [the report](https://siteq8.github.io/miftah/sample-ncs2-en.html), [the report in Arabic](https://siteq8.github.io/miftah/sample-ncs2-ar.html) and [the register](https://siteq8.github.io/miftah/sample-register-en.csv).
 
 ### Keep the numbers in the repository
 
@@ -114,7 +147,9 @@ A `.miftahrc.json` in the folder you scan holds the assumptions, where the team 
     "exposure": "internal"
   },
   "failOn": "high",
-  "vendors": "suppliers.txt"
+  "vendors": "suppliers.txt",
+  "standard": "ncs2",
+  "level": "moderate"
 }
 ```
 
@@ -165,6 +200,8 @@ curl -sO https://raw.githubusercontent.com/CycloneDX/specification/master/schema
 
 **A report** in Markdown or HTML, in English or Arabic, which also prints on A4.
 
+**A register** of the cryptographic assets in CSV, in English or Arabic, with empty columns for what a scan cannot know.
+
 **A console**, one HTML file that works without a server or a network. Drop a scan on it and move the three numbers to see what changes.
 
 The console on the website opens with a scan of `examples/sample-estate`, and the files under `docs/sample-*` come from the same scan. The mistakes in it are there on purpose, and every brand, domain and organisation is fictional.
@@ -199,7 +236,7 @@ Core banking vendor | unknown
 ## Limits
 
 - The year 2033 is an assumption. As a guide, NIST IR 8547 deprecates the algorithms a quantum computer breaks after 2030 and disallows them after 2035.
-- The code is read with patterns. An algorithm chosen at run time can be missed, and a name that is not in use can be flagged. An RSA key counts as acceptable when its length does not stand within two lines of the call, and the length of a DH key in code is not read at all.
+- The code is read with patterns. An algorithm chosen at run time can be missed, and a name that is not in use can be flagged. An RSA key counts as acceptable when its length does not stand within two lines of the call.
 - The risk comes from the two verdicts, the years above, the number of uses and the exposure. Readiness counts a resistant asset in full and a weakened one at half. Both help to sort the findings and do not replace reading them.
 
 ## Development

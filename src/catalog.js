@@ -105,6 +105,16 @@ const ASYMMETRIC = {
     replacement: 'ML-DSA-65, or SLH-DSA where a conservative hash-based signature is wanted',
     note: 'Elliptic curve discrete log.'
   }),
+  // A key on an elliptic curve, where the line does not say what the key is for.
+  EC: entry('Elliptic curve key', {
+    primitive: PRIMITIVE.PKE,
+    classical: CLASSICAL.STRONG,
+    quantum: QUANTUM.BROKEN,
+    functions: ['keygen'],
+    oid: '1.2.840.10045.2.1',
+    replacement: 'ML-KEM-768 for key establishment, ML-DSA-65 for signatures',
+    note: 'Elliptic curve discrete log. Find out whether this key signs or agrees on a secret, because each has its own replacement.'
+  }),
   ED25519: entry('Ed25519', {
     primitive: PRIMITIVE.SIGNATURE,
     classical: CLASSICAL.STRONG,
@@ -261,6 +271,30 @@ const POST_QUANTUM = {
     nistLevel: 3,
     functions: ['keyderive', 'encapsulate'],
     note: 'Hybrid group. Safe against a break in either half, so it is the right thing to deploy first.'
+  }),
+  SECP256R1MLKEM768: entry('SecP256r1MLKEM768', {
+    primitive: PRIMITIVE.COMBINER,
+    classical: CLASSICAL.STRONG,
+    quantum: QUANTUM.RESISTANT,
+    nistLevel: 3,
+    functions: ['keyderive', 'encapsulate'],
+    note: 'Hybrid group with P-256, for systems that have to stay on the NIST curves.'
+  }),
+  SECP384R1MLKEM1024: entry('SecP384r1MLKEM1024', {
+    primitive: PRIMITIVE.COMBINER,
+    classical: CLASSICAL.STRONG,
+    quantum: QUANTUM.RESISTANT,
+    nistLevel: 5,
+    functions: ['keyderive', 'encapsulate'],
+    note: 'Hybrid group with P-384 and the largest ML-KEM. It costs more time in each handshake.'
+  }),
+  SNTRUP761X25519: entry('sntrup761x25519-sha512', {
+    primitive: PRIMITIVE.COMBINER,
+    classical: CLASSICAL.STRONG,
+    quantum: QUANTUM.RESISTANT,
+    nistLevel: 2,
+    functions: ['keyderive', 'encapsulate'],
+    note: 'The hybrid key exchange that SSH had before ML-KEM. NIST did not choose its post quantum half.'
   })
 };
 
@@ -433,6 +467,14 @@ const HASH = {
     functions: ['digest'],
     oid: '2.16.840.1.101.3.4.2.3'
   }),
+  'SHA-512/256': entry('SHA-512/256', {
+    primitive: PRIMITIVE.HASH,
+    classical: CLASSICAL.STRONG,
+    quantum: QUANTUM.WEAKENED,
+    nistLevel: 2,
+    functions: ['digest'],
+    oid: '2.16.840.1.101.3.4.2.6'
+  }),
   'SHA3-256': entry('SHA3-256', {
     primitive: PRIMITIVE.HASH,
     classical: CLASSICAL.STRONG,
@@ -441,6 +483,14 @@ const HASH = {
     functions: ['digest'],
     oid: '2.16.840.1.101.3.4.2.8'
   }),
+  'SHA3-384': entry('SHA3-384', {
+    primitive: PRIMITIVE.HASH,
+    classical: CLASSICAL.STRONG,
+    quantum: QUANTUM.RESISTANT,
+    nistLevel: 4,
+    functions: ['digest'],
+    oid: '2.16.840.1.101.3.4.2.9'
+  }),
   'SHA3-512': entry('SHA3-512', {
     primitive: PRIMITIVE.HASH,
     classical: CLASSICAL.STRONG,
@@ -448,6 +498,15 @@ const HASH = {
     nistLevel: 5,
     functions: ['digest'],
     oid: '2.16.840.1.101.3.4.2.10'
+  }),
+  SHAKE128: entry('SHAKE128', {
+    primitive: PRIMITIVE.XOF,
+    classical: CLASSICAL.STRONG,
+    quantum: QUANTUM.WEAKENED,
+    nistLevel: 2,
+    functions: ['digest'],
+    oid: '2.16.840.1.101.3.4.2.11',
+    replacement: 'SHAKE256'
   }),
   SHAKE256: entry('SHAKE256', {
     primitive: PRIMITIVE.XOF,

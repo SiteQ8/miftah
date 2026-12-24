@@ -271,6 +271,15 @@ npx --yes github:SiteQ8/miftah scan . \
   </div>
 </section>
 
+<section id="ncs2">
+  <h2>Judge it by the Saudi standard</h2>
+  <p>The National Cybersecurity Authority of Saudi Arabia published NCS-2:2026 in December 2026, with two levels. An entity picks its level by the nature and the sensitivity of its data.</p>
+  <div class="snippet one"><pre>miftah scan . <span class="nb">--standard ncs2</span> <span class="nb">--level moderate</span> <span class="nb">--html report.html</span> <span class="nb">--register assets.csv</span></pre><button class="copy" type="button">Copy</button></div>
+  <p>The report says what the level does not accept, with the number of the section and what it accepts in its place, and the replacements in the rest of the report follow the same level. <code class="nb">--fail-on standard</code> fails a build when the standard refuses something, and with a baseline only when that something is new.</p>
+  <p>The register is a spreadsheet of the cryptographic assets. The scan fills what it knows, and the owner, the data, the supplier and the date of the move stay empty for the people who know the systems. If the Saudi Central Bank supervises you, the same report sets out the four measures of its circular on quantum computing and the dates of two of them: the assets identified and classified by 31 December 2026, and the risk assessment by 31 March 2027.</p>
+  <p>Look at <a href="sample-ncs2-en.html">a sample of the report</a> and <a href="sample-register-en.csv">of the register</a>, or read <a href="https://nca.gov.sa/en/regulatory-documents/frameworks-and-standard-list/ncs/">the standard itself</a>.</p>
+</section>
+
 <section id="wrong">
   <h2>When the result looks wrong</h2>
   <div class="answers">
@@ -300,7 +309,7 @@ npx --yes github:SiteQ8/miftah scan . \
 
 <footer>
   <div class="inner">
-    <span>Miftah 0.10.3, by <a href="https://github.com/SiteQ8">Ali AlEnezi</a></span>
+    <span>Miftah 0.11.0, by <a href="https://github.com/SiteQ8">Ali AlEnezi</a></span>
     <span>MIT licence</span>
   </div>
 </footer>

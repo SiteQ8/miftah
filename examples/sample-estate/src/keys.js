@@ -9,6 +9,10 @@ export function newLegacyKey() {
   return crypto.generateKeyPairSync('rsa', { modulusLength: 1024 });
 }
 
+export function newTokenKey() {
+  return crypto.generateKeyPairSync('ec', { namedCurve: 'P-384' });
+}
+
 export function agree(privateKey, peerPublicKey) {
   const ecdh = crypto.createECDH('prime256v1');
   ecdh.setPrivateKey(privateKey);

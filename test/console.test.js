@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 
 import { buildConsole } from '../src/console.js';
 import { scanTree } from '../src/scan.js';
+import { NCS2, against } from '../src/ncs2.js';
 
 const ROOT = path.join(import.meta.dirname, '..', 'examples', 'sample-estate');
 const scan = scanTree(ROOT);
@@ -34,14 +35,16 @@ test('the console page is a complete standalone document', () => {
   const html = buildConsole(scan);
   assert.ok(html.startsWith('<!doctype html>'));
   assert.ok(html.trimEnd().endsWith('</html>'));
-  // Standalone means the page never reaches the network. The only absolute URL
-  // allowed is the SVG namespace, which is an identifier and not a fetch.
+  // Standalone means the page never reaches the network. The absolute URLs allowed are
+  // the SVG namespace, which is an identifier, and the texts of the Saudi standard and of
+  // the circular, which a person has to open.
   assert.ok(!html.includes('<script src='), 'the console must not load external script');
   assert.ok(!/<link[^>]+href="https?:/.test(html), 'the console must not load external style');
   assert.ok(!/\bfetch\s*\(/.test(html), 'the console must not call fetch');
   assert.ok(!html.includes('XMLHttpRequest'), 'the console must not call XMLHttpRequest');
+  const known = ['http://www.w3.org/2000/svg', ...Object.values(NCS2.page), NCS2.circular.page];
   for (const url of html.match(/https?:\/\/[^"'\s)]+/g) || []) {
-    assert.equal(url, 'http://www.w3.org/2000/svg', `unexpected absolute URL in the console: ${url}`);
+    assert.ok(known.includes(url), `unexpected absolute URL in the console: ${url}`);
   }
   assert.ok(!html.includes('localStorage'), 'the console must not depend on browser storage');
 });
@@ -226,5 +229,38 @@ test('a file that is not a scan says so, also after a scan is open', { skip: !JS
   const error = window.document.getElementById('error');
   assert.match(error.textContent, /^notes\.txt is not a scan result\./);
   for (let box = error; box; box = box.parentElement) assert.ok(!box.hidden, 'the message sits in a hidden part of the page');
+  window.close();
+});
+
+test('a line of code that closes a script does not close the script of the page', () => {
+  const html = buildConsole({ findings: [{ rule: 'MFT-H001', title: 'MD5 in use', severity: 'high', file: 'a.js', line: 1, evidence: "md5('</script><b>')" }], assets: [] });
+  assert.ok(!html.includes("md5('</script>"));
+  assert.equal(html.match(/<\/script>/g).length, 2);
+});
+
+test('the console judges by the Saudi standard as the command line does', { skip: !JSDOM && 'jsdom is not installed' }, async () => {
+  const dom = new JSDOM(buildConsole(scan), { runScripts: 'dangerously', pretendToBeVisual: true });
+  const { window } = dom;
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  const page = window.document;
+  const panel = page.getElementById('standard');
+
+  assert.equal(panel.hidden, true);
+  page.querySelector('.tab[data-panel="standard"]').dispatchEvent(new window.Event('click', { bubbles: true }));
+  assert.equal(panel.hidden, false);
+
+  for (const level of NCS2.levels) {
+    panel.querySelector(`[data-level="${level}"]`).dispatchEvent(new window.Event('click', { bubbles: true }));
+    const { counts, total, rows } = against(scan, level);
+    assert.ok(panel.textContent.includes(`does not accept ${counts.refused} of the ${total} things found`), level);
+    assert.equal(panel.querySelectorAll('.by-use tbody tr').length, rows.filter((row) => row.verdict !== 'accepted').length);
+    assert.equal(panel.querySelector('[aria-pressed="true"]').dataset.level, level);
+  }
+
+  const search = page.getElementById('search');
+  search.value = 'RSA';
+  search.dispatchEvent(new window.Event('input'));
+  const shown = [...panel.querySelectorAll('.by-use tbody tr')];
+  assert.ok(shown.length && shown.every((row) => /rsa/i.test(row.textContent)), 'the filter does not reach the table');
   window.close();
 });

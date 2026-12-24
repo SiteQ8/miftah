@@ -3,27 +3,40 @@
 // ticket, HTML for the person who has to present it.
 
 import { t, years, STRINGS } from './i18n.js';
-import { arabic } from './arabic.js';
+import { arabic, counted as inArabic } from './arabic.js';
 import { scoreEstate, band } from './risk.js';
 import { buildRoadmap } from './roadmap.js';
 import { runChecklist } from './agility.js';
 import { horizonStrip } from './timeline.js';
 import { THEME, SANS, SANS_AR, MONO, severityColour, shareColour, verdictText, readableOn } from './theme.js';
 import { countBySeverity } from './scan.js';
+import { NCS2, against, adviceOf, insteadOfAsset } from './ncs2.js';
 
-export function assemble(scan, profile = {}, now = new Date()) {
+// `level` is a level of the Saudi standard. It adds the part on the standard, and the
+// replacements of the whole report become what that level accepts.
+export function assemble(scan, profile = {}, now = new Date(), { level = levelIn(scan) } = {}) {
   const estate = scoreEstate(scan.assets || [], profile, now);
-  const roadmap = buildRoadmap(scan, profile, now);
+  const roadmap = buildRoadmap(scan, profile, now, level);
   const agility = runChecklist(scan);
   return {
     scan,
     estate,
     roadmap,
     agility,
+    level,
+    standard: level ? against(scan, level) : null,
     severity: countBySeverity(scan.findings || []),
     generatedAt: now.toISOString()
   };
 }
+
+// The level a saved scan was judged at
+export function levelIn(scan) {
+  return scan.standard && scan.standard.standard === NCS2.id ? scan.standard.level : null;
+}
+
+const replacementOf = (asset, level) => (level && insteadOfAsset(asset, level)) || asset.replacement;
+const adviceFor = (finding, level) => (level && adviceOf(finding, level)) || finding.advice;
 
 function escapeHtml(text) {
   return String(text ?? '')
@@ -58,12 +71,89 @@ function escapeCell(text) {
   return String(text ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
 }
 
+// The part on the standard and the part on the circular, in the words of one language.
+// Both renderers write the same rows.
+function standardParts(standard, locale) {
+  const L = (key, vars) => t(locale, key, vars);
+  const say = speaker(locale);
+  const { counts, total } = standard;
+  const level = L(`level.${standard.level}`);
+  const list = (names) => names.map(say).join(locale === 'ar' ? ' و' : ', ');
+  const open = counts.look + counts.beside + counts.case;
+  const found = locale === 'ar' ? inArabic(total, 'استخداما واحدا', 'استخدامين', 'استخدامات', 'استخداما', 'استخدام') : total;
+
+  const share = (requirement) => {
+    if (requirement.missing) return L('standardMissing');
+    if (requirement.id === 'pq' && requirement.state === 'open') return L('standardBegun');
+    return [[L('ncs.refused'), requirement.refused], [L('state.open'), requirement.open], [L('ncs.accepted'), requirement.accepted]]
+      .filter(([, names]) => names.length)
+      .map(([word, names]) => `${word} ${names.length}`)
+      .join(locale === 'ar' ? '، ' : ', ');
+  };
+
+  return {
+    level,
+    intro: L('standardIntro', { level }),
+    verdict: L('standardVerdict', { level, refused: counts.refused, total: found, open, accepted: counts.accepted }),
+    requirements: standard.requirements.map((requirement) => ({
+      at: requirement.at, name: say(requirement.name), state: requirement.state, found: share(requirement)
+    })),
+    changes: standard.rows.filter((row) => row.verdict !== 'accepted').map((row) => ({
+      verdict: row.verdict, name: row.name, why: row.why.join(' '), at: row.at, places: row.places, more: row.uses - row.places.length, instead: row.instead
+    })),
+    accepted: list(standard.rows.filter((row) => row.verdict === 'accepted').map((row) => row.name)),
+    aside: list(standard.aside),
+    certificates: standard.certificates.map((cert) => ({
+      subject: cert.subject,
+      role: L(`role.${cert.role}`),
+      faults: cert.faults.map((fault) => `${say(fault.why).replace(/\.$/, '')} (${locale === 'ar' ? '\u200e' : ''}${fault.at}).`)
+    })),
+    unseen: Object.values(L('unseen')),
+    circular: Object.values(L('circular')).map(({ asks, due, gives, adds }) => [asks, due, gives, adds])
+  };
+}
+
 // ------------------------------------------------------------------ markdown
+
+function standardMarkdown(standard, locale, out) {
+  const L = (key, vars) => t(locale, key, vars);
+  const say = speaker(locale);
+  const parts = standardParts(standard, locale);
+  const rows = (headings, body) => {
+    out.push(`| ${headings.map((key) => L(key)).join(' | ')} |`);
+    out.push(`|${' --- |'.repeat(headings.length)}`);
+    for (const row of body) out.push(`| ${row.map(escapeCell).join(' | ')} |`);
+    out.push('');
+  };
+
+  out.push(`## ${L('sectionStandard')}`, '', parts.intro, '', parts.verdict, '');
+  out.push(`### ${L('standardRequirements')}`, '');
+  rows(['colSection', 'colRequirement', 'colState', 'colFound'], parts.requirements.map((r) => [r.at, r.name, L(`state.${r.state}`), r.found]));
+  if (parts.changes.length) {
+    out.push(`### ${L('standardChanges')}`, '');
+    rows(['colVerdict', 'colUse', 'colSection', 'colLocation', 'colInstead'], parts.changes.map((row) => [
+      L(`ncs.${row.verdict}`), `**${say(row.name)}** ${say(row.why)}`, row.at,
+      row.places.map((place) => `\`${place}\``).join(' ') + (row.more > 0 ? ` +${row.more}` : ''), say(row.instead)
+    ]));
+  }
+  if (parts.certificates.length) {
+    out.push(`### ${L('standardCertificates')}`, '');
+    rows(['colCertificate', 'colRole', 'colLacks'], parts.certificates.map((cert) => [cert.subject, cert.role, cert.faults.join(' ') || L('ncs.accepted')]));
+  }
+  if (parts.accepted) out.push(L('standardAccepted', { names: parts.accepted }), '');
+  if (parts.aside) out.push(L('standardAside', { names: parts.aside }), '');
+  out.push(`### ${L('standardUnseen')}`, '', ...parts.unseen.map((text) => `- ${text}`), '');
+  out.push(L('standardRead'), '', `[${L('standardLink')}](${NCS2.page[locale] || NCS2.page.en})`, '');
+
+  out.push(`## ${L('sectionCircular')}`, '', L('circularIntro', { number: NCS2.circular.number }), '');
+  rows(['colAsks', 'colDue', 'colGives', 'colAdds'], parts.circular);
+  out.push(`[${L('circularLink')}](${NCS2.circular.page})`, '');
+}
 
 export function toMarkdown(model, locale = 'en') {
   const L = (key, vars) => t(locale, key, vars);
   const say = speaker(locale);
-  const { scan, estate, roadmap, agility, severity } = model;
+  const { scan, estate, roadmap, agility, severity, standard, level } = model;
   const out = [];
 
   out.push(`# ${L('title')}`);
@@ -106,6 +196,8 @@ export function toMarkdown(model, locale = 'en') {
   out.push(`| ${L('yearsToHorizon')} | ${mosca.yearsToHorizon} |`);
   out.push('');
 
+  if (standard) standardMarkdown(standard, locale, out);
+
   out.push(`## ${L('sectionInventory')}`);
   out.push('');
   if (!(scan.assets || []).length) {
@@ -116,7 +208,7 @@ export function toMarkdown(model, locale = 'en') {
     const scored = new Map(estate.assets.map((a) => [a.id, a]));
     for (const asset of scan.assets) {
       const score = scored.get(asset.id) || { score: 0 };
-      out.push(`| ${escapeCell(say(asset.name))} | ${L(`primitive.${asset.primitive}`)} | ${L(`classical.${asset.classical}`)} | ${L(`quantum.${asset.quantum}`)} | ${score.score} | ${asset.occurrences.length} | ${escapeCell(say(asset.replacement))} |`);
+      out.push(`| ${escapeCell(say(asset.name))} | ${L(`primitive.${asset.primitive}`)} | ${L(`classical.${asset.classical}`)} | ${L(`quantum.${asset.quantum}`)} | ${score.score} | ${asset.occurrences.length} | ${escapeCell(say(replacementOf(asset, level)))} |`);
     }
   }
   out.push('');
@@ -131,7 +223,7 @@ export function toMarkdown(model, locale = 'en') {
     out.push('| --- | --- | --- | --- |');
     for (const finding of findings) {
       const where = finding.line ? `${finding.file}:${finding.line}` : finding.file;
-      out.push(`| ${L(`severity.${finding.severity}`)} | ${escapeCell(say(finding.title))} | \`${escapeCell(where)}\` | ${escapeCell(say(finding.advice))} |`);
+      out.push(`| ${L(`severity.${finding.severity}`)} | ${escapeCell(say(finding.title))} | \`${escapeCell(where)}\` | ${escapeCell(say(adviceFor(finding, level)))} |`);
     }
   }
   out.push('');
@@ -226,6 +318,69 @@ function table(columns, rows) {
   return `<table><colgroup>${group}</colgroup><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
 }
 
+// The state of a requirement and the verdict on a use, as words in the colours of the verdicts
+const STATE_VERDICT = {
+  unmet: 'broken', open: 'weakened', met: 'resistant', none: 'unknown',
+  refused: 'broken', look: 'weakened', beside: 'weakened', case: 'weakened', accepted: 'resistant'
+};
+
+function standardHtml(standard, locale, put) {
+  const L = (key, vars) => t(locale, key, vars);
+  const parts = standardParts(standard, locale);
+  const title = (key) => `<h3>${escapeHtml(L(key))}</h3>`;
+  const link = (key, url) => `<p><a href="${escapeHtml(url)}">${escapeHtml(L(key))}</a></p>`;
+  const line = (key, names) => (names ? `<p>${asHtml(L(key, { names }), locale)}</p>` : '');
+
+  const requirements = parts.requirements.map((row) => [
+    put(row.at), `<strong>${put(row.name)}</strong>`, quantumWord(L(`state.${row.state}`), STATE_VERDICT[row.state]), escapeHtml(row.found)
+  ]);
+  const changes = parts.changes.map((row) => [
+    quantumWord(L(`ncs.${row.verdict}`), STATE_VERDICT[row.verdict]),
+    `<strong>${put(row.name)}</strong><span class="note">${put(row.why)}</span>`,
+    put(row.at),
+    `${row.places.map((place) => `<code>${escapeHtml(place)}</code>`).join(' ')}${row.more > 0 ? ` <span class="muted">+${row.more}</span>` : ''}`,
+    put(row.instead)
+  ]);
+  const certificates = parts.certificates.map((cert) => [
+    `<strong>${put(cert.subject)}</strong>`, escapeHtml(cert.role),
+    cert.faults.length ? cert.faults.map((fault) => `<span class="fault">${asHtml(fault, locale)}</span>`).join('') : quantumWord(L('ncs.accepted'), 'resistant')
+  ]);
+
+  return `<section id="standard">
+    <h2>${escapeHtml(L('sectionStandard'))}</h2>
+    <p>${escapeHtml(parts.intro)}</p>
+    <p class="standard-verdict">${escapeHtml(parts.verdict)}</p>
+    ${title('standardRequirements')}
+    <div class="by-requirement">${table([
+      [L('colSection'), 'c-at', 'named'], [L('colRequirement'), 'c-name', 'line'], [L('colState'), 'c-state', 'named'], [L('colFound'), 'c-found', 'line']
+    ], requirements)}</div>
+    ${changes.length ? `${title('standardChanges')}
+    <div class="by-use">${table([
+      [L('colVerdict'), 'c-verdict'], [L('colUse'), 'c-use', 'line'], [L('colSection'), 'c-at', 'named'],
+      [L('colLocation'), 'c-where', 'line'], [L('colInstead'), 'c-instead', 'line named']
+    ], changes)}</div>` : ''}
+    ${certificates.length ? `${title('standardCertificates')}
+    <div class="by-certificate">${table([[L('colCertificate'), 'c-cert', 'line'], [L('colRole'), 'c-role', 'named'], [L('colLacks'), 'c-lacks', 'line']], certificates)}</div>` : ''}
+    ${line('standardAccepted', parts.accepted)}
+    ${line('standardAside', parts.aside)}
+    ${title('standardUnseen')}
+    <ul>${parts.unseen.map((text) => `<li>${asHtml(text, locale)}</li>`).join('')}</ul>
+    <p>${escapeHtml(L('standardRead'))}</p>
+    ${link('standardLink', NCS2.page[locale] || NCS2.page.en)}
+  </section>
+
+  <section id="circular">
+    <h2>${escapeHtml(L('sectionCircular'))}</h2>
+    <p>${escapeHtml(L('circularIntro', { number: NCS2.circular.number }))}</p>
+    ${table([[L('colAsks'), 'c-asks', 'line'], [L('colDue'), 'c-due', 'line named'], [L('colGives'), 'c-gives', 'line named'], [L('colAdds'), 'c-adds', 'line named']],
+      parts.circular.map(([asks, due, gives, adds]) => [`<strong>${escapeHtml(asks)}</strong>`, escapeHtml(due), withCommands(gives), escapeHtml(adds)]))}
+    ${link('circularLink', NCS2.circular.page)}
+  </section>`;
+}
+
+// A command or an option inside a sentence
+const withCommands = (text) => escapeHtml(text).replace(/miftah [a-z]+|--[a-z]+/g, '<code>$&</code>');
+
 const outOf100 = (score) => `<bdi dir="ltr"><strong>${score}</strong><small> / 100</small></bdi>`;
 
 const SEVERITY_ORDER = { critical: 0, high: 1, medium: 2, low: 3, info: 4 };
@@ -239,7 +394,7 @@ export function toHtml(model, locale = 'en') {
   const say = speaker(locale);
   const put = (text) => asHtml(say(text), locale);
   const dir = STRINGS[locale] ? STRINGS[locale].dir : 'ltr';
-  const { scan, estate, roadmap, agility, severity } = model;
+  const { scan, estate, roadmap, agility, severity, standard, level } = model;
   const mosca = estate.mosca;
 
   // Drawn twice, for a desk and for a phone, so the labels keep their size.
@@ -276,7 +431,7 @@ export function toHtml(model, locale = 'en') {
       quantumWord(L(`quantum.${asset.quantum}`), asset.quantum),
       `<span class="risk"><span class="risk-track"><span class="risk-fill" style="width:${score.score}%;background:${riskColour(score.score)}"></span></span><span class="risk-value">${score.score}</span></span>`,
       String(asset.occurrences.length),
-      put(asset.replacement)
+      put(replacementOf(asset, level))
     ];
   });
 
@@ -287,7 +442,7 @@ export function toHtml(model, locale = 'en') {
       severityChip(L(`severity.${finding.severity}`), finding.severity),
       `<strong>${put(finding.title)}</strong>${finding.detail ? `<span class="note">${put(finding.detail)}</span>` : ''}`,
       `<code>${escapeHtml(finding.line ? `${finding.file}:${finding.line}` : finding.file)}</code>`,
-      put(finding.advice)
+      put(adviceFor(finding, level))
     ]);
 
   const agilityRows = agility.results.map((check) => [
@@ -391,6 +546,8 @@ ${styles(dir)}
     <h2>${escapeHtml(L('sectionComposition'))}</h2>
     <div class="shares">${composition}</div>
   </section>
+
+  ${standard ? standardHtml(standard, locale, put) : ''}
 
   ${(scan.dependencies || []).length ? `<section id="dependencies">
     <h2>${escapeHtml(L('sectionDependencies'))}</h2>
@@ -590,6 +747,25 @@ table { width: 100%; border-collapse: collapse; margin: 14px 0; table-layout: fi
 #agility col.c-status { width: 16%; }
 #agility col.c-check { width: 50%; }
 #agility col.c-advice { width: 34%; }
+.standard-verdict { font-size: 17px; font-weight: 600; }
+.by-requirement col.c-at { width: 13%; }
+.by-requirement col.c-name { width: 37%; }
+.by-requirement col.c-state { width: 14%; }
+.by-requirement col.c-found { width: 36%; }
+.by-use col.c-verdict { width: 13%; }
+.by-use col.c-use { width: 33%; }
+.by-use col.c-at { width: 9%; }
+.by-use col.c-where { width: 20%; }
+.by-use col.c-instead { width: 25%; }
+.by-certificate col.c-cert { width: 32%; }
+.by-certificate col.c-role { width: 14%; }
+.by-certificate col.c-lacks { width: 54%; }
+#circular col.c-asks { width: 32%; }
+#circular col.c-due { width: 14%; }
+#circular col.c-gives { width: 27%; }
+#circular col.c-adds { width: 27%; }
+.fault { display: block; }
+a { color: var(--ink); text-underline-offset: 3px; }
 #findings col.c-sev { width: 9%; }
 #findings col.c-what { width: 26%; }
 #findings col.c-where { width: 22%; }
@@ -610,6 +786,8 @@ code { color: var(--slate); }
 .chip { display: inline-block; padding: 2px 9px; font-size: 13px; font-weight: 600; white-space: nowrap; }
 .verdict-word { font-weight: 600; }
 bdi { unicode-bidi: isolate; }
+/* Some fonts draw the x between two numbers as a multiplication sign. */
+${dir === 'rtl' ? 'bdi, .nb, code' : 'body'} { font-variant-ligatures: no-contextual; }
 .risk { white-space: nowrap; }
 .risk-track { display: inline-block; vertical-align: middle; width: 58px; height: 6px; background: var(--paper-line); overflow: hidden; }
 .risk-fill { display: block; height: 6px; }
@@ -625,7 +803,7 @@ bdi { unicode-bidi: isolate; }
 .status-manual, .muted { color: var(--slate); font-weight: 400; }
 .empty { color: var(--slate); }
 
-ol { margin: 0 0 14px; padding: 0; padding-${start}: 24px; }
+ol, ul { margin: 0 0 14px; padding: 0; padding-${start}: 24px; max-width: 74ch; }
 li { margin-bottom: 12px; }
 
 /* Where a table does not fit, a row is written as a block, under its first cell. */
@@ -639,6 +817,10 @@ li { margin-bottom: 12px; }
   td.line { flex: 1 0 100%; min-width: 0; }
   td[data-th]::before { content: attr(data-th) ": "; color: var(--slate); font-weight: 400; }
   #findings td:nth-child(2) { flex: 1 1 0; min-width: 60%; }
+  .by-requirement td:nth-child(2) { order: -1; }
+  .by-use td:first-child { order: 1; }
+  .by-use td:nth-child(2) { order: 0; }
+  .by-use td { order: 2; }
   .note { max-width: none; }
 }
 
@@ -693,6 +875,12 @@ li { margin-bottom: 12px; }
   #findings col.c-what { width: 27%; }
   #findings col.c-where { width: 22%; }
   #findings col.c-adv { width: 41%; }
+  .by-use col.c-verdict { width: 12%; }
+  .by-use col.c-use { width: 31%; }
+  .by-use col.c-at { width: 9%; }
+  .by-use col.c-where { width: 25%; }
+  .by-use col.c-instead { width: 23%; }
+  #circular > p { break-after: avoid; }
 }
 `;
 }

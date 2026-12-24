@@ -134,6 +134,25 @@ table { width: 100%; border-collapse: collapse; margin: 14px 0; table-layout: fi
 #agility col.c-status { width: 16%; }
 #agility col.c-check { width: 50%; }
 #agility col.c-advice { width: 34%; }
+.standard-verdict { font-size: 17px; font-weight: 600; }
+.by-requirement col.c-at { width: 13%; }
+.by-requirement col.c-name { width: 37%; }
+.by-requirement col.c-state { width: 14%; }
+.by-requirement col.c-found { width: 36%; }
+.by-use col.c-verdict { width: 13%; }
+.by-use col.c-use { width: 33%; }
+.by-use col.c-at { width: 9%; }
+.by-use col.c-where { width: 20%; }
+.by-use col.c-instead { width: 25%; }
+.by-certificate col.c-cert { width: 32%; }
+.by-certificate col.c-role { width: 14%; }
+.by-certificate col.c-lacks { width: 54%; }
+#circular col.c-asks { width: 32%; }
+#circular col.c-due { width: 14%; }
+#circular col.c-gives { width: 27%; }
+#circular col.c-adds { width: 27%; }
+.fault { display: block; }
+a { color: var(--ink); text-underline-offset: 3px; }
 #findings col.c-sev { width: 9%; }
 #findings col.c-what { width: 26%; }
 #findings col.c-where { width: 22%; }
@@ -154,6 +173,8 @@ code { color: var(--slate); }
 .chip { display: inline-block; padding: 2px 9px; font-size: 13px; font-weight: 600; white-space: nowrap; }
 .verdict-word { font-weight: 600; }
 bdi { unicode-bidi: isolate; }
+/* Some fonts draw the x between two numbers as a multiplication sign. */
+bdi, .nb, code { font-variant-ligatures: no-contextual; }
 .risk { white-space: nowrap; }
 .risk-track { display: inline-block; vertical-align: middle; width: 58px; height: 6px; background: var(--paper-line); overflow: hidden; }
 .risk-fill { display: block; height: 6px; }
@@ -169,7 +190,7 @@ bdi { unicode-bidi: isolate; }
 .status-manual, .muted { color: var(--slate); font-weight: 400; }
 .empty { color: var(--slate); }
 
-ol { margin: 0 0 14px; padding: 0; padding-right: 24px; }
+ol, ul { margin: 0 0 14px; padding: 0; padding-right: 24px; max-width: 74ch; }
 li { margin-bottom: 12px; }
 
 /* Where a table does not fit, a row is written as a block, under its first cell. */
@@ -183,6 +204,10 @@ li { margin-bottom: 12px; }
   td.line { flex: 1 0 100%; min-width: 0; }
   td[data-th]::before { content: attr(data-th) ": "; color: var(--slate); font-weight: 400; }
   #findings td:nth-child(2) { flex: 1 1 0; min-width: 60%; }
+  .by-requirement td:nth-child(2) { order: -1; }
+  .by-use td:first-child { order: 1; }
+  .by-use td:nth-child(2) { order: 0; }
+  .by-use td { order: 2; }
   .note { max-width: none; }
 }
 
@@ -237,6 +262,12 @@ li { margin-bottom: 12px; }
   #findings col.c-what { width: 27%; }
   #findings col.c-where { width: 22%; }
   #findings col.c-adv { width: 41%; }
+  .by-use col.c-verdict { width: 12%; }
+  .by-use col.c-use { width: 31%; }
+  .by-use col.c-at { width: 9%; }
+  .by-use col.c-where { width: 25%; }
+  .by-use col.c-instead { width: 23%; }
+  #circular > p { break-after: avoid; }
 }
 
 </style>
@@ -321,21 +352,23 @@ li { margin-bottom: 12px; }
 <main>
   <section class="figures">
     <div class="figure headline">
-      <span class="figure-value"><bdi dir="ltr"><strong>23</strong><small> / 100</small></bdi></span>
+      <span class="figure-value"><bdi dir="ltr"><strong>26</strong><small> / 100</small></bdi></span>
       <span class="figure-label">الاستعداد للحاسوب الكمي</span>
     </div>
-    <div class="figure"><span class="figure-value">21</span><span class="figure-label">ما وجد من خوارزميات ومفاتيح وإعدادات</span></div>
-    <div class="figure"><span class="figure-value">15</span><span class="figure-label">منها ما يجب تغييره</span></div>
+    <div class="figure"><span class="figure-value">23</span><span class="figure-label">ما وجد من خوارزميات ومفاتيح وإعدادات</span></div>
+    <div class="figure"><span class="figure-value">16</span><span class="figure-label">منها ما يجب تغييره</span></div>
     <div class="figure"><span class="figure-value">25</span><span class="figure-label">مشكلات حرجة أو عالية الخطورة</span></div>
     <div class="figure"><span class="figure-value"><bdi dir="ltr"><strong>22</strong><small> / 100</small></bdi></span><span class="figure-label">سهولة تغيير التشفير</span></div>
   </section>
 
   <section id="composition">
     <h2>ما يصمد أمام الحاسوب الكمي وما ينكسر</h2>
-    <div class="shares"><div style="--n:11;--of:21"><b style="background:#9E2A1C;color:#FFFFFF">11</b><span>ينكسر</span></div>
-<div style="--n:4;--of:21"><b style="background:#DCB665;color:#0B1A24">4</b><span>يضعف</span></div>
-<div style="--n:3;--of:21"><b style="background:#5CB28F;color:#0B1A24">3</b><span>يصمد</span></div></div>
+    <div class="shares"><div style="--n:12;--of:23"><b style="background:#9E2A1C;color:#FFFFFF">12</b><span>ينكسر</span></div>
+<div style="--n:4;--of:23"><b style="background:#DCB665;color:#0B1A24">4</b><span>يضعف</span></div>
+<div style="--n:4;--of:23"><b style="background:#5CB28F;color:#0B1A24">4</b><span>يصمد</span></div></div>
   </section>
+
+  
 
   
 
@@ -350,18 +383,20 @@ li { margin-bottom: 12px; }
 <tr><td class="line"><strong><bdi dir="ltr">MD5</bdi></strong><span class="note">يصنع التصادم فيها في ثوان، فلا تقبل في توقيع ولا شهادة.</span></td><td data-th="النوع">دالة تجزئة</td><td data-th="اليوم">مكسور</td><td class="line" data-th="أمام الحاسوب الكمي"><strong class="verdict-word" style="color:#9E2A1C">ينكسر</strong></td><td data-th="الخطورة"><span class="risk"><span class="risk-track"><span class="risk-fill" style="width:75%;background:#9E2A1C"></span></span><span class="risk-value">75</span></span></td><td data-th="عدد المواضع">2</td><td class="line" data-th="البديل"><span class="nb">SHA-256</span> لسلامة البيانات، وArgon2id أو scrypt لكلمات المرور</td></tr>
 <tr><td class="line"><strong><bdi dir="ltr">3DES</bdi></strong><span class="note">كتلتها 64 بتا فهي معرضة لهجوم Sweet32، ومنعتها وثيقة NIST SP <span class="nb">800-131A</span> بعد 2023.</span></td><td data-th="النوع">تشفير كتلي</td><td data-th="اليوم">مكسور</td><td class="line" data-th="أمام الحاسوب الكمي"><strong class="verdict-word" style="color:#9E2A1C">ينكسر</strong></td><td data-th="الخطورة"><span class="risk"><span class="risk-track"><span class="risk-fill" style="width:75%;background:#9E2A1C"></span></span><span class="risk-value">75</span></span></td><td data-th="عدد المواضع">2</td><td class="line" data-th="البديل"><bdi dir="ltr"><span class="nb">AES-256-GCM</span></bdi></td></tr>
 <tr><td class="line"><strong>إعدادات TLS</strong></td><td data-th="النوع">ليس خوارزمية</td><td data-th="اليوم">مكسور</td><td class="line" data-th="أمام الحاسوب الكمي"><strong class="verdict-word" style="color:#5A727F">غير محدد</strong></td><td data-th="الخطورة"><span class="risk"><span class="risk-track"><span class="risk-fill" style="width:48%;background:#DCB665"></span></span><span class="risk-value">48</span></span></td><td data-th="عدد المواضع">1</td><td class="line" data-th="البديل"></td></tr>
-<tr><td class="line"><strong><bdi dir="ltr">DH</bdi></strong><span class="note">تقوم على اللوغاريتم المتقطع.</span></td><td data-th="النوع">تبادل مفاتيح</td><td data-th="اليوم">مقبول</td><td class="line" data-th="أمام الحاسوب الكمي"><strong class="verdict-word" style="color:#9E2A1C">ينكسر</strong></td><td data-th="الخطورة"><span class="risk"><span class="risk-track"><span class="risk-fill" style="width:46%;background:#DCB665"></span></span><span class="risk-value">46</span></span></td><td data-th="عدد المواضع">1</td><td class="line" data-th="البديل">تبادل مفاتيح هجين X25519MLKEM768</td></tr>
+<tr><td class="line"><strong><bdi dir="ltr">DH 2048</bdi></strong><span class="note">تقوم على اللوغاريتم المتقطع.</span></td><td data-th="النوع">تبادل مفاتيح</td><td data-th="اليوم">مقبول</td><td class="line" data-th="أمام الحاسوب الكمي"><strong class="verdict-word" style="color:#9E2A1C">ينكسر</strong></td><td data-th="الخطورة"><span class="risk"><span class="risk-track"><span class="risk-fill" style="width:46%;background:#DCB665"></span></span><span class="risk-value">46</span></span></td><td data-th="عدد المواضع">1</td><td class="line" data-th="البديل">تبادل مفاتيح هجين X25519MLKEM768</td></tr>
 <tr><td class="line"><strong><bdi dir="ltr">RSA 1024</bdi></strong><span class="note">تقوم على صعوبة تحليل الأعداد الكبيرة إلى عواملها، والحاسوب الكمي يقدر على ذلك فيستخرج المفتاح الخاص.</span></td><td data-th="النوع">تشفير بمفتاح عام</td><td data-th="اليوم">مكسور</td><td class="line" data-th="أمام الحاسوب الكمي"><strong class="verdict-word" style="color:#9E2A1C">ينكسر</strong></td><td data-th="الخطورة"><span class="risk"><span class="risk-track"><span class="risk-fill" style="width:74%;background:#C88A48"></span></span><span class="risk-value">74</span></span></td><td data-th="عدد المواضع">1</td><td class="line" data-th="البديل"><span class="nb">ML-KEM-768</span> لإنشاء المفاتيح، و<span class="nb">ML-DSA-65</span> للتوقيع</td></tr>
 <tr><td class="line"><strong>نمط ECB</strong></td><td data-th="النوع">تشفير كتلي</td><td data-th="اليوم">مكسور</td><td class="line" data-th="أمام الحاسوب الكمي"><strong class="verdict-word" style="color:#5A727F">غير محدد</strong></td><td data-th="الخطورة"><span class="risk"><span class="risk-track"><span class="risk-fill" style="width:48%;background:#DCB665"></span></span><span class="risk-value">48</span></span></td><td data-th="عدد المواضع">1</td><td class="line" data-th="البديل"></td></tr>
 <tr><td class="line"><strong>عائلة Curve25519</strong><span class="note">تقوم على منحنى من نوع Edwards.</span></td><td data-th="النوع">توقيع رقمي</td><td data-th="اليوم">قوي</td><td class="line" data-th="أمام الحاسوب الكمي"><strong class="verdict-word" style="color:#9E2A1C">ينكسر</strong></td><td data-th="الخطورة"><span class="risk"><span class="risk-track"><span class="risk-fill" style="width:42%;background:#DCB665"></span></span><span class="risk-value">42</span></span></td><td data-th="عدد المواضع">4</td><td class="line" data-th="البديل"><bdi dir="ltr"><span class="nb">ML-DSA-65</span></bdi></td></tr>
+<tr><td class="line"><strong><bdi dir="ltr">PBKDF2</bdi></strong><span class="note">قوتها كلها في عدد التكرارات، وما دون 600000 مع <span class="nb">SHA-256</span> أقل مما توصي به OWASP.</span></td><td data-th="النوع">اشتقاق مفاتيح</td><td data-th="اليوم">ضعيف</td><td class="line" data-th="أمام الحاسوب الكمي"><strong class="verdict-word" style="color:#7A5410">يضعف</strong></td><td data-th="الخطورة"><span class="risk"><span class="risk-track"><span class="risk-fill" style="width:45%;background:#DCB665"></span></span><span class="risk-value">45</span></span></td><td data-th="عدد المواضع">2</td><td class="line" data-th="البديل"></td></tr>
 <tr><td class="line"><strong><bdi dir="ltr">RSA 2048</bdi></strong><span class="note">تقوم على صعوبة تحليل الأعداد الكبيرة إلى عواملها، والحاسوب الكمي يقدر على ذلك فيستخرج المفتاح الخاص.</span></td><td data-th="النوع">تشفير بمفتاح عام</td><td data-th="اليوم">مقبول</td><td class="line" data-th="أمام الحاسوب الكمي"><strong class="verdict-word" style="color:#9E2A1C">ينكسر</strong></td><td data-th="الخطورة"><span class="risk"><span class="risk-track"><span class="risk-fill" style="width:46%;background:#DCB665"></span></span><span class="risk-value">46</span></span></td><td data-th="عدد المواضع">1</td><td class="line" data-th="البديل"><span class="nb">ML-KEM-768</span> لإنشاء المفاتيح، و<span class="nb">ML-DSA-65</span> للتوقيع</td></tr>
+<tr><td class="line"><strong>مفتاح على منحنى إهليلجي</strong><span class="note">تقوم على المنحنيات الإهليلجية، فتبين هل هذا المفتاح للتوقيع أم لتبادل المفاتيح لأن لكل منهما بديلا.</span></td><td data-th="النوع">تشفير بمفتاح عام</td><td data-th="اليوم">قوي</td><td class="line" data-th="أمام الحاسوب الكمي"><strong class="verdict-word" style="color:#9E2A1C">ينكسر</strong></td><td data-th="الخطورة"><span class="risk"><span class="risk-track"><span class="risk-fill" style="width:39%;background:#DCB665"></span></span><span class="risk-value">39</span></span></td><td data-th="عدد المواضع">1</td><td class="line" data-th="البديل"><span class="nb">ML-KEM-768</span> لإنشاء المفاتيح، و<span class="nb">ML-DSA-65</span> للتوقيع</td></tr>
 <tr><td class="line"><strong><bdi dir="ltr"><span class="nb">AES-128</span></bdi></strong><span class="note">تخفض خوارزمية Grover قوتها إلى نحو 64 بتا، وهذا يكفي اليوم ولا يكفي لسرية طويلة.</span></td><td data-th="النوع">تشفير كتلي</td><td data-th="اليوم">قوي</td><td class="line" data-th="أمام الحاسوب الكمي"><strong class="verdict-word" style="color:#7A5410">يضعف</strong></td><td data-th="الخطورة"><span class="risk"><span class="risk-track"><span class="risk-fill" style="width:21%;background:#4E7A92"></span></span><span class="risk-value">21</span></span></td><td data-th="عدد المواضع">3</td><td class="line" data-th="البديل"><bdi dir="ltr"><span class="nb">AES-256</span></bdi></td></tr>
 <tr><td class="line"><strong><bdi dir="ltr"><span class="nb">HMAC-SHA1</span></bdi></strong><span class="note">لم تكسر في هذا الاستخدام بعد، لكنها تبقي <span class="nb">SHA-1</span> في أنظمتك.</span></td><td data-th="النوع">رمز مصادقة</td><td data-th="اليوم">قديم</td><td class="line" data-th="أمام الحاسوب الكمي"><strong class="verdict-word" style="color:#7A5410">يضعف</strong></td><td data-th="الخطورة"><span class="risk"><span class="risk-track"><span class="risk-fill" style="width:36%;background:#DCB665"></span></span><span class="risk-value">36</span></span></td><td data-th="عدد المواضع">1</td><td class="line" data-th="البديل"><bdi dir="ltr"><span class="nb">HMAC-SHA-256</span></bdi></td></tr>
 <tr><td class="line"><strong><bdi dir="ltr"><span class="nb">SHA-256</span></bdi></strong><span class="note">سليمة اليوم، والأفضل <span class="nb">SHA-384</span> لما يجب أن يبقى موثوقا بعد 2035.</span></td><td data-th="النوع">دالة تجزئة</td><td data-th="اليوم">قوي</td><td class="line" data-th="أمام الحاسوب الكمي"><strong class="verdict-word" style="color:#7A5410">يضعف</strong></td><td data-th="الخطورة"><span class="risk"><span class="risk-track"><span class="risk-fill" style="width:22%;background:#4E7A92"></span></span><span class="risk-value">22</span></span></td><td data-th="عدد المواضع">4</td><td class="line" data-th="البديل"></td></tr>
 <tr><td class="line"><strong><bdi dir="ltr"><span class="nb">AES-256</span></bdi></strong><span class="note">تصمد أمام خوارزمية Grover ولا تحتاج إلى انتقال.</span></td><td data-th="النوع">تشفير كتلي</td><td data-th="اليوم">قوي</td><td class="line" data-th="أمام الحاسوب الكمي"><strong class="verdict-word" style="color:#1A7A5C">يصمد</strong></td><td data-th="الخطورة"><span class="risk"><span class="risk-track"><span class="risk-fill" style="width:5%;background:#4E7A92"></span></span><span class="risk-value">5</span></span></td><td data-th="عدد المواضع">3</td><td class="line" data-th="البديل"></td></tr>
 <tr><td class="line"><strong><bdi dir="ltr">X25519MLKEM768</bdi></strong><span class="note">مجموعة هجينة تبقى آمنة ولو كسر أحد نصفيها، ولذلك هي أول ما يطبق.</span></td><td data-th="النوع">حل هجين</td><td data-th="اليوم">قوي</td><td class="line" data-th="أمام الحاسوب الكمي"><strong class="verdict-word" style="color:#1A7A5C">يصمد</strong></td><td data-th="الخطورة"><span class="risk"><span class="risk-track"><span class="risk-fill" style="width:2%;background:#4E7A92"></span></span><span class="risk-value">2</span></span></td><td data-th="عدد المواضع">1</td><td class="line" data-th="البديل"></td></tr>
 <tr><td class="line"><strong><bdi dir="ltr"><span class="nb">ML-DSA-65</span></bdi></strong><span class="note">معيار FIPS 204، وهو الاختيار المعتاد للشهادات وتوقيع البرمجيات.</span></td><td data-th="النوع">توقيع رقمي</td><td data-th="اليوم">قوي</td><td class="line" data-th="أمام الحاسوب الكمي"><strong class="verdict-word" style="color:#1A7A5C">يصمد</strong></td><td data-th="الخطورة"><span class="risk"><span class="risk-track"><span class="risk-fill" style="width:2%;background:#4E7A92"></span></span><span class="risk-value">2</span></span></td><td data-th="عدد المواضع">1</td><td class="line" data-th="البديل"></td></tr>
-<tr><td class="line"><strong><bdi dir="ltr">PBKDF2</bdi></strong><span class="note">قوتها كلها في عدد التكرارات، وما دون 600000 مع <span class="nb">SHA-256</span> أقل مما توصي به OWASP.</span></td><td data-th="النوع">اشتقاق مفاتيح</td><td data-th="اليوم">ضعيف</td><td class="line" data-th="أمام الحاسوب الكمي"><strong class="verdict-word" style="color:#7A5410">يضعف</strong></td><td data-th="الخطورة"><span class="risk"><span class="risk-track"><span class="risk-fill" style="width:43%;background:#DCB665"></span></span><span class="risk-value">43</span></span></td><td data-th="عدد المواضع">1</td><td class="line" data-th="البديل"></td></tr></tbody></table>
+<tr><td class="line"><strong><bdi dir="ltr">scrypt</bdi></strong></td><td data-th="النوع">اشتقاق مفاتيح</td><td data-th="اليوم">قوي</td><td class="line" data-th="أمام الحاسوب الكمي"><strong class="verdict-word" style="color:#1A7A5C">يصمد</strong></td><td data-th="الخطورة"><span class="risk"><span class="risk-track"><span class="risk-fill" style="width:2%;background:#4E7A92"></span></span><span class="risk-value">2</span></span></td><td data-th="عدد المواضع">1</td><td class="line" data-th="البديل"></td></tr></tbody></table>
   </section>
 
   <section id="findings">
@@ -374,6 +409,7 @@ li { margin-bottom: 12px; }
 <tr><td><span class="chip" style="background:#4E7A92;color:#FFFFFF">منخفضة</span></td><td><strong>وجود <span class="nb">HMAC-SHA1</span> في حزمة تشفير</strong></td><td class="line"><code>config/app.yaml:5</code></td><td class="line">قدم عليها الحزم التي في اسمها GCM أو POLY1305، فلا يعرف هجوم على هذا الاستخدام لكنه يبقي <span class="nb">SHA-1</span> في أنظمتك.</td></tr>
 <tr><td><span class="chip" style="background:#DCB665;color:#0B1A24">متوسطة</span></td><td><strong>استخدام RSA</strong></td><td class="line"><code>config/app.yaml:5</code></td><td class="line">خطط للانتقال إلى <span class="nb">ML-KEM-768</span> لإنشاء المفاتيح و<span class="nb">ML-DSA-65</span> للتوقيع.</td></tr>
 <tr><td><span class="chip" style="background:#C88A48;color:#0B1A24">عالية</span></td><td><strong>تبادل مفاتيح بخوارزمية ECDH أو ECDHE</strong></td><td class="line"><code>config/app.yaml:5</code></td><td class="line">انتقل إلى المجموعة الهجينة X25519MLKEM768، فما يسجله المهاجم اليوم ليفكه لاحقا هو مفاتيح الجلسات.</td></tr>
+<tr><td><span class="chip" style="background:#DCB665;color:#0B1A24">متوسطة</span></td><td><strong>عدد تكرارات PBKDF2 أقل من الموصى به</strong><span class="note">عدد التكرارات 10000 وهو أقل من الموصى به</span></td><td class="line"><code>config/app.yaml:12</code></td><td class="line">ارفعه إلى 600000 على الأقل مع <span class="nb">SHA-256</span>، أو انتقل إلى Argon2id.</td></tr>
 <tr><td><span class="chip" style="background:#9E2A1C;color:#FFFFFF">حرجة</span></td><td><strong>سر مكتوب في الملفات</strong><span class="note">c2Vjcm...aW5n، وطوله 40 حرفا</span></td><td class="line"><code>config/app.yaml:16</code></td><td class="line">انقله إلى نظام لإدارة المفاتيح (KMS) أو إلى وحدة HSM واستبدل بالقيمة المكشوفة غيرها، فالمفتاح المكتوب في الشيفرة موجود في كل نسخة منها.</td></tr>
 <tr><td><span class="chip" style="background:#C88A48;color:#0B1A24">عالية</span></td><td><strong>استخدام <span class="nb">SHA-1</span></strong></td><td class="line"><code>config/sshd_config:3</code></td><td class="line">استبدل بها <span class="nb">SHA-256</span>، أو <span class="nb">SHA-384</span> لما يجب أن يبقى موثوقا بعد 2035.</td></tr>
 <tr><td><span class="chip" style="background:#C88A48;color:#0B1A24">عالية</span></td><td><strong>تبادل مفاتيح <span class="nb">Diffie-Hellman</span> التقليدي</strong></td><td class="line"><code>config/sshd_config:3</code></td><td class="line">انتقل إلى المجموعة الهجينة X25519MLKEM768.</td></tr>
@@ -390,11 +426,12 @@ li { margin-bottom: 12px; }
 <tr><td><span class="chip" style="background:#9E2A1C;color:#FFFFFF">حرجة</span></td><td><strong>التحقق من الشهادة معطل</strong></td><td class="line"><code>src/client.py:14</code></td><td class="line">إذا عطل التحقق نجح كل اعتراض للاتصال، فحدد الجهات التي تثق بها بدل تعطيله.</td></tr>
 <tr><td><span class="chip" style="background:#DCB665;color:#0B1A24">متوسطة</span></td><td><strong>استخدام RSA</strong><span class="note">طول المفتاح 2048 بتا</span></td><td class="line"><code>src/keys.js:5</code></td><td class="line">خطط للانتقال إلى <span class="nb">ML-KEM-768</span> لإنشاء المفاتيح و<span class="nb">ML-DSA-65</span> للتوقيع.</td></tr>
 <tr><td><span class="chip" style="background:#C88A48;color:#0B1A24">عالية</span></td><td><strong>استخدام RSA</strong><span class="note">طول المفتاح 1024 بتا</span></td><td class="line"><code>src/keys.js:9</code></td><td class="line">خطط للانتقال إلى <span class="nb">ML-KEM-768</span> لإنشاء المفاتيح و<span class="nb">ML-DSA-65</span> للتوقيع.</td></tr>
-<tr><td><span class="chip" style="background:#C88A48;color:#0B1A24">عالية</span></td><td><strong>تبادل مفاتيح بخوارزمية ECDH أو ECDHE</strong></td><td class="line"><code>src/keys.js:13</code></td><td class="line">انتقل إلى المجموعة الهجينة X25519MLKEM768، فما يسجله المهاجم اليوم ليفكه لاحقا هو مفاتيح الجلسات.</td></tr>
-<tr><td><span class="chip" style="background:#C88A48;color:#0B1A24">عالية</span></td><td><strong>تبادل مفاتيح بخوارزمية ECDH أو ECDHE</strong></td><td class="line"><code>src/keys.js:14</code></td><td class="line">انتقل إلى المجموعة الهجينة X25519MLKEM768، فما يسجله المهاجم اليوم ليفكه لاحقا هو مفاتيح الجلسات.</td></tr>
-<tr><td><span class="chip" style="background:#C88A48;color:#0B1A24">عالية</span></td><td><strong>تبادل مفاتيح بخوارزمية ECDH أو ECDHE</strong></td><td class="line"><code>src/keys.js:15</code></td><td class="line">انتقل إلى المجموعة الهجينة X25519MLKEM768، فما يسجله المهاجم اليوم ليفكه لاحقا هو مفاتيح الجلسات.</td></tr>
-<tr><td><span class="chip" style="background:#DCB665;color:#0B1A24">متوسطة</span></td><td><strong>استخدام RSA</strong></td><td class="line"><code>src/keys.js:19</code></td><td class="line">خطط للانتقال إلى <span class="nb">ML-KEM-768</span> لإنشاء المفاتيح و<span class="nb">ML-DSA-65</span> للتوقيع.</td></tr>
-<tr><td><span class="chip" style="background:#C88A48;color:#0B1A24">عالية</span></td><td><strong>حشو PKCS#1 v1.5 في تشفير RSA</strong></td><td class="line"><code>src/keys.js:19</code></td><td class="line">استخدم OAEP للتشفير وPSS للتوقيع، فهجمات Bleichenbacher تعود مرة بعد مرة.</td></tr>
+<tr><td><span class="chip" style="background:#DCB665;color:#0B1A24">متوسطة</span></td><td><strong>استخدام مفتاح على منحنى إهليلجي</strong><span class="note">المنحنى <span class="nb">P-384</span></span></td><td class="line"><code>src/keys.js:13</code></td><td class="line">تبين هل المفتاح للتوقيع أم لتبادل المفاتيح، ثم خطط للانتقال إلى <span class="nb">ML-DSA-65</span> أو إلى تبادل مفاتيح هجين.</td></tr>
+<tr><td><span class="chip" style="background:#C88A48;color:#0B1A24">عالية</span></td><td><strong>تبادل مفاتيح بخوارزمية ECDH أو ECDHE</strong></td><td class="line"><code>src/keys.js:17</code></td><td class="line">انتقل إلى المجموعة الهجينة X25519MLKEM768، فما يسجله المهاجم اليوم ليفكه لاحقا هو مفاتيح الجلسات.</td></tr>
+<tr><td><span class="chip" style="background:#C88A48;color:#0B1A24">عالية</span></td><td><strong>تبادل مفاتيح بخوارزمية ECDH أو ECDHE</strong></td><td class="line"><code>src/keys.js:18</code></td><td class="line">انتقل إلى المجموعة الهجينة X25519MLKEM768، فما يسجله المهاجم اليوم ليفكه لاحقا هو مفاتيح الجلسات.</td></tr>
+<tr><td><span class="chip" style="background:#C88A48;color:#0B1A24">عالية</span></td><td><strong>تبادل مفاتيح بخوارزمية ECDH أو ECDHE</strong></td><td class="line"><code>src/keys.js:19</code></td><td class="line">انتقل إلى المجموعة الهجينة X25519MLKEM768، فما يسجله المهاجم اليوم ليفكه لاحقا هو مفاتيح الجلسات.</td></tr>
+<tr><td><span class="chip" style="background:#DCB665;color:#0B1A24">متوسطة</span></td><td><strong>استخدام RSA</strong></td><td class="line"><code>src/keys.js:23</code></td><td class="line">خطط للانتقال إلى <span class="nb">ML-KEM-768</span> لإنشاء المفاتيح و<span class="nb">ML-DSA-65</span> للتوقيع.</td></tr>
+<tr><td><span class="chip" style="background:#C88A48;color:#0B1A24">عالية</span></td><td><strong>حشو PKCS#1 v1.5 في تشفير RSA</strong></td><td class="line"><code>src/keys.js:23</code></td><td class="line">استخدم OAEP للتشفير وPSS للتوقيع، فهجمات Bleichenbacher تعود مرة بعد مرة.</td></tr>
 <tr><td><span class="chip" style="background:#C88A48;color:#0B1A24">عالية</span></td><td><strong>استخدام MD5</strong></td><td class="line"><code>src/legacy.js:5</code></td><td class="line">استبدل بها <span class="nb">SHA-256</span>، أما كلمات المرور فاستخدم لها Argon2id.</td></tr>
 <tr><td><span class="chip" style="background:#C88A48;color:#0B1A24">عالية</span></td><td><strong>استخدام <span class="nb">SHA-1</span></strong></td><td class="line"><code>src/legacy.js:9</code></td><td class="line">استبدل بها <span class="nb">SHA-256</span>، أو <span class="nb">SHA-384</span> لما يجب أن يبقى موثوقا بعد 2035.</td></tr>
 <tr><td><span class="chip" style="background:#C88A48;color:#0B1A24">عالية</span></td><td><strong>استخدام 3DES</strong></td><td class="line"><code>src/legacy.js:13</code></td><td class="line">استبدل بها <span class="nb">AES-256-GCM</span>، فقد منعتها وثيقة NIST SP <span class="nb">800-131A</span>.</td></tr>
@@ -429,22 +466,24 @@ li { margin-bottom: 12px; }
 <tr><td class="line"><strong>سر محفوظ في الملفات</strong></td><td class="line" data-th="البديل">نظام لإدارة المفاتيح، مع قيمة جديدة مكان المكشوفة</td><td data-th="الخطورة">48</td><td data-th="عدد المواضع">1</td><td data-th="الجهد">قليل</td></tr>
 <tr><td class="line"><strong>إعدادات TLS</strong></td><td class="line" data-th="البديل">TLS 1.3 مع المجموعة X25519MLKEM768</td><td data-th="الخطورة">48</td><td data-th="عدد المواضع">1</td><td data-th="الجهد">قليل</td></tr>
 <tr><td class="line"><strong>نمط ECB</strong></td><td class="line" data-th="البديل"><bdi dir="ltr"><span class="nb">AES-256-GCM</span></bdi></td><td data-th="الخطورة">48</td><td data-th="عدد المواضع">1</td><td data-th="الجهد">قليل</td></tr>
-<tr><td class="line"><strong><bdi dir="ltr">PBKDF2</bdi></strong></td><td class="line" data-th="البديل">Argon2id لكلمات المرور، و<span class="nb">HKDF-SHA-384</span> لاشتقاق المفاتيح</td><td data-th="الخطورة">43</td><td data-th="عدد المواضع">1</td><td data-th="الجهد">قليل</td></tr></tbody></table>
+<tr><td class="line"><strong><bdi dir="ltr">PBKDF2</bdi></strong></td><td class="line" data-th="البديل">Argon2id لكلمات المرور، و<span class="nb">HKDF-SHA-384</span> لاشتقاق المفاتيح</td><td data-th="الخطورة">45</td><td data-th="عدد المواضع">2</td><td data-th="الجهد">قليل</td></tr></tbody></table>
 </section>
 <section class="wave">
   <h3>المرحلة 1: الجرد والمتابعة <span class="wave-window">من البداية إلى الشهر 6</span></h3>
   <p>إعداد جرد كامل، ونقل اختيار الخوارزميات إلى الإعدادات ليسهل تغييرها، وإصدار CBOM مع كل بناء للبرنامج.</p>
   <table><colgroup><col class="c-asset"><col class="c-target"><col class="c-num"><col class="c-num"><col class="c-effort"></colgroup><thead><tr><th>الاسم</th><th>البديل</th><th>الخطورة</th><th>عدد المواضع</th><th>الجهد</th></tr></thead><tbody><tr><td class="line"><strong><bdi dir="ltr"><span class="nb">AES-256</span></bdi></strong></td><td class="line" data-th="البديل">لا يحتاج إلى تغيير</td><td data-th="الخطورة">5</td><td data-th="عدد المواضع">3</td><td data-th="الجهد">قليل</td></tr>
 <tr><td class="line"><strong><bdi dir="ltr">X25519MLKEM768</bdi></strong></td><td class="line" data-th="البديل">لا يحتاج إلى تغيير</td><td data-th="الخطورة">2</td><td data-th="عدد المواضع">1</td><td data-th="الجهد">قليل</td></tr>
-<tr><td class="line"><strong><bdi dir="ltr"><span class="nb">ML-DSA-65</span></bdi></strong></td><td class="line" data-th="البديل">لا يحتاج إلى تغيير</td><td data-th="الخطورة">2</td><td data-th="عدد المواضع">1</td><td data-th="الجهد">كبير</td></tr></tbody></table>
+<tr><td class="line"><strong><bdi dir="ltr"><span class="nb">ML-DSA-65</span></bdi></strong></td><td class="line" data-th="البديل">لا يحتاج إلى تغيير</td><td data-th="الخطورة">2</td><td data-th="عدد المواضع">1</td><td data-th="الجهد">كبير</td></tr>
+<tr><td class="line"><strong><bdi dir="ltr">scrypt</bdi></strong></td><td class="line" data-th="البديل">لا يحتاج إلى تغيير</td><td data-th="الخطورة">2</td><td data-th="عدد المواضع">1</td><td data-th="الجهد">قليل</td></tr></tbody></table>
 </section>
 <section class="wave">
   <h3>المرحلة 2: حماية البيانات أثناء النقل <span class="wave-window">من الشهر 3 إلى الشهر 12</span></h3>
   <p>تطبيق تبادل المفاتيح الهجين في كل موضع يتفق فيه الطرفان على مفتاح جلسة، وهذه المرحلة وحدها تحمي ما يسجل اليوم ليفك لاحقا.</p>
   <table><colgroup><col class="c-asset"><col class="c-target"><col class="c-num"><col class="c-num"><col class="c-effort"></colgroup><thead><tr><th>الاسم</th><th>البديل</th><th>الخطورة</th><th>عدد المواضع</th><th>الجهد</th></tr></thead><tbody><tr><td class="line"><strong><bdi dir="ltr">RSA</bdi></strong></td><td class="line" data-th="البديل"><span class="nb">ML-KEM-768</span> لإنشاء المفاتيح، و<span class="nb">ML-DSA-65</span> للتوقيع</td><td data-th="الخطورة">49</td><td data-th="عدد المواضع">4</td><td data-th="الجهد">قليل</td></tr>
-<tr><td class="line"><strong><bdi dir="ltr">DH</bdi></strong></td><td class="line" data-th="البديل">تبادل مفاتيح هجين X25519MLKEM768</td><td data-th="الخطورة">46</td><td data-th="عدد المواضع">1</td><td data-th="الجهد">قليل</td></tr>
+<tr><td class="line"><strong><bdi dir="ltr">DH 2048</bdi></strong></td><td class="line" data-th="البديل">تبادل مفاتيح هجين X25519MLKEM768</td><td data-th="الخطورة">46</td><td data-th="عدد المواضع">1</td><td data-th="الجهد">قليل</td></tr>
 <tr><td class="line"><strong><bdi dir="ltr">RSA 2048</bdi></strong></td><td class="line" data-th="البديل"><span class="nb">ML-KEM-768</span> لإنشاء المفاتيح، و<span class="nb">ML-DSA-65</span> للتوقيع</td><td data-th="الخطورة">46</td><td data-th="عدد المواضع">1</td><td data-th="الجهد">قليل</td></tr>
-<tr><td class="line"><strong><bdi dir="ltr">ECDH</bdi></strong></td><td class="line" data-th="البديل">تبادل مفاتيح هجين X25519MLKEM768</td><td data-th="الخطورة">42</td><td data-th="عدد المواضع">4</td><td data-th="الجهد">قليل</td></tr></tbody></table>
+<tr><td class="line"><strong><bdi dir="ltr">ECDH</bdi></strong></td><td class="line" data-th="البديل">تبادل مفاتيح هجين X25519MLKEM768</td><td data-th="الخطورة">42</td><td data-th="عدد المواضع">4</td><td data-th="الجهد">قليل</td></tr>
+<tr><td class="line"><strong>مفتاح على منحنى إهليلجي</strong></td><td class="line" data-th="البديل"><span class="nb">ML-KEM-768</span> لإنشاء المفاتيح، و<span class="nb">ML-DSA-65</span> للتوقيع</td><td data-th="الخطورة">39</td><td data-th="عدد المواضع">1</td><td data-th="الجهد">قليل</td></tr></tbody></table>
 </section>
 <section class="wave">
   <h3>المرحلة 3: حماية البيانات المحفوظة <span class="wave-window">من الشهر 9 إلى الشهر 24</span></h3>
@@ -464,12 +503,12 @@ li { margin-bottom: 12px; }
     <h2>سهولة تغيير التشفير</h2>
     <p class="agility-score">الدرجة <bdi dir="ltr"><strong>22</strong><small> / 100</small></bdi>
       <span class="muted">محسوبة على 9 من 14 بندا، والبقية يحكم عليها إنسان</span></p>
-    <table><colgroup><col class="c-status"><col class="c-check"><col class="c-advice"></colgroup><thead><tr><th>الحالة</th><th>البند</th><th>التوصية</th></tr></thead><tbody><tr><td class="line"><span class="status status-pass">مطبق</span></td><td class="line"><strong>للتشفير جرد محدث</strong><span class="note">لا تستطيع أن تنقل ما لا تعرفه، وعلى هذا البند تقوم بقية البنود.</span></td><td class="line">عدد ما وجد من خوارزميات ومفاتيح وإعدادات: 21</td></tr>
+    <table><colgroup><col class="c-status"><col class="c-check"><col class="c-advice"></colgroup><thead><tr><th>الحالة</th><th>البند</th><th>التوصية</th></tr></thead><tbody><tr><td class="line"><span class="status status-pass">مطبق</span></td><td class="line"><strong>للتشفير جرد محدث</strong><span class="note">لا تستطيع أن تنقل ما لا تعرفه، وعلى هذا البند تقوم بقية البنود.</span></td><td class="line">عدد ما وجد من خوارزميات ومفاتيح وإعدادات: 23</td></tr>
 <tr><td class="line"><span class="status status-fail">غير مطبق</span></td><td class="line"><strong>الجرد مقروء آليا ويكتب من جديد مع كل بناء</strong><span class="note">الجرد المحفوظ في جدول يتقادم مع أول تغيير، أما ما يصدره خط البناء فيبقى محدثا.</span></td><td class="line">لم يوجد خط بناء، فالجرد يصف يوم الفحص وحده</td></tr>
 <tr><td class="line"><span class="status status-fail">غير مطبق</span></td><td class="line"><strong>لم تبق خوارزمية مكسورة</strong><span class="note">خوارزميات MD5 و<span class="nb">SHA-1</span> وDES وRC4 ونمط ECB مكسورة اليوم، ولا علاقة لذلك بموعد الحاسوب الكمي.</span></td><td class="line">عدد مواضع الخوارزميات المكسورة: 10</td></tr>
 <tr><td class="line"><span class="status status-fail">غير مطبق</span></td><td class="line"><strong>لا مفاتيح محفوظة في الشيفرة ولا في الإعدادات</strong><span class="note">سهولة التغيير أن تبدل المفتاح دون إصدار نسخة جديدة، والمفتاح المكتوب في الشيفرة يمنع ذلك.</span></td><td class="line">عدد المفاتيح المكتوبة في الملفات: 1</td></tr>
 <tr><td class="line"><span class="status status-fail">غير مطبق</span></td><td class="line"><strong>اختيار الخوارزمية في الإعدادات لا في الشيفرة</strong><span class="note">إذا كان اسم الخوارزمية داخل الشيفرة احتاج الانتقال القادم إلى إعادة بناء كل مكون.</span></td><td class="line">في الإعدادات 24 بالمئة من الخوارزميات والباقي في الشيفرة</td></tr>
-<tr><td class="line"><span class="status status-partial">جزئي</span></td><td class="line"><strong>المفاتيح المتماثلة 256 بتا لما يبقى بعد 2035</strong><span class="note">تخفض خوارزمية Grover قوة المفتاح إلى النصف، ومضاعفة طوله تكفي وكلفتها قليلة.</span></td><td class="line">قوة أقل مما يلزم في <span class="nb">AES-128</span> و<span class="nb">HMAC-SHA1</span> و<span class="nb">SHA-256</span> وPBKDF2</td></tr>
+<tr><td class="line"><span class="status status-partial">جزئي</span></td><td class="line"><strong>المفاتيح المتماثلة 256 بتا لما يبقى بعد 2035</strong><span class="note">تخفض خوارزمية Grover قوة المفتاح إلى النصف، ومضاعفة طوله تكفي وكلفتها قليلة.</span></td><td class="line">قوة أقل مما يلزم في PBKDF2 و<span class="nb">AES-128</span> و<span class="nb">HMAC-SHA1</span> و<span class="nb">SHA-256</span></td></tr>
 <tr><td class="line"><span class="status status-partial">جزئي</span></td><td class="line"><strong>تبادل المفاتيح بمجموعة هجينة مقاومة للحاسوب الكمي</strong><span class="note">هذا وحده يعالج ما يسجل اليوم ويفك لاحقا.</span></td><td class="line">يوجد تبادل هجين، وما زالت بعض الاتصالات بالطريقة القديمة</td></tr>
 <tr><td class="line"><span class="status status-manual">يحكم عليه إنسان</span></td><td class="line"><strong>الشهادات بخوارزمية <span class="nb">SHA-256</span> أو أقوى وتنتهي خلال 398 يوما</strong><span class="note">قصر مدة الشهادة هو ما يجعل تغيير الخوارزمية ممكنا.</span></td><td class="line">لم تفحص شهادات هذه المرة</td></tr>
 <tr><td class="line"><span class="status status-fail">غير مطبق</span></td><td class="line"><strong>الأرقام العشوائية من مصدر آمن في كل موضع</strong><span class="note">الرقم الذي يمكن توقعه يفسد أقوى تشفير.</span></td><td class="line">عدد مواضع الأرقام العشوائية الضعيفة والمتجهات الابتدائية الثابتة: 1</td></tr>

@@ -9,6 +9,7 @@ import { isManifest, scanDependencies } from './deps.js';
 import { readCertificates, describeCertificate, certificateIdentity } from './certs.js';
 import { lookup, gradeModulus, CLASSICAL, QUANTUM } from './catalog.js';
 import { asUsed, listGoesOn } from './line.js';
+import { curveOnLine, namesOnLine } from './named.js';
 
 const MAX_BYTES = 2 * 1024 * 1024;
 const MAX_LINE = 4000;
@@ -78,20 +79,40 @@ export function isScannable(name) {
 
 // RSA and DH strength lives in the modulus, so pull it off the same line.
 function modulusOnLine(line) {
-  const explicit = line.match(/(?<![A-Za-z0-9_])(?:key[_-]?size|bits|modulus[_-]?bits|numbits|rsa_keygen_bits|default_bits)\s*[:=]\s*(\d{3,5})/i);
+  const explicit = line.match(/(?<![A-Za-z0-9_])(?:key[_-]?(?:size|length)|bits|modulus[_-]?(?:bits|length)|numbits|rsa_bits|rsa_keygen_bits|default_bits)["']?\s*[:=]\s*(\d{3,5})/i);
   if (explicit) return Number(explicit[1]);
   const genrsa = line.match(/genrsa[^\n]*?(?<![A-Za-z0-9_])(\d{3,5})(?![A-Za-z0-9_])/i);
   if (genrsa) return Number(genrsa[1]);
-  const named = line.match(/(?<![A-Za-z0-9_])rsa[-_]?(512|768|1024|2048|3072|4096|8192)(?![A-Za-z0-9_])/i);
+  const named = line.match(/(?<![A-Za-z0-9_])rsa[-_:]?(512|768|1024|2048|3072|4096|8192)(?![A-Za-z0-9_])/i);
   if (named) return Number(named[1]);
-  const initialize = line.match(/(?:initialize|generate_private_key|generateKeyPair)[^\n]{0,60}?(?<![A-Za-z0-9_])(512|768|1024|2048|3072|4096|8192)(?![A-Za-z0-9_])/i);
+  const initialize = line.match(/(?:initialize|generate_private_key|generateKeyPair|rsa\.GenerateKey|RSA\.generate|RSA\.Create|RSACryptoServiceProvider)[^\n]{0,60}?(?<![A-Za-z0-9_])(512|768|1024|2048|3072|4096|8192)(?![A-Za-z0-9_])/i);
   if (initialize) return Number(initialize[1]);
   return null;
 }
 
+// The numbered groups of SSH and IKE, by the length of their modulus
+const DH_GROUP = { 1: 1024, 2: 1024, 5: 1536, 14: 2048, 15: 3072, 16: 4096, 17: 6144, 18: 8192 };
+
+function groupOnLine(line) {
+  const group = line.match(/(?:diffie-?hellman-group|(?<![A-Za-z0-9])modp?_?group)(\d{1,2})(?!\d|-exchange)/i);
+  if (group && DH_GROUP[group[1]]) return DH_GROUP[group[1]];
+  const size = line.match(/(?:dhparam|DHParameter|diffie-?hellman|ffdhe|key[_-]?size)[^\n;]{0,60}?(?<!\d)(1024|1536|2048|3072|4096|6144|8192)(?!\d)/i);
+  return size ? Number(size[1]) : null;
+}
+
+// What the line says, or else the nearest of the lines around it
+function nearest(lines, index, read) {
+  for (const step of [0, 1, -1, 2, -2]) {
+    const line = lines[index + step];
+    const found = line ? read(line.slice(0, MAX_LINE)) : null;
+    if (found) return found;
+  }
+  return null;
+}
+
 function iterationsOnLine(line) {
-  const match = line.match(/(?:iterations?|rounds|count|iter)\s*[:=]\s*(\d{2,8})/i);
-  if (match) return Number(match[1]);
+  const match = line.match(/(?:iterations?|rounds|count|iter)["']?\s*[:=]\s*(\d[\d_]{1,8})/i);
+  if (match) return Number(match[1].replaceAll('_', ''));
   const positional = line.match(/pbkdf2[^\n]{0,120}?(?<![A-Za-z0-9_.])(\d{3,8})(?![A-Za-z0-9_.])/i);
   return positional ? Number(positional[1]) : null;
 }
@@ -377,7 +398,8 @@ const PROBE_COMMAND = /\b(?:s_client|s_server|testssl|sslscan|sslyze|nmap|--ciph
 // A quoted string of three or more words is prose. 'RC4 keystream bias.' is a
 // sentence about RC4. Cipher names and suite strings carry no spaces, so this
 // does not reach them.
-const PROSE_STRING = /["'][^"']*\s[^"']*\s[^"']*["']/;
+const QUOTED = /(["'`])((?:\\.|(?!\1)[^\\])*)\1/g;
+const saysSomething = (line) => [...line.matchAll(QUOTED)].some(([, , text]) => /\S\s+\S+\s+\S/.test(text));
 
 function markCatalogueLines(findings, lines = []) {
   // Distinct algorithms named per line, so a block can be summed.
@@ -424,7 +446,7 @@ function markCatalogueLines(findings, lines = []) {
 
     const talkingAbout = namesAlgorithmOnly(finding)
       && (REGEX_LITERAL.test(source) || LITERAL_COLLECTION.test(source)
-        || PROSE_STRING.test(source) || PROBE_COMMAND.test(source));
+        || saysSomething(source) || PROBE_COMMAND.test(source));
 
     if (names.size >= CATALOGUE_MIN || DISCUSSING.test(source) || BARE_LITERALS.test(source) || talkingAbout) {
       finding.context = 'catalogue';
@@ -481,6 +503,8 @@ export function scanText(text, file, options = {}) {
   const pathContext = classifyPath(file);
   const lines = text.split(/\r?\n/);
   const seen = new Set();
+  const lastLine = new Map();
+  const named = [];
   let off = false;
 
   for (let i = 0; i < lines.length; i += 1) {
@@ -500,12 +524,18 @@ export function scanText(text, file, options = {}) {
       const match = scanLine(used, rule, context);
       if (!match) continue;
 
+      // One key written over two lines is one key.
+      if (rule.onceNear && lastLine.get(rule.id) >= i - CONTEXT_LINES) continue;
+
+      const { algorithm = rule.algorithm, exact = null } = rule.name ? rule.name(match[0]) : {};
       let severity = rule.severity;
       let title = rule.title;
-      let algorithm = rule.algorithm;
       let classical = rule.classical;
+      let advice = rule.advice;
       let detail = '';
       let bits = null;
+      let iterations = null;
+      const curve = rule.onCurve ? curveOnLine(used) || nearest(lines, i, curveOnLine) : null;
 
       if (rule.sizeAware) {
         bits = modulusOnLine(line) || modulusOnLine(context);
@@ -515,10 +545,26 @@ export function scanText(text, file, options = {}) {
         }
       }
 
+      // The detail is part of what a baseline accepted, so it stays as it was for a rule that
+      // is older than the reading of these lengths and curves.
+      if (rule.modulus === 'dh') {
+        bits = nearest(lines, i, groupOnLine);
+        if (bits) {
+          const grade = gradeModulus(bits);
+          classical = grade.classical;
+          if (SEVERITY_WEIGHT[grade.severity] > SEVERITY_WEIGHT[severity]) severity = grade.severity;
+        }
+      }
+      if (rule.algorithm === 'EC' && curve) detail = `curve ${curve}`;
+
       if (rule.iterationAware) {
-        const iterations = iterationsOnLine(line) ?? iterationsOnLine(context);
-        if (iterations === null) continue;
-        if (iterations >= 600000) {
+        iterations = iterationsOnLine(line) ?? iterationsOnLine(context);
+        if (iterations === null || iterations >= 600000) classical = CLASSICAL.ACCEPTABLE;
+        if (iterations === null) {
+          severity = 'info';
+          title = 'PBKDF2 with no iteration count beside it';
+          advice = 'Check that it runs 600000 iterations or more with SHA-256.';
+        } else if (iterations >= 600000) {
           severity = 'info';
           title = 'PBKDF2 iteration count meets guidance';
           detail = `${iterations} iterations`;
@@ -540,6 +586,7 @@ export function scanText(text, file, options = {}) {
       const key = `${rule.id}:${i}`;
       if (seen.has(key)) continue;
       seen.add(key);
+      lastLine.set(rule.id, i);
 
       findings.push({
         rule: rule.id,
@@ -553,18 +600,42 @@ export function scanText(text, file, options = {}) {
         assetPrimitive: rule.assetPrimitive || null,
         classical,
         quantum: rule.quantum,
-        advice: rule.advice,
+        advice,
         file,
         context: pathContext,
         line: i + 1,
         column: match.index + 1,
         bits,
+        ...(exact ? { exact } : {}),
+        ...(curve ? { curve } : {}),
+        ...(iterations ? { iterations } : {}),
         detail,
         evidence: options.redactEvidence === false ? line.trim().slice(0, 200) : summarise(line, match)
       });
     }
+
+    if (options.named) {
+      for (const item of namesOnLine(line, used)) named.push({ ...item, file, line: i + 1 });
+    }
   }
-  return applyContext(findings, options, lines);
+  applyContext(findings, options, lines);
+  if (options.named) options.named.push(...placeNames(named, findings, options, lines, pathContext));
+  return findings;
+}
+
+// A name in a test, in prose or in a comment is put aside for the same reasons as a
+// finding there, and one that shares its line with a finding goes with it.
+function placeNames(named, findings, options, lines, pathContext) {
+  if (options.strict) return named;
+  const known = new Map(findings.filter((f) => f.context).map((f) => [f.line, f.context]));
+  for (const item of named) {
+    const source = lines[item.line - 1] || '';
+    const documentation = DOC_EXT.has(path.extname(item.file).toLowerCase()) ? 'documentation' : null;
+    const comment = inComment(source, source.search(/[A-Za-z0-9]/), item.file) ? 'comment' : null;
+    const context = pathContext || known.get(item.line) || documentation || comment;
+    if (context) item.context = context;
+  }
+  return named;
 }
 
 // Evidence should prove the finding without copying the secret out of the file.
@@ -583,6 +654,7 @@ export function scanTree(root, options = {}) {
   const started = Date.now();
   const files = walk(root, options);
   const findings = [];
+  const named = [];
   let scanned = 0;
   let skipped = 0;
   let ignored = 0;
@@ -631,7 +703,7 @@ export function scanTree(root, options = {}) {
     }
     scanned += 1;
     const relative = path.relative(root, file) || path.basename(file);
-    findings.push(...scanText(text, relative, options));
+    findings.push(...scanText(text, relative, { ...options, named }));
   }
 
   // Certificates are parsed rather than pattern matched, so a signature
@@ -682,6 +754,7 @@ export function scanTree(root, options = {}) {
     signals,
     ignoreRules: ignoreRules.map((r) => r.pattern),
     findings: allFindings,
+    named,
     dependencies: deps.dependencies,
     certificates,
     assets: inventory(allFindings)
@@ -728,6 +801,8 @@ export function inventory(findings) {
     if (SEVERITY_WEIGHT[finding.severity] > SEVERITY_WEIGHT[asset.severity]) {
       asset.severity = finding.severity;
     }
+    // One low count among good ones makes the row of PBKDF2 weak.
+    if (finding.algorithm === 'PBKDF2' && finding.classical === CLASSICAL.WEAK) asset.classical = CLASSICAL.WEAK;
     asset.occurrences.push({
       file: finding.file,
       line: finding.line,

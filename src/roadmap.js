@@ -5,6 +5,7 @@
 
 import { QUANTUM, CLASSICAL } from './catalog.js';
 import { scoreEstate } from './risk.js';
+import { insteadOfAsset } from './ncs2.js';
 
 export const WAVES = [
   {
@@ -99,7 +100,8 @@ function effort(asset) {
   return 'low';
 }
 
-export function buildRoadmap(scan, profile = {}, now = new Date()) {
+// With a level of the Saudi standard, what replaces an asset is what that level accepts.
+export function buildRoadmap(scan, profile = {}, now = new Date(), level = null) {
   const assets = scan.assets || [];
   const estate = scoreEstate(assets, profile, now);
   const scoreById = new Map(estate.assets.map((item) => [item.id, item]));
@@ -116,7 +118,7 @@ export function buildRoadmap(scan, profile = {}, now = new Date()) {
       asset: asset.name,
       id: asset.id,
       from: asset.name,
-      to: targetFor(asset),
+      to: (level && insteadOfAsset(asset, level)) || targetFor(asset),
       risk: scored.score,
       band: scored.band,
       severity: asset.severity,
@@ -133,7 +135,7 @@ export function buildRoadmap(scan, profile = {}, now = new Date()) {
     wave.items.sort((a, b) => b.risk - a.risk || b.occurrences - a.occurrences);
   }
 
-  const actions = deriveActions(scan, estate, waves);
+  const actions = deriveActions(scan, estate, waves, level);
 
   return {
     generatedAt: now.toISOString(),
@@ -152,7 +154,29 @@ export function buildRoadmap(scan, profile = {}, now = new Date()) {
   };
 }
 
-function deriveActions(scan, estate, waves) {
+// The steps that name an algorithm, for everyone and at the two levels of the standard
+const STEPS = {
+  any: {
+    gate: 'miftah scan . --cbom cbom.json --fail-on high',
+    tls: ['Enable X25519MLKEM768 on every TLS terminator that faces the internet', 'Hybrid, so a flaw in either half is survivable. Supported by OpenSSL 3.5, BoringSSL, Go 1.24 and current browsers.'],
+    ssh: ['Add sntrup761x25519-sha512 or mlkem768x25519-sha256 to SSH', 'Administrative sessions carry the credentials for everything else.'],
+    sign: ['Pilot ML-DSA-65 in an internal certificate authority before touching the public chain', 'Signature sizes change assumptions in protocols, embedded devices and hardware security modules.']
+  }
+};
+STEPS.moderate = {
+  gate: 'miftah scan . --cbom cbom.json --standard ncs2 --level moderate --fail-on high',
+  tls: ['Enable SecP384r1MLKEM1024 on every TLS terminator that faces the internet', 'Of the three hybrid groups in RFC 10024 it is the one whose two halves the standard accepts. OpenSSL has it from version 3.5.'],
+  ssh: ['Put mlkem768x25519-sha256 first in the key exchange list of SSH', 'Administrative sessions carry the credentials for everything else.'],
+  sign: ['Pilot ML-DSA-87 in an internal certificate authority before touching the public chain', 'The standard asks the root for ADVANCED algorithms at both levels, and signature sizes change assumptions in protocols, devices and hardware modules.']
+};
+STEPS.advanced = {
+  ...STEPS.moderate,
+  gate: 'miftah scan . --cbom cbom.json --standard ncs2 --level advanced --fail-on high',
+  ssh: ['Put mlkem1024nistp384-sha384 first in the key exchange list of SSH', 'Not every build of OpenSSH has it, so check the version on each server first.']
+};
+
+function deriveActions(scan, estate, waves, level) {
+  const steps = STEPS[level] || STEPS.any;
   const actions = [];
   const findings = scan.findings || [];
   const has = (id) => findings.some((f) => f.rule === id);
@@ -187,7 +211,7 @@ function deriveActions(scan, estate, waves) {
     wave: 1,
     priority: 2,
     action: 'Generate the CBOM in CI and fail the build on new cryptography that a quantum computer breaks',
-    detail: 'miftah scan . --cbom cbom.json --fail-on high'
+    detail: steps.gate
   });
   actions.push({
     wave: 1,
@@ -199,14 +223,14 @@ function deriveActions(scan, estate, waves) {
     actions.push({
       wave: 2,
       priority: 3,
-      action: 'Enable X25519MLKEM768 on every TLS terminator that faces the internet',
-      detail: 'Hybrid, so a flaw in either half is survivable. Supported by OpenSSL 3.5, BoringSSL, Go 1.24 and current browsers.'
+      action: steps.tls[0],
+      detail: steps.tls[1]
     });
     actions.push({
       wave: 2,
       priority: 3,
-      action: 'Add sntrup761x25519-sha512 or mlkem768x25519-sha256 to SSH',
-      detail: 'Administrative sessions carry the credentials for everything else.'
+      action: steps.ssh[0],
+      detail: steps.ssh[1]
     });
   }
   if (estate.counts.quantumWeakened > 0) {
@@ -220,8 +244,8 @@ function deriveActions(scan, estate, waves) {
   actions.push({
     wave: 4,
     priority: 5,
-    action: 'Pilot ML-DSA-65 in an internal certificate authority before touching the public chain',
-    detail: 'Signature sizes change assumptions in protocols, embedded devices and hardware security modules.'
+    action: steps.sign[0],
+    detail: steps.sign[1]
   });
 
   return actions.sort((a, b) => a.priority - b.priority);

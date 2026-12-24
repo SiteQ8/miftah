@@ -3,22 +3,22 @@
 What cryptography we run, and what breaks first.
 
 Target: `examples/sample-estate`
-Report date: 2026-12-24T07:29:44.190Z
+Report date: 2026-12-24T09:04:45.764Z
 
 ## Summary
 
 | | |
 | --- | --- |
-| Post quantum readiness | 23 / 100 |
+| Post quantum readiness | 26 / 100 |
 | Highest asset risk | 77 (critical) |
-| Cryptographic assets | 21 |
-| Assets needing migration | 15 |
-| Already quantum resistant | 3 |
-| Findings | 47 |
+| Cryptographic assets | 23 |
+| Assets needing migration | 16 |
+| Already quantum resistant | 4 |
+| Findings | 50 |
 | Files read | 7 |
 | Agility score | 22 / 100 over 9 of the 14 checks, the rest need a person |
 
-critical 4, high 21, medium 6, low 4, info 12.
+critical 4, high 21, medium 8, low 4, info 13.
 
 ## The horizon
 
@@ -45,18 +45,20 @@ Secrecy and migration together run 8.92 years past the quantum computer, so traf
 | MD5 | hash | broken | broken | 75 | 2 | SHA-256 for integrity, Argon2id or scrypt for passwords |
 | 3DES | block cipher | broken | broken | 75 | 2 | AES-256-GCM |
 | TLS configuration | not an algorithm | broken | unknown | 48 | 1 |  |
-| DH | key agreement | acceptable | broken | 46 | 1 | X25519MLKEM768 hybrid key exchange |
+| DH 2048 | key agreement | acceptable | broken | 46 | 1 | X25519MLKEM768 hybrid key exchange |
 | RSA 1024 | public key encryption | broken | broken | 74 | 1 | ML-KEM-768 for key establishment, ML-DSA-65 for signatures |
 | ECB mode | block cipher | broken | unknown | 48 | 1 |  |
 | Curve25519 family | signature | strong | broken | 42 | 4 | ML-DSA-65 |
+| PBKDF2 | key derivation | weak | weakened | 45 | 2 |  |
 | RSA 2048 | public key encryption | acceptable | broken | 46 | 1 | ML-KEM-768 for key establishment, ML-DSA-65 for signatures |
+| Elliptic curve key | public key encryption | strong | broken | 39 | 1 | ML-KEM-768 for key establishment, ML-DSA-65 for signatures |
 | AES-128 | block cipher | strong | weakened | 21 | 3 | AES-256 |
 | HMAC-SHA1 | MAC | legacy | weakened | 36 | 1 | HMAC-SHA-256 |
 | SHA-256 | hash | strong | weakened | 22 | 4 |  |
 | AES-256 | block cipher | strong | resistant | 5 | 3 |  |
 | X25519MLKEM768 | hybrid | strong | resistant | 2 | 1 |  |
 | ML-DSA-65 | signature | strong | resistant | 2 | 1 |  |
-| PBKDF2 | key derivation | weak | weakened | 43 | 1 |  |
+| scrypt | key derivation | strong | resistant | 2 | 1 |  |
 
 ## Findings
 
@@ -70,6 +72,7 @@ Secrecy and migration together run 8.92 years past the quantum computer, so traf
 | low | HMAC-SHA1 in a cipher suite | `config/app.yaml:5` | Prefer the suites with GCM or POLY1305 in their name. No attack on this use is known, but it keeps SHA-1 in your systems. |
 | medium | RSA in use | `config/app.yaml:5` | Plan a move to ML-KEM-768 for key establishment and ML-DSA-65 for signatures. |
 | high | ECDH or ECDHE key agreement | `config/app.yaml:5` | Move to the X25519MLKEM768 hybrid group. Session keys are what an attacker records today to decrypt later. |
+| medium | PBKDF2 iteration count below guidance | `config/app.yaml:12` | Raise to at least 600000 with SHA-256, or move to Argon2id. |
 | critical | Hardcoded secret | `config/app.yaml:16` | Move to a KMS or an HSM and rotate the exposed value. A key in source is a key in every clone. |
 | high | SHA-1 in use | `config/sshd_config:3` | Replace with SHA-256, or SHA-384 where the artefact must outlive 2035. |
 | high | Finite field Diffie-Hellman | `config/sshd_config:3` | Move to the X25519MLKEM768 hybrid group. |
@@ -86,11 +89,12 @@ Secrecy and migration together run 8.92 years past the quantum computer, so traf
 | critical | Certificate verification disabled | `src/client.py:14` | Verification off means any interception succeeds. Pin a trust store instead. |
 | medium | RSA in use | `src/keys.js:5` | Plan a move to ML-KEM-768 for key establishment and ML-DSA-65 for signatures. |
 | high | RSA in use | `src/keys.js:9` | Plan a move to ML-KEM-768 for key establishment and ML-DSA-65 for signatures. |
-| high | ECDH or ECDHE key agreement | `src/keys.js:13` | Move to the X25519MLKEM768 hybrid group. Session keys are what an attacker records today to decrypt later. |
-| high | ECDH or ECDHE key agreement | `src/keys.js:14` | Move to the X25519MLKEM768 hybrid group. Session keys are what an attacker records today to decrypt later. |
-| high | ECDH or ECDHE key agreement | `src/keys.js:15` | Move to the X25519MLKEM768 hybrid group. Session keys are what an attacker records today to decrypt later. |
-| medium | RSA in use | `src/keys.js:19` | Plan a move to ML-KEM-768 for key establishment and ML-DSA-65 for signatures. |
-| high | RSA PKCS#1 v1.5 encryption padding | `src/keys.js:19` | Use OAEP for encryption and PSS for signatures. Bleichenbacher oracles keep resurfacing. |
+| medium | Elliptic curve key in use | `src/keys.js:13` | Find out whether the key signs or agrees on a secret, then plan a move to ML-DSA-65 or to a hybrid key exchange. |
+| high | ECDH or ECDHE key agreement | `src/keys.js:17` | Move to the X25519MLKEM768 hybrid group. Session keys are what an attacker records today to decrypt later. |
+| high | ECDH or ECDHE key agreement | `src/keys.js:18` | Move to the X25519MLKEM768 hybrid group. Session keys are what an attacker records today to decrypt later. |
+| high | ECDH or ECDHE key agreement | `src/keys.js:19` | Move to the X25519MLKEM768 hybrid group. Session keys are what an attacker records today to decrypt later. |
+| medium | RSA in use | `src/keys.js:23` | Plan a move to ML-KEM-768 for key establishment and ML-DSA-65 for signatures. |
+| high | RSA PKCS#1 v1.5 encryption padding | `src/keys.js:23` | Use OAEP for encryption and PSS for signatures. Bleichenbacher oracles keep resurfacing. |
 | high | MD5 in use | `src/legacy.js:5` | Replace with SHA-256. For passwords move to Argon2id. |
 | high | SHA-1 in use | `src/legacy.js:9` | Replace with SHA-256, or SHA-384 where the artefact must outlive 2035. |
 | high | Triple DES in use | `src/legacy.js:13` | Replace with AES-256-GCM. Disallowed by NIST SP 800-131A. |
@@ -129,7 +133,7 @@ Remove cryptography that is already broken against a classical attacker. None of
 | Embedded secret key material | a key management service, with the exposed value rotated | 48 | 1 | low |
 | TLS configuration | TLS 1.3 with the X25519MLKEM768 group | 48 | 1 | low |
 | ECB mode | AES-256-GCM | 48 | 1 | low |
-| PBKDF2 | Argon2id for passwords, HKDF-SHA-384 for key separation | 43 | 1 | low |
+| PBKDF2 | Argon2id for passwords, HKDF-SHA-384 for key separation | 45 | 2 | low |
 
 ### Wave 1: Keep an inventory
 
@@ -142,6 +146,7 @@ Hold a complete inventory, put crypto agility in place, and make the CBOM a buil
 | AES-256 | no change needed | 5 | 3 | low |
 | X25519MLKEM768 | no change needed | 2 | 1 | low |
 | ML-DSA-65 | no change needed | 2 | 1 | high |
+| scrypt | no change needed | 2 | 1 | low |
 
 ### Wave 2: Protect traffic in flight
 
@@ -152,9 +157,10 @@ Deploy hybrid key establishment everywhere a session key is negotiated. This is 
 | Asset | Replace with | Risk | Uses | Effort |
 | --- | --- | ---: | ---: | --- |
 | RSA | ML-KEM-768 for key establishment, ML-DSA-65 for signatures | 49 | 4 | low |
-| DH | X25519MLKEM768 hybrid key exchange | 46 | 1 | low |
+| DH 2048 | X25519MLKEM768 hybrid key exchange | 46 | 1 | low |
 | RSA 2048 | ML-KEM-768 for key establishment, ML-DSA-65 for signatures | 46 | 1 | low |
 | ECDH | X25519MLKEM768 hybrid key exchange | 42 | 4 | low |
+| Elliptic curve key | ML-KEM-768 for key establishment, ML-DSA-65 for signatures | 39 | 1 | low |
 
 ### Wave 3: Protect data at rest
 
@@ -184,12 +190,12 @@ Agility score: 22 / 100 over 9 of the 14 checks, the rest need a person
 
 | Status | Check | Advice |
 | --- | --- | --- |
-| in place | A cryptographic inventory exists and is current | 21 cryptographic assets identified |
+| in place | A cryptographic inventory exists and is current | 23 cryptographic assets identified |
 | missing | The inventory is machine-readable and written again on every build | No pipeline configuration found, so the inventory is a snapshot |
 | missing | No broken primitive remains in the estate | 10 occurrences of broken primitives |
 | missing | No key material is held in source or configuration | 1 occurrence of embedded key material |
 | missing | Algorithm choices are configuration, not literals | 24 percent of algorithm references sit in configuration, the rest are hardcoded |
-| partial | Symmetric keys are 256 bits where the data outlives 2035 | Reduced margin in AES-128, HMAC-SHA1, SHA-256, PBKDF2 |
+| partial | Symmetric keys are 256 bits where the data outlives 2035 | Reduced margin in PBKDF2, AES-128, HMAC-SHA1, SHA-256 |
 | partial | Key establishment uses a hybrid post quantum group | Hybrid key establishment beside paths that are classical only |
 | needs a person | Certificates carry SHA-256 or stronger and expire inside 398 days | No certificates inspected in this run |
 | missing | Randomness comes from a cryptographic source everywhere | 1 occurrence of weak randomness or static IVs |

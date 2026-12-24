@@ -10,7 +10,9 @@ export { buildCbom, validateCbom, certificateComponent, SPEC_VERSION } from './c
 export { scoreEstate, scoreAsset, moscaDeficit, normaliseProfile, band, DEFAULT_PROFILE } from './risk.js';
 export { buildRoadmap, WAVES } from './roadmap.js';
 export { runChecklist, CHECKS, STATUS } from './agility.js';
-export { assemble, toMarkdown, toHtml } from './report.js';
+export { assemble, levelIn, toMarkdown, toHtml } from './report.js';
+export { registerRows, toRegister } from './register.js';
+export { NCS2, REQUIREMENTS, VERDICTS, against, judge, judgeCertificate } from './ncs2.js';
 export { horizonStrip, compositionBar, PALETTE } from './timeline.js';
 export { buildConsole } from './console.js';
 export { t, STRINGS, LOCALES } from './i18n.js';

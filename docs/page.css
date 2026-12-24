@@ -48,6 +48,8 @@ bdi,[dir=ltr]{unicode-bidi:isolate}
 .bar a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
 .bar a:hover{text-decoration:underline}
 .bar .who{font-weight:600}
+/* a page may use the class by for something of its own: the name in the bar keeps to its line */
+.bar .who .by{margin:0;font:inherit;color:inherit}
 .bar nav{display:flex;align-items:center;gap:0 22px}
 .bar .go{background:var(--ink);color:var(--ground);padding:0 16px;font-weight:600}
 .bar .go:hover{text-decoration:none;background:var(--accent)}
@@ -339,8 +341,18 @@ li:not(.ax)>.cal{align-self:stretch;margin-block:-16px;background:repeating-line
 .halves.aft{margin-top:clamp(18px,2vw,28px)}
 .ways a{display:inline-block;margin-inline-end:24px}
 
+.law{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px clamp(36px,5vw,76px);align-items:start}
+.law h2+p{margin-top:.7em}
+.ncs{width:100%;border-collapse:collapse;table-layout:fixed;line-height:1.5}
+.ncs .n{width:42%}.ncs col.at{width:13%}
+.ncs th,.ncs td{text-align:start;vertical-align:baseline;padding:9px 0;padding-inline-end:12px;border-bottom:1px solid var(--line)}
+.ncs thead th{font-weight:400;font-size:15px;color:var(--soft);border-bottom:1.5px solid var(--ink);vertical-align:bottom}
+.ncs tbody th{font:600 .92em/1.55 var(--mono)}
+.ncs small{display:block;font:400 15px/1.5 var(--text);color:var(--soft)}
+.ncs td.at{color:var(--soft);font-variant-numeric:tabular-nums}
+
 @media (min-width:861px) and (max-width:1240px){.alg .to{padding-inline-end:0}.alg .to code{font-size:.8em}}
-@media (max-width:860px){.f-index .hero{grid-template-columns:minmax(0,1fr)}.hero .facts{order:3}.status{grid-template-columns:minmax(0,1fr);gap:44px 0}
+@media (max-width:860px){.law{grid-template-columns:minmax(0,1fr)}.f-index .hero{grid-template-columns:minmax(0,1fr)}.hero .facts{order:3}.status{grid-template-columns:minmax(0,1fr);gap:44px 0}
   .plan>li{grid-template-columns:minmax(0,1fr)}.plan .ax .cal,.plan .ax span{grid-column:1;text-align:start}.plan>.ax{padding-block:0 2px;gap:0}li:not(.ax)>.cal{margin-block:4px 0;height:34px}}
 @media (max-width:640px){
   .alg,.alg tbody,.alg tr,.alg th,.alg td{display:block}.alg thead,.alg colgroup{display:none}
@@ -355,6 +367,10 @@ li:not(.ax)>.cal{align-self:stretch;margin-block:-16px;background:repeating-line
   .alg .g button[aria-expanded=true]::after{transform:rotate(-135deg);margin:5px 4px 0}
   .status:not(.found) .shut tr:not(.g){display:none}
   .status{gap:40px 0}
+  .ncs,.ncs tbody,.ncs tr,.ncs th,.ncs td{display:block}.ncs thead,.ncs colgroup{display:none}
+  .ncs tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding-block:11px;border-bottom:1px solid var(--line)}
+  .ncs tr>*{border:0;padding:0}.ncs tbody th{grid-area:1/1}.ncs td.at{grid-area:1/2}.ncs td[data-h]{grid-column:1/-1}
+  .ncs td[data-h]::before{content:attr(data-h) ": ";color:var(--soft)}
   .years{--lab:0px}.lane{grid-template-columns:minmax(0,1fr);padding-block:10px 14px;gap:6px}.lane p:empty{display:none}.lane p{position:relative;z-index:1;background:var(--ground);justify-self:start;padding-inline-end:8px}
   .lane.line{padding:0}
 }

@@ -1,7 +1,17 @@
 # Changelog
 
-## Unreleased
+## 0.11.0, 24 December 2026
 
+- `--standard ncs2` judges a scan by the Saudi standard NCS-2:2026, at `--level moderate` or `advanced`. For each thing it found, the report says whether the level accepts it, in which section that stands and what is accepted in its place. The replacements and the plan of the whole report follow the level, the console has a tab for it, and `--fail-on standard` fails a build when something is refused. The report also sets out the four measures of the circular of the Saudi Central Bank on quantum computing.
+- `--register` writes a register of the cryptographic assets as CSV, in English or Arabic. The scan fills what it knows, and the owner, the data, the supplier and the date of the move stay empty.
+- The members of a family are told apart. SHA-512 was listed as SHA-384, ML-KEM-1024 as ML-KEM-768, ML-DSA-87 as ML-DSA-65, SecP256r1MLKEM768 as X25519MLKEM768 and scrypt as Argon2id. A comparison with an older scan shows those assets as gone and as new.
+- Found for the first time: keys on an elliptic curve in Java, Python, Node, Swift and OpenSSL where nothing says ECDSA, with the name of the curve, and SHA-3, AES-192, Ed448, X448 and bcrypt.
+- The group SecP384r1MLKEM1024 of TLS and the hybrid key exchanges of SSH are recognised. The tool recommended two of the SSH names and did not know them when it saw them.
+- The length of an RSA key is read from more calls, such as `rsa.GenerateKey`, `RSA.Create` and `-newkey rsa:2048`, and the length of a DH key from `dhparam` and from the numbered groups of SSH. An accepted RSA finding that gains its length this way is new again in a baseline.
+- The count of PBKDF2 is read from the line beside it in a configuration file, and a use with no count is recorded. A count that meets the guidance is no longer called weak, and one low count among good ones makes the asset weak.
+- A call with two quoted arguments could be taken for a sentence, which lowered its severity. Only words inside one pair of quotes count now.
+- The three letters LMS alone are no longer read as a signature. They are more often a learning system.
+- A line of code that holds `</script>` no longer breaks the console page.
 - The verdict of today on RSA follows the length of the key: broken below 2048 bits, acceptable from there on and strong from 3072. Before, every RSA key found in code was acceptable, and a certificate was judged by its signature alone, so a key of 1024 bits signed with SHA-256 came out as strong. The DH group of a TLS server is judged by the same lengths, where it used to be strong at any length.
 - The numbers move with it. RSA 1024 in the sample estate goes from a risk of 46 to 74 and from wave 2 of the plan to wave 0, and a key of 3072 bits or more loses a few points of risk.
 - An RSA certificate is listed by the length of its key, such as RSA 2048, and no longer under RSA without a length. That can add an asset to the inventory and take a point off the readiness.
@@ -23,4 +33,4 @@
 - A cipher suite is read under the name of the standard, `TLS_RSA_WITH_AES_128_CBC_SHA`, where only the spelling of OpenSSL was understood before.
 - A suite that ends with SHA and no number is recorded as HMAC-SHA1, at low severity. The sample estate gains one finding and one asset for it.
 - Triple DES is found as `DES3` in Python, `-des3` on the command line and `EVP_des_ede3_cbc` in C.
-- 224 tests.
+- 256 tests.

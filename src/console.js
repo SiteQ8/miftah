@@ -4,11 +4,17 @@
 // The page script is a classic script rather than a module, so it runs from
 // file:// without a server.
 
+import fs from 'node:fs';
+
 import { PALETTE } from './timeline.js';
 import { VERSION } from './version.js';
 import { STRINGS } from './i18n.js';
 import { WAVES, TARGET, targetFor } from './roadmap.js';
 import { THEME, SANS, MONO, severityColour, verdictText, readableOn } from './theme.js';
+
+// The page judges by the Saudi standard with the file the command line uses, so the two
+// cannot say different things.
+const NCS2_SOURCE = fs.readFileSync(new URL('./ncs2.js', import.meta.url), 'utf8').replace(/^export /gm, '');
 
 function escapeHtml(text) {
   return String(text ?? '')
@@ -19,7 +25,8 @@ function escapeHtml(text) {
 }
 
 export function buildConsole(scan = null, options = {}) {
-  const seeded = scan ? JSON.stringify(scan) : 'null';
+  // A scan carries lines of the code it read, and one of them could close the script.
+  const seeded = scan ? JSON.stringify(scan).replace(/</g, '\\u003c') : 'null';
   const version = options.version || VERSION;
   // The copy on the website links its name back to the home page.
   const brand = options.home ? ['a', ` href="${escapeHtml(options.home)}"`] : ['div', ''];
@@ -102,12 +109,20 @@ export function buildConsole(scan = null, options = {}) {
       <button type="button" class="tab active" data-panel="inventory" role="tab" aria-selected="true">Inventory</button>
       <button type="button" class="tab" data-panel="debt" role="tab" aria-selected="false">Findings</button>
       <button type="button" class="tab" data-panel="roadmap" role="tab" aria-selected="false">Roadmap</button>
+      <button type="button" class="tab" data-panel="standard" role="tab" aria-selected="false">Saudi standard</button>
       <input type="search" id="search" placeholder="Filter by algorithm, file or rule" aria-label="Filter">
     </nav>
 
     <section id="inventory" class="panel" role="tabpanel"></section>
     <section id="debt" class="panel" role="tabpanel" hidden></section>
     <section id="roadmap" class="panel" role="tabpanel" hidden></section>
+    <section id="standard" class="panel" role="tabpanel" hidden>
+      <div class="level" role="group" aria-label="Level of the standard">
+        <button type="button" data-level="moderate" aria-pressed="true">MODERATE</button>
+        <button type="button" data-level="advanced" aria-pressed="false">ADVANCED</button>
+      </div>
+      <div id="standardBody"></div>
+    </section>
   </div>
 </main>
 
@@ -169,7 +184,15 @@ var VERDICT_COLOUR = ${JSON.stringify({
   })};
 var PRIMITIVE = ${JSON.stringify(STRINGS.en.primitive)};
 
-var state = { scan: null, profile: { shelfLife: 10, migrationYears: 5, crqcYear: 2033, exposure: 'internet' }, filter: '', panel: 'inventory' };
+var NCS = (function () {
+${NCS2_SOURCE}
+return { against: against, page: NCS2.page.en };
+})();
+var NCS_WORD = ${JSON.stringify(STRINGS.en.ncs)};
+var STATE_WORD = ${JSON.stringify(STRINGS.en.state)};
+var TONE = { unmet: 'broken', refused: 'broken', open: 'weakened', look: 'weakened', beside: 'weakened', case: 'weakened', met: 'resistant', accepted: 'resistant', none: 'unknown' };
+
+var state = { level: 'moderate', scan: null, profile: { shelfLife: 10, migrationYears: 5, crqcYear: 2033, exposure: 'internet' }, filter: '', panel: 'inventory' };
 
 function esc(text) {
   return String(text === undefined || text === null ? '' : text)
@@ -427,6 +450,49 @@ function renderRoadmap(estate) {
   }).join('');
 }
 
+function toned(word, tone) {
+  return '<strong style="color:' + (VERDICT_COLOUR[TONE[tone]] || VERDICT_COLOUR.unknown) + '">' + esc(word) + '</strong>';
+}
+
+function renderStandard() {
+  var result = NCS.against(state.scan, state.level);
+  var counts = result.counts;
+  var open = counts.look + counts.beside + counts['case'];
+  var requirements = result.requirements.map(function (item) {
+    var found = item.missing
+      ? ${JSON.stringify(STRINGS.en.standardMissing)}
+      : item.id === 'pq' && item.state === 'open' ? ${JSON.stringify(STRINGS.en.standardBegun)}
+      : [['not accepted', item.refused], ['to settle', item.open], ['accepted', item.accepted]]
+        .filter(function (part) { return part[1].length; })
+        .map(function (part) { return part[0] + ' ' + part[1].length; }).join(', ');
+    return '<tr><td data-th="Section">' + esc(item.at) + '</td><td class="line first"><strong>' + esc(item.name) + '</strong></td>'
+      + '<td data-th="State">' + toned(STATE_WORD[item.state], item.state) + '</td><td class="line">' + esc(found) + '</td></tr>';
+  });
+  var rows = result.rows.filter(function (row) {
+    return row.verdict !== 'accepted' && matches(row.name + ' ' + row.places.join(' ') + ' ' + row.at);
+  }).map(function (row) {
+    return '<tr><td>' + toned(NCS_WORD[row.verdict], row.verdict) + '</td>'
+      + '<td class="line first"><strong>' + whole(row.name) + '</strong><span class="note">' + esc(row.why.join(' ')) + '</span></td>'
+      + '<td data-th="Section">' + esc(row.at) + '</td>'
+      + '<td class="line">' + row.places.map(function (place) { return '<code>' + esc(place) + '</code>'; }).join(' ') + '</td>'
+      + '<td class="line" data-th="Accepted in its place">' + whole(row.instead) + '</td></tr>';
+  });
+  var accepted = result.rows.filter(function (row) { return row.verdict === 'accepted'; }).map(function (row) { return row.name; });
+  return '<p class="standard-verdict">At this level NCS-2:2026 does not accept ' + counts.refused + ' of the ' + result.total + ' things found, ' + open
+    + ' need a decision or a second look, and ' + counts.accepted + ' are accepted.</p>'
+    + '<h3>Each requirement that a scan can see</h3>'
+    + '<table class="by-requirement"><colgroup><col class="c-at"><col class="c-name"><col class="c-state"><col class="c-found"></colgroup>'
+    + '<thead><tr><th>Section</th><th>Requirement</th><th>State</th><th>What was found</th></tr></thead><tbody>' + requirements.join('') + '</tbody></table>'
+    + '<h3>What has to change, and what the level accepts in its place</h3>'
+    + (rows.length
+      ? '<table class="by-use"><colgroup><col class="c-verdict"><col class="c-use"><col class="c-at"><col class="c-where"><col class="c-instead"></colgroup>'
+        + '<thead><tr><th>Verdict</th><th>What was found</th><th>Section</th><th>Location</th><th>Accepted in its place</th></tr></thead><tbody>' + rows.join('') + '</tbody></table>'
+      : '<p class="empty">Nothing here.</p>')
+    + (accepted.length ? '<p>Accepted as they are: ' + whole(accepted.join(', ')) + '.</p>' : '')
+    + (result.aside.length ? '<p>Named only in tests, comments, documents or lists, so not judged: ' + whole(result.aside.join(', ')) + '.</p>' : '')
+    + '<p>Each verdict has the section of the standard beside it, so it can be read against <a href="' + NCS.page + '">the text of the authority</a>.</p>';
+}
+
 function render() {
   if (!state.scan) return;
   var estate = scoreEstate(state.scan.assets || [], state.profile);
@@ -463,6 +529,10 @@ function render() {
   document.getElementById('inventory').innerHTML = renderInventory(estate);
   document.getElementById('debt').innerHTML = renderDebt();
   document.getElementById('roadmap').innerHTML = renderRoadmap(estate);
+  document.getElementById('standardBody').innerHTML = renderStandard();
+  Array.prototype.forEach.call(document.querySelectorAll('.level button'), function (button) {
+    button.setAttribute('aria-pressed', String(button.getAttribute('data-level') === state.level));
+  });
 }
 
 function showReport() {
@@ -478,6 +548,7 @@ function load(data, sample) {
   if (!Array.isArray(scan.assets)) scan.assets = [];
   if (!Array.isArray(scan.findings)) scan.findings = [];
   state.scan = scan;
+  if (scan.standard && scan.standard.level) state.level = scan.standard.level;
   document.getElementById('error').hidden = true;
   document.getElementById('sampleNote').hidden = !sample;
   showReport();
@@ -523,9 +594,16 @@ function bind() {
         other.setAttribute('aria-selected', String(other === tab));
       });
       state.panel = tab.getAttribute('data-panel');
-      ['inventory', 'debt', 'roadmap'].forEach(function (name) {
+      ['inventory', 'debt', 'roadmap', 'standard'].forEach(function (name) {
         document.getElementById(name).hidden = name !== state.panel;
       });
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.level button'), function (button) {
+    button.addEventListener('click', function () {
+      state.level = button.getAttribute('data-level');
+      render();
     });
   });
 
@@ -639,6 +717,8 @@ body {
   font-size: 15px;
   line-height: 1.55;
   font-variant-numeric: tabular-nums;
+  /* Some fonts draw the x between two numbers as a multiplication sign. */
+  font-variant-ligatures: no-contextual;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -901,6 +981,35 @@ table { table-layout: fixed; }
 .wave col.c-to { width: 52%; }
 .wave col.c-num { width: 10%; }
 
+.by-requirement col.c-at { width: 13%; }
+.by-requirement col.c-name { width: 37%; }
+.by-requirement col.c-state { width: 14%; }
+.by-requirement col.c-found { width: 36%; }
+.by-use col.c-verdict { width: 13%; }
+.by-use col.c-use { width: 33%; }
+.by-use col.c-at { width: 9%; }
+.by-use col.c-where { width: 20%; }
+.by-use col.c-instead { width: 25%; }
+
+.level { display: flex; margin: 0 0 18px; }
+.level button {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 6px 18px;
+  color: var(--ink);
+  background: var(--paper-raised);
+  border: 1px solid var(--slate);
+  cursor: pointer;
+}
+.level button + button { border-left: 0; }
+.level button[aria-pressed='true'] { background: var(--vault); border-color: var(--vault); color: var(--on-vault); }
+#standard h3 { font-size: 18px; font-weight: 600; margin: 30px 0 10px; }
+#standard p { max-width: 74ch; margin: 16px 0 0; }
+#standard .standard-verdict { margin: 0; font-size: 17px; font-weight: 600; }
+#standard a { color: var(--ink); text-underline-offset: 3px; }
+
 .wave { margin-bottom: 34px; }
 .wave h3 { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
 .wave-window { margin-left: 8px; font-size: 14px; font-weight: 400; color: var(--slate); }
@@ -920,6 +1029,7 @@ table { table-layout: fixed; }
   td.line { flex: 1 0 100%; min-width: 0; }
   td[data-th]::before { content: attr(data-th) ": "; color: var(--slate); }
   #debt td:nth-child(2) { flex: 1 1 0; min-width: 60%; }
+  #standard td.first { order: -1; }
   .asset-note, .note { max-width: none; }
 }
 

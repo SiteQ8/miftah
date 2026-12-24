@@ -13,7 +13,9 @@ import { buildCbom, validateCbom } from '../src/cbom.js';
 import { scoreEstate, DEFAULT_PROFILE } from '../src/risk.js';
 import { buildRoadmap } from '../src/roadmap.js';
 import { runChecklist } from '../src/agility.js';
-import { assemble, toMarkdown, toHtml } from '../src/report.js';
+import { assemble, levelIn, toMarkdown, toHtml } from '../src/report.js';
+import { toRegister } from '../src/register.js';
+import { against } from '../src/ncs2.js';
 import { buildConsole } from '../src/console.js';
 import { SEVERITY_WEIGHT } from '../src/rules.js';
 import { VERSION } from '../src/index.js';
@@ -23,7 +25,7 @@ import {
 import { buildSarif, validateSarif } from '../src/sarif.js';
 import { readVendors } from '../src/deps.js';
 import { diffScans, summariseDiff } from '../src/diff.js';
-import { loadConfig, resolveProfile, describeProfile } from '../src/config.js';
+import { loadConfig, resolveProfile, describeProfile, STANDARDS, LEVELS } from '../src/config.js';
 
 // `miftah scan . | head` closes the pipe before the summary is written. The rest of
 // it has no reader, and the exit code still counts.
@@ -68,15 +70,20 @@ Options
   --cbom <file>        Write a CycloneDX 1.6 CBOM
   --md <file>          Write a Markdown report
   --html <file>        Write an HTML report
+  --register <file>    Write a register of cryptographic assets as CSV, with empty
+                       columns for the owner, the data and the date of the move
   --out <file>         Output path for cbom, report and console
   --lang <en|ar>       Report language, default en
+  --standard ncs2      Judge the scan by the Saudi standard NCS-2:2026
+  --level <level>      moderate or advanced, the level of that standard, default moderate
   --shelf-life <n>     Years the data must stay secret, default ${DEFAULT_PROFILE.shelfLife}
   --migration <n>      Years the migration takes, default ${DEFAULT_PROFILE.migrationYears}
   --horizon <year>     Year a relevant quantum computer is assumed, default ${DEFAULT_PROFILE.crqcYear}
   --exposure <kind>    internet, partner, internal or airgapped
   --certs <path>       Fold certificates into a scan
   --endpoint <h:p>     Fold a live TLS probe into a scan, repeatable
-  --fail-on <level>    Exit non zero at or above this severity
+  --fail-on <level>    Exit non zero at or above this severity, or with the word
+                       standard when the standard refuses something
   --baseline <file>    Only fail on findings absent from this baseline
   --sarif <file>       Write SARIF 2.1.0 for code scanning
   --vendors <file>     A supplier list, so bought cryptography is tracked too
@@ -96,6 +103,7 @@ Examples
   miftah diff last-quarter.json now.json  how the estate moved
   miftah scan . --baseline .miftah-baseline.json --fail-on high --sarif out.sarif
   miftah scan ./service --endpoint api.example.com:443 --html report.html
+  miftah scan . --standard ncs2 --level advanced --lang ar --html report.html --register assets.csv
   miftah tls example.com:443 --json tls.json
   miftah console scan.json --out console.html
 `;
@@ -145,6 +153,19 @@ function profileFrom(options) {
   return resolveFrom(options).profile;
 }
 
+// The level of the Saudi standard to judge by, or null when nobody asked for it.
+function levelFrom(options, saved = null) {
+  const { standard, level } = options;
+  if (standard !== undefined && !STANDARDS.includes(standard)) {
+    throw new Error(`--standard takes ${STANDARDS.join(' or ')}, got ${standard === true ? 'nothing' : standard}.`);
+  }
+  if (level !== undefined && !LEVELS.includes(level)) {
+    throw new Error(`--level takes ${LEVELS.join(' or ')}, got ${level === true ? 'nothing' : level}.`);
+  }
+  if (standard === undefined && level !== undefined && !saved) throw new Error('--level belongs to --standard ncs2.');
+  return standard !== undefined || level !== undefined || saved ? level || saved || 'moderate' : null;
+}
+
 function readConfig(target, options) {
   if (options['no-config']) return null;
   const root = fs.existsSync(target) && fs.statSync(target).isDirectory() ? target : path.dirname(target);
@@ -163,6 +184,8 @@ function readConfig(target, options) {
   if (!options['fail-on'] && config.failOn) options['fail-on'] = config.failOn;
   if (!options.vendors && config.vendors) options.vendors = config.vendors;
   if (!options.baseline && config.baseline) options.baseline = config.baseline;
+  if (!options.standard && config.standard) options.standard = config.standard;
+  if (!options.level && config.level && options.standard) options.level = config.level;
   if (config.strict) options.strict = true;
   if (config.lockfiles) options.lockfiles = true;
   if (config.maxFiles && !options['max-files']) options['max-files'] = config.maxFiles;
@@ -254,6 +277,27 @@ function printSummary(scan, profile) {
   return estate;
 }
 
+const VERDICT_PAINT = { refused: red, look: amber, beside: amber, case: amber, accepted: green };
+
+function printStandard(standard) {
+  const { counts, total } = standard;
+  const open = counts.look + counts.beside + counts.case;
+  process.stdout.write(`${dim('-'.repeat(64))}\n`);
+  process.stdout.write(`  ${bold(standard.name)}  ${dim(`${standard.level.toUpperCase()} level, ${total} things judged`)}\n`);
+  process.stdout.write(`  ${red(`not accepted ${counts.refused}`)}  ${amber(`to settle ${open}`)}  ${green(`accepted ${counts.accepted}`)}\n`);
+  const missing = standard.requirements.some((requirement) => requirement.missing);
+  if (missing) process.stdout.write(`  ${red('No post quantum algorithm that this level accepts was found.')}\n`);
+  const certificates = standard.certificates.filter((cert) => cert.faults.length)
+    .map((cert) => ({ verdict: cert.verdict, at: cert.faults[0].at, name: `Certificate ${cert.subject}`, places: [cert.source] }));
+  const left = [...certificates, ...standard.rows.filter((item) => item.verdict !== 'accepted')];
+  for (const row of left.slice(0, 10)) {
+    process.stdout.write(`    ${VERDICT_PAINT[row.verdict](row.at.padEnd(8))} ${row.name.padEnd(36)} ${dim(row.places[0] || '')}\n`);
+  }
+  const more = left.length - 10;
+  if (more > 0) process.stdout.write(`    ${dim(`and ${more} more, all of them in the report`)}\n`);
+  process.stdout.write('\n');
+}
+
 function failLevel(scan, level) {
   if (!level || level === true) return 0;
   const threshold = SEVERITY_WEIGHT[level];
@@ -267,6 +311,8 @@ async function commandScan(options) {
   if (!fs.existsSync(target)) throw new Error(`No such path: ${target}`);
 
   options.config = readConfig(target, options);
+  const level = levelFrom(options);
+  if (options['fail-on'] === 'standard' && !level) throw new Error('--fail-on standard needs --standard ncs2.');
 
   const scan = scanTree(target, {
     exclude: [...options.exclude, ...(options.config?.exclude || [])],
@@ -349,10 +395,18 @@ async function commandScan(options) {
     };
   }
 
+  if (level) scan.standard = against(scan, level);
+
   emit(scan, options, gated);
   if (!options.quiet) {
     printSummary(scan, profileFrom(options));
+    if (scan.standard) printStandard(scan.standard);
     if (split) printBaseline(split, options.baseline);
+  }
+  if (options['fail-on'] === 'standard') {
+    // With a baseline, only what came after it can fail the build.
+    const judged = split ? against({ findings: gated }, level) : scan.standard;
+    return judged.counts.refused ? 1 : 0;
   }
   return failLevel({ findings: gated }, options['fail-on']);
 }
@@ -444,6 +498,7 @@ function emit(scan, options, gated) {
   const locale = options.lang === 'ar' ? 'ar' : 'en';
   if (options.md && options.md !== true) written.push(write(options.md, toMarkdown(model, locale)));
   if (options.html && options.html !== true) written.push(write(options.html, toHtml(model, locale)));
+  if (options.register && options.register !== true) written.push(write(options.register, toRegister(model, locale)));
 
   if (written.length && !options.quiet) {
     for (const file of written) process.stdout.write(`${cyan('wrote')} ${path.relative(process.cwd(), file)}\n`);
@@ -569,7 +624,7 @@ async function commandRisk(options) {
 
 async function commandRoadmap(options) {
   const scan = readScan(options._[1]);
-  const roadmap = buildRoadmap(scan, profileFrom(options));
+  const roadmap = buildRoadmap(scan, profileFrom(options), new Date(), levelFrom(options, levelIn(scan)));
   if (options.json && options.json !== true) write(options.json, `${JSON.stringify(roadmap, null, 2)}\n`);
   if (options.quiet) return 0;
 
@@ -678,16 +733,17 @@ async function commandChecklist(options) {
 
 async function commandReport(options) {
   const scan = readScan(options._[1]);
-  const model = assemble(scan, profileFrom(options));
+  const model = assemble(scan, profileFrom(options), new Date(), { level: levelFrom(options, levelIn(scan)) });
   const locale = options.lang === 'ar' ? 'ar' : 'en';
   const out = options.out;
 
   if (options.md && options.md !== true) write(options.md, toMarkdown(model, locale));
   if (options.html && options.html !== true) write(options.html, toHtml(model, locale));
+  if (options.register && options.register !== true) write(options.register, toRegister(model, locale));
   if (out && out !== true) {
     write(out, out.endsWith('.html') ? toHtml(model, locale) : toMarkdown(model, locale));
   }
-  if (!options.md && !options.html && !out) {
+  if (!options.md && !options.html && !options.register && !out) {
     process.stdout.write(toMarkdown(model, locale));
     return 0;
   }

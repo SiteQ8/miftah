@@ -41,7 +41,43 @@ const PEM_TEMPLATE = /(?:<[A-Za-z_ .-]{2,}>|\{\{|\$\{|YOUR[-_ ]|PASTE[-_ ]?|REPL
 
 const SECRET_REJECT = /(process\.env|os\.environ|getenv|System\.getenv|ENV\[|\$\{|\{\{|<[a-z_]+>|xxxx|changeme|placeholder|example|your[-_ ](?:[a-z]+[-_ ]){0,2}(?:key|password|secret|token|api)|change[-_ ]?me|<[A-Z_]+>|<your|replace[-_ ]?me|test[-_]?(?:key|token)|not[-_ ]?a[-_ ]?real|dummy|sample|redacted|FIXME|TODO|https?:\/\/|BEGIN [A-Z ]*PRIVATE KEY)/i;
 
-const PLACEHOLDER = /(process\.env|os\.environ|getenv|System\.getenv|ENV\[|\$\{|\{\{|<[a-z_]+>|xxxx|changeme|placeholder|example|your[-_]?key|dummy|sample|redacted|FIXME|TODO)/i;
+// Where one rule stands for a family, this names the member that the line holds. The
+// second name, `exact`, is for a member that has no entry of its own in the catalogue.
+const digits = (text) => (/\d{2,4}(?!.*\d)/.exec(text) || [])[0];
+
+const nameKem = (text) => {
+  const size = digits(text);
+  if (/kyber/i.test(text)) return { algorithm: `ML-KEM-${size || 768}`, exact: `Kyber${size || ''}` };
+  return size ? { algorithm: `ML-KEM-${size}` } : { exact: 'ML-KEM' };
+};
+
+const DILITHIUM = { 2: 44, 3: 65, 5: 87 };
+const DSA_SIZES = new Set(['44', '65', '87']);
+const nameDsa = (text) => {
+  const draft = /dilithium(\d?)/i.exec(text);
+  if (draft) return { algorithm: `ML-DSA-${DILITHIUM[draft[1]] || 65}`, exact: `Dilithium${draft[1]}` };
+  const size = digits(text);
+  return DSA_SIZES.has(size) ? { algorithm: `ML-DSA-${size}` } : { exact: 'ML-DSA' };
+};
+
+const nameHashSignature = (text) => {
+  if (/xmss/i.test(text)) return { algorithm: 'XMSS' };
+  if (/lms|ots/i.test(text)) return { algorithm: 'LMS' };
+  if (/sphincs/i.test(text)) return { exact: 'SPHINCS+' };
+  const size = (/(128|192|256)[sf]?$/i.exec(text) || [])[1];
+  return size ? { exact: `SLH-DSA-${size}` } : {};
+};
+
+// The group of TLS is X25519MLKEM768 and SSH calls the same pair mlkem768x25519-sha256.
+const nameHybrid = (text) => {
+  const plain = text.toLowerCase().replace(/[-_]/g, '');
+  if (/^sntrup/.test(plain)) return { algorithm: 'SNTRUP761X25519', exact: 'sntrup761x25519-sha512' };
+  const nist = /p256|p384/.exec(plain);
+  const algorithm = !nist ? 'X25519MLKEM768' : nist[0] === 'p256' ? 'SECP256R1MLKEM768' : 'SECP384R1MLKEM1024';
+  if (/kyber/.test(plain)) return { algorithm, exact: 'X25519Kyber768' };
+  if (!/^mlkem/.test(plain)) return { algorithm };
+  return { algorithm, exact: { X25519MLKEM768: 'mlkem768x25519-sha256', SECP256R1MLKEM768: 'mlkem768nistp256-sha256', SECP384R1MLKEM1024: 'mlkem1024nistp384-sha384' }[algorithm] };
+};
 
 export const RULES = [
   // ----- broken hashes -------------------------------------------------
@@ -89,11 +125,23 @@ export const RULES = [
     id: 'MFT-H005',
     title: 'SHA-384 or SHA-512 recorded',
     algorithm: 'SHA-384',
-    pattern: tok('sha-?384|sha-?512'),
+    pattern: tok('sha-?384|sha-?512(?:[-/_]256)?'),
+    name: (text) => ({ algorithm: /384/.test(text) ? 'SHA-384' : /512\W?_?256/.test(text) ? 'SHA-512/256' : 'SHA-512' }),
     severity: 'info',
     classical: CLASSICAL.STRONG,
     quantum: QUANTUM.RESISTANT,
     advice: 'No action. Both digests keep a comfortable margin against Grover.'
+  },
+  {
+    id: 'MFT-H006',
+    title: 'SHA-3 or SHAKE recorded',
+    algorithm: 'SHA3-256',
+    pattern: tok('sha-?3[-_](?:256|384|512)|shake[-_]?(?:128|256)'),
+    severity: 'info',
+    classical: CLASSICAL.STRONG,
+    quantum: QUANTUM.RESISTANT,
+    name: (text) => ({ algorithm: `${/shake/i.test(text) ? 'SHAKE' : 'SHA3-'}${digits(text)}` }),
+    advice: 'Sound today. Prefer the 384 bit and 512 bit sizes for long-lived artefacts.'
   },
 
   // ----- broken and weak ciphers ---------------------------------------
@@ -173,6 +221,16 @@ export const RULES = [
     advice: 'Move to AES-256 for anything with a secrecy horizon past 2035.'
   },
   {
+    id: 'MFT-C011',
+    title: 'AES-192 recorded',
+    algorithm: 'AES-192',
+    pattern: tok('aes-?192|AES_192|aes192'),
+    severity: 'low',
+    classical: CLASSICAL.STRONG,
+    quantum: QUANTUM.WEAKENED,
+    advice: 'Move to AES-256 for anything with a secrecy horizon past 2035.'
+  },
+  {
     id: 'MFT-C008',
     title: 'AES-256 recorded',
     algorithm: 'AES-256',
@@ -187,6 +245,7 @@ export const RULES = [
     title: 'ChaCha20 recorded',
     algorithm: 'CHACHA20',
     pattern: tok('chacha20|chacha20-poly1305|xchacha20'),
+    name: (text) => (/^x/i.test(text) ? { exact: 'XChaCha20' } : {}),
     severity: 'info',
     classical: CLASSICAL.STRONG,
     quantum: QUANTUM.RESISTANT,
@@ -220,7 +279,8 @@ export const RULES = [
     id: 'MFT-A002',
     title: 'ECDSA in use',
     algorithm: 'ECDSA',
-    pattern: tok('ecdsa|EC_KEY|SHA256withECDSA|es256|es384'),
+    pattern: tok('ecdsa|EC_KEY|SHA(?:256|384|512)withECDSA|es256|es384|es512'),
+    onCurve: true,
     severity: 'medium',
     classical: CLASSICAL.STRONG,
     quantum: QUANTUM.BROKEN,
@@ -230,7 +290,8 @@ export const RULES = [
     id: 'MFT-A003',
     title: 'ECDH or ECDHE key agreement',
     algorithm: 'ECDH',
-    pattern: tok('ecdhe?|ECDH_KEY|ecdh_key_agreement'),
+    pattern: tok('ecdhe?|ECDH_KEY|ecdh_key_agreement|createECDH'),
+    onCurve: true,
     severity: 'high',
     classical: CLASSICAL.STRONG,
     quantum: QUANTUM.BROKEN,
@@ -241,6 +302,7 @@ export const RULES = [
     title: 'Finite field Diffie-Hellman',
     algorithm: 'DH',
     pattern: tok('dhe?-rsa|diffie-?hellman|DHParameter|dhparam'),
+    modulus: 'dh',
     severity: 'high',
     classical: CLASSICAL.ACCEPTABLE,
     quantum: QUANTUM.BROKEN,
@@ -261,7 +323,9 @@ export const RULES = [
     title: 'Ed25519 or X25519 in use',
     algorithm: 'ED25519',
     assetLabel: 'Curve25519 family',
-    pattern: tok('ed25519|x25519|curve25519'),
+    // The curve inside the name of a hybrid group is not used on its own.
+    pattern: tok('(?:ed25519|x25519|curve25519)(?![-_]?(?:mlkem|kyber))'),
+    name: (text) => ({ exact: { ed: 'Ed25519', x2: 'X25519', cu: 'Curve25519' }[text.slice(0, 2).toLowerCase()] }),
     severity: 'medium',
     classical: CLASSICAL.STRONG,
     quantum: QUANTUM.BROKEN,
@@ -272,6 +336,7 @@ export const RULES = [
     title: 'Weak elliptic curve',
     algorithm: 'ECDSA',
     pattern: tok('secp192r1|secp224r1|prime192v1|P-192|P-224'),
+    onCurve: true,
     severity: 'high',
     classical: CLASSICAL.WEAK,
     quantum: QUANTUM.BROKEN,
@@ -287,13 +352,42 @@ export const RULES = [
     quantum: QUANTUM.BROKEN,
     advice: 'Use OAEP for encryption and PSS for signatures. Bleichenbacher oracles keep resurfacing.'
   },
+  {
+    id: 'MFT-A009',
+    title: 'Elliptic curve key in use',
+    algorithm: 'EC',
+    pattern: /generateKeyPair(?:Sync)?\s*\(\s*["']ec["']|KeyPairGenerator\.getInstance\s*\(\s*"EC"|(?<![A-Za-z0-9_])ec\.generate_private_key|EVP_EC_gen|(?<![A-Za-z0-9_])ecparam(?![A-Za-z0-9_])|ECGenParameterSpec|(?<![A-Za-z0-9])(?:secp(?:256|384|521)r1|secp256k1|prime256v1|brainpoolP\d+[rt]1|nistP(?:256|384|521))(?![A-Za-z0-9])|["']P-(?:256|384|521)["']|(?<![A-Za-z0-9])P(?:256|384|521)\.(?:Signing|KeyAgreement)/i,
+    severity: 'medium',
+    classical: CLASSICAL.STRONG,
+    quantum: QUANTUM.BROKEN,
+    onCurve: true,
+    // The call and the name of the curve often stand on two lines and are one key.
+    // Where the lines beside it say ECDSA or ECDH, that rule speaks for it.
+    onceNear: true,
+    rejectInContext: true,
+    reject: /ecdsa|ecdh|es256|es384|es512|ssl_groups|["'\s](?:curves|groups)["'\s]*[:=]|x25519|mlkem/i,
+    advice: 'Find out whether the key signs or agrees on a secret, then plan a move to ML-DSA-65 or to a hybrid key exchange.'
+  },
+  {
+    id: 'MFT-A010',
+    title: 'Ed448 or X448 in use',
+    algorithm: 'ED448',
+    assetLabel: 'Curve448 family',
+    pattern: tok('(?:ed448|x448|curve448)(?![-_]?mlkem)'),
+    severity: 'medium',
+    classical: CLASSICAL.STRONG,
+    quantum: QUANTUM.BROKEN,
+    name: (text) => ({ exact: { ed: 'Ed448', x4: 'X448', cu: 'Curve448' }[text.slice(0, 2).toLowerCase()] }),
+    advice: 'Keep it as the classical half of a hybrid, then add ML-KEM-1024 or ML-DSA-87 alongside.'
+  },
 
   // ----- post quantum, the good news ------------------------------------
   {
     id: 'MFT-P001',
     title: 'ML-KEM in use',
     algorithm: 'ML-KEM-768',
-    pattern: tok('ml-?kem(-?\\d{3,4})?|kyber(512|768|1024)?'),
+    pattern: tok('ml-?kem(-?\\d{3,4})?|kyber-?(512|768|1024)?'),
+    name: nameKem,
     severity: 'info',
     classical: CLASSICAL.STRONG,
     quantum: QUANTUM.RESISTANT,
@@ -304,6 +398,7 @@ export const RULES = [
     title: 'ML-DSA in use',
     algorithm: 'ML-DSA-65',
     pattern: tok('ml-?dsa(-?\\d{2})?|dilithium\\d?'),
+    name: nameDsa,
     severity: 'info',
     classical: CLASSICAL.STRONG,
     quantum: QUANTUM.RESISTANT,
@@ -313,7 +408,9 @@ export const RULES = [
     id: 'MFT-P003',
     title: 'SLH-DSA or hash-based signature in use',
     algorithm: 'SLH-DSA',
-    pattern: tok('slh-?dsa|sphincs\\+?|xmss(mt)?|\\blms\\b'),
+    // Three letters alone are more often a learning system than a signature.
+    pattern: tok('slh-?dsa(?:[-_](?:sha2|shake))?(?:[-_](?:128|192|256)[sf]?)?|sphincs\\+?|xmss(mt)?|hss[-_/]?lms|lms[-_](?:sha\\w*|ots\\w*|hss)|lm-?ots'),
+    name: nameHashSignature,
     severity: 'info',
     classical: CLASSICAL.STRONG,
     quantum: QUANTUM.RESISTANT,
@@ -323,7 +420,8 @@ export const RULES = [
     id: 'MFT-P004',
     title: 'Hybrid key exchange group in use',
     algorithm: 'X25519MLKEM768',
-    pattern: tok('x25519mlkem768|x25519_kyber768|p256_mlkem768|secp256r1mlkem768'),
+    pattern: tok('x25519[-_]?mlkem768|x25519[-_]?kyber768(?:draft\\d+)?|(?:secp256r1|p256)[-_]?mlkem768|(?:secp384r1|p384)[-_]?mlkem1024|mlkem768x25519(?:-sha256)?|mlkem768nistp256(?:-sha256)?|mlkem1024nistp384(?:-sha384)?|sntrup761x25519(?:-sha512)?'),
+    name: nameHybrid,
     severity: 'info',
     classical: CLASSICAL.STRONG,
     quantum: QUANTUM.RESISTANT,
@@ -388,7 +486,7 @@ export const RULES = [
     id: 'MFT-K005',
     title: 'PBKDF2 iteration count below guidance',
     algorithm: 'PBKDF2',
-    pattern: /pbkdf2[A-Za-z0-9_]*\s*\(?[^;\n]{0,120}?(?<![A-Za-z0-9_])(\d{3,6})(?![A-Za-z0-9_])/i,
+    pattern: /pbkdf2/i,
     severity: 'medium',
     classical: CLASSICAL.WEAK,
     quantum: QUANTUM.WEAKENED,
@@ -399,11 +497,23 @@ export const RULES = [
     id: 'MFT-K006',
     title: 'Argon2id or scrypt in use',
     algorithm: 'ARGON2ID',
-    pattern: tok('argon2i?d?|scrypt'),
+    pattern: tok('argon2i?d?|scrypt(?:Sync)?'),
+    name: (text) => (/scrypt/i.test(text) ? { algorithm: 'SCRYPT' } : {}),
     severity: 'info',
     classical: CLASSICAL.STRONG,
     quantum: QUANTUM.RESISTANT,
     advice: 'No action. Memory-hard derivation is the right choice for passwords.'
+  },
+  {
+    id: 'MFT-K007',
+    title: 'bcrypt in use',
+    algorithm: 'BCRYPT',
+    // bcrypt.h and bcrypt.dll are the cryptography interface of Windows, which is another thing
+    pattern: /(?<![A-Za-z0-9_])bcrypt(?:js)?(?![A-Za-z0-9_]|\.(?:h|lib|dll)(?![a-z]))|PASSWORD_BCRYPT|BCryptPasswordEncoder|\$2[aby]\$\d\d\$/i,
+    severity: 'info',
+    classical: CLASSICAL.ACCEPTABLE,
+    quantum: QUANTUM.WEAKENED,
+    advice: 'Keep the cost at 12 or above, and prefer Argon2id for new systems.'
   },
 
   // ----- library and platform level findings ----------------------------

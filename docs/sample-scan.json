@@ -1,8 +1,8 @@
 {
   "generator": "miftah",
   "target": "examples/sample-estate",
-  "startedAt": "2026-12-24T07:29:44.174Z",
-  "durationMs": 12,
+  "startedAt": "2026-12-24T09:04:45.736Z",
+  "durationMs": 22,
   "filesFound": 7,
   "truncated": false,
   "limits": {
@@ -236,6 +236,28 @@
       "evidence": "cipher: aes-256-gcm"
     },
     {
+      "rule": "MFT-K005",
+      "title": "PBKDF2 iteration count below guidance",
+      "severity": "medium",
+      "algorithm": "PBKDF2",
+      "mode": null,
+      "protocol": null,
+      "materialType": null,
+      "assetLabel": null,
+      "assetPrimitive": null,
+      "classical": "weak",
+      "quantum": "weakened",
+      "advice": "Raise to at least 600000 with SHA-256, or move to Argon2id.",
+      "file": "config/app.yaml",
+      "context": null,
+      "line": 12,
+      "column": 16,
+      "bits": null,
+      "iterations": 10000,
+      "detail": "10000 iterations, below guidance",
+      "evidence": "algorithm: pbkdf2"
+    },
+    {
       "rule": "MFT-K001",
       "title": "Hardcoded secret",
       "severity": "critical",
@@ -315,7 +337,7 @@
       "context": null,
       "line": 3,
       "column": 15,
-      "bits": null,
+      "bits": 2048,
       "detail": "",
       "evidence": "KexAlgorithms diffie-hellman-group14-sha1,curve25519-sha256"
     },
@@ -337,6 +359,7 @@
       "line": 3,
       "column": 43,
       "bits": null,
+      "exact": "Curve25519",
       "detail": "",
       "evidence": "KexAlgorithms diffie-hellman-group14-sha1,curve25519-sha256"
     },
@@ -400,6 +423,7 @@
       "line": 4,
       "column": 31,
       "bits": null,
+      "exact": "Ed25519",
       "detail": "",
       "evidence": "HostKeyAlgorithms ssh-rsa,ssh-ed25519"
     },
@@ -614,6 +638,28 @@
       "evidence": "return crypto.generateKeyPairSync('rsa', { modulusLength: 1024 });"
     },
     {
+      "rule": "MFT-A009",
+      "title": "Elliptic curve key in use",
+      "severity": "medium",
+      "algorithm": "EC",
+      "mode": null,
+      "protocol": null,
+      "materialType": null,
+      "assetLabel": null,
+      "assetPrimitive": null,
+      "classical": "strong",
+      "quantum": "broken",
+      "advice": "Find out whether the key signs or agrees on a secret, then plan a move to ML-DSA-65 or to a hybrid key exchange.",
+      "file": "src/keys.js",
+      "context": null,
+      "line": 13,
+      "column": 17,
+      "bits": null,
+      "curve": "P-384",
+      "detail": "curve P-384",
+      "evidence": "return crypto.generateKeyPairSync('ec', { namedCurve: 'P-384' });"
+    },
+    {
       "rule": "MFT-A003",
       "title": "ECDH or ECDHE key agreement",
       "severity": "high",
@@ -628,9 +674,10 @@
       "advice": "Move to the X25519MLKEM768 hybrid group. Session keys are what an attacker records today to decrypt later.",
       "file": "src/keys.js",
       "context": null,
-      "line": 13,
+      "line": 17,
       "column": 9,
       "bits": null,
+      "curve": "P-256",
       "detail": "",
       "evidence": "const ecdh = crypto.createECDH('prime256v1');"
     },
@@ -649,9 +696,10 @@
       "advice": "Move to the X25519MLKEM768 hybrid group. Session keys are what an attacker records today to decrypt later.",
       "file": "src/keys.js",
       "context": null,
-      "line": 14,
+      "line": 18,
       "column": 3,
       "bits": null,
+      "curve": "P-256",
       "detail": "",
       "evidence": "ecdh.setPrivateKey(privateKey);"
     },
@@ -670,9 +718,10 @@
       "advice": "Move to the X25519MLKEM768 hybrid group. Session keys are what an attacker records today to decrypt later.",
       "file": "src/keys.js",
       "context": null,
-      "line": 15,
+      "line": 19,
       "column": 10,
       "bits": null,
+      "curve": "P-256",
       "detail": "",
       "evidence": "return ecdh.computeSecret(peerPublicKey);"
     },
@@ -691,7 +740,7 @@
       "advice": "Sound today. Move long-lived artefacts to SHA-384.",
       "file": "src/keys.js",
       "context": null,
-      "line": 19,
+      "line": 23,
       "column": 29,
       "bits": null,
       "detail": "",
@@ -712,7 +761,7 @@
       "advice": "Plan a move to ML-KEM-768 for key establishment and ML-DSA-65 for signatures.",
       "file": "src/keys.js",
       "context": null,
-      "line": 19,
+      "line": 23,
       "column": 92,
       "bits": null,
       "detail": "",
@@ -733,7 +782,7 @@
       "advice": "Use OAEP for encryption and PSS for signatures. Bleichenbacher oracles keep resurfacing.",
       "file": "src/keys.js",
       "context": null,
-      "line": 19,
+      "line": 23,
       "column": 92,
       "bits": null,
       "detail": "",
@@ -754,9 +803,10 @@
       "advice": "Keep it as the classical half of a hybrid, then add ML-KEM-768 or ML-DSA-65 alongside.",
       "file": "src/keys.js",
       "context": "comment",
-      "line": 23,
+      "line": 27,
       "column": 46,
       "bits": null,
+      "exact": "Ed25519",
       "detail": "",
       "evidence": "return crypto.sign(null, payload, key); // ed25519",
       "originalSeverity": "medium",
@@ -906,6 +956,7 @@
       "line": 4,
       "column": 47,
       "bits": null,
+      "exact": "X25519",
       "detail": "",
       "evidence": "export const KEX_GROUPS = ['X25519MLKEM768', 'x25519'];",
       "originalSeverity": "medium",
@@ -979,6 +1030,27 @@
       "evidence": "const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);"
     },
     {
+      "rule": "MFT-K006",
+      "title": "Argon2id or scrypt in use",
+      "severity": "info",
+      "algorithm": "SCRYPT",
+      "mode": null,
+      "protocol": null,
+      "materialType": null,
+      "assetLabel": null,
+      "assetPrimitive": null,
+      "classical": "strong",
+      "quantum": "resistant",
+      "advice": "No action. Memory-hard derivation is the right choice for passwords.",
+      "file": "src/modern.js",
+      "context": null,
+      "line": 14,
+      "column": 17,
+      "bits": null,
+      "detail": "",
+      "evidence": "return crypto.scryptSync(password, salt, 32);"
+    },
+    {
       "rule": "MFT-H004",
       "title": "SHA-256 recorded",
       "severity": "info",
@@ -1009,7 +1081,7 @@
       "materialType": null,
       "assetLabel": null,
       "assetPrimitive": null,
-      "classical": "weak",
+      "classical": "acceptable",
       "quantum": "weakened",
       "advice": "Raise to at least 600000 with SHA-256, or move to Argon2id.",
       "file": "src/modern.js",
@@ -1017,8 +1089,101 @@
       "line": 18,
       "column": 17,
       "bits": null,
+      "iterations": 600000,
       "detail": "600000 iterations",
       "evidence": "return crypto.pbkdf2Sync(password, salt, 600000, 32, 'sha256');"
+    }
+  ],
+  "named": [
+    {
+      "kind": "suite",
+      "name": "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+      "file": "config/app.yaml",
+      "line": 5
+    },
+    {
+      "kind": "suite",
+      "name": "DES-CBC3-SHA",
+      "file": "config/app.yaml",
+      "line": 5
+    },
+    {
+      "kind": "suite",
+      "name": "RC4-MD5",
+      "file": "config/app.yaml",
+      "line": 5
+    },
+    {
+      "kind": "mode",
+      "name": "GCM",
+      "file": "config/app.yaml",
+      "line": 10
+    },
+    {
+      "kind": "ssh-kex",
+      "name": "diffie-hellman-group14-sha1",
+      "file": "config/sshd_config",
+      "line": 3
+    },
+    {
+      "kind": "ssh-kex",
+      "name": "curve25519-sha256",
+      "file": "config/sshd_config",
+      "line": 3
+    },
+    {
+      "kind": "ssh-key",
+      "name": "ssh-rsa",
+      "file": "config/sshd_config",
+      "line": 4
+    },
+    {
+      "kind": "ssh-key",
+      "name": "ssh-ed25519",
+      "file": "config/sshd_config",
+      "line": 4
+    },
+    {
+      "kind": "ssh-cipher",
+      "name": "aes128-cbc",
+      "file": "config/sshd_config",
+      "line": 5
+    },
+    {
+      "kind": "ssh-cipher",
+      "name": "aes256-gcm@openssh.com",
+      "file": "config/sshd_config",
+      "line": 5
+    },
+    {
+      "kind": "ssh-mac",
+      "name": "hmac-sha1",
+      "file": "config/sshd_config",
+      "line": 6
+    },
+    {
+      "kind": "ssh-mac",
+      "name": "hmac-sha2-256",
+      "file": "config/sshd_config",
+      "line": 6
+    },
+    {
+      "kind": "version",
+      "name": "TLS 1.2",
+      "file": "src/client.py",
+      "line": 13
+    },
+    {
+      "kind": "mode",
+      "name": "CBC",
+      "file": "src/legacy.js",
+      "line": 13
+    },
+    {
+      "kind": "mode",
+      "name": "GCM",
+      "file": "src/modern.js",
+      "line": 9
     }
   ],
   "dependencies": [],
@@ -1113,12 +1278,12 @@
         },
         {
           "file": "src/keys.js",
-          "line": 19,
+          "line": 23,
           "rule": "MFT-A001"
         },
         {
           "file": "src/keys.js",
-          "line": 19,
+          "line": 23,
           "rule": "MFT-A008"
         }
       ]
@@ -1150,17 +1315,17 @@
         },
         {
           "file": "src/keys.js",
-          "line": 13,
+          "line": 17,
           "rule": "MFT-A003"
         },
         {
           "file": "src/keys.js",
-          "line": 14,
+          "line": 18,
           "rule": "MFT-A003"
         },
         {
           "file": "src/keys.js",
-          "line": 15,
+          "line": 19,
           "rule": "MFT-A003"
         }
       ]
@@ -1333,8 +1498,8 @@
       ]
     },
     {
-      "id": "DH",
-      "name": "DH",
+      "id": "DH-2048",
+      "name": "DH 2048",
       "algorithm": "DH",
       "mode": null,
       "protocol": null,
@@ -1346,7 +1511,7 @@
       "oid": "1.2.840.113549.1.3.1",
       "replacement": "X25519MLKEM768 hybrid key exchange",
       "note": "Finite field discrete log.",
-      "bits": null,
+      "bits": 2048,
       "functions": [
         "keyderive"
       ],
@@ -1448,13 +1613,47 @@
         },
         {
           "file": "src/keys.js",
-          "line": 23,
+          "line": 27,
           "rule": "MFT-A006"
         },
         {
           "file": "src/modern.js",
           "line": 4,
           "rule": "MFT-A006"
+        }
+      ]
+    },
+    {
+      "id": "PBKDF2",
+      "name": "PBKDF2",
+      "algorithm": "PBKDF2",
+      "mode": null,
+      "protocol": null,
+      "materialType": null,
+      "primitive": "kdf",
+      "classical": "weak",
+      "quantum": "weakened",
+      "nistLevel": 0,
+      "oid": null,
+      "replacement": null,
+      "note": "Strength rests entirely on the iteration count. Under 600000 with SHA-256 is below OWASP guidance.",
+      "bits": null,
+      "functions": [
+        "keyderive"
+      ],
+      "severity": "medium",
+      "occurrences": [
+        {
+          "file": "config/app.yaml",
+          "line": 12,
+          "rule": "MFT-K005",
+          "detail": "10000 iterations, below guidance"
+        },
+        {
+          "file": "src/modern.js",
+          "line": 18,
+          "rule": "MFT-K005",
+          "detail": "600000 iterations"
         }
       ]
     },
@@ -1486,6 +1685,34 @@
           "line": 5,
           "rule": "MFT-A001",
           "detail": "modulus 2048 bits"
+        }
+      ]
+    },
+    {
+      "id": "EC",
+      "name": "Elliptic curve key",
+      "algorithm": "EC",
+      "mode": null,
+      "protocol": null,
+      "materialType": null,
+      "primitive": "pke",
+      "classical": "strong",
+      "quantum": "broken",
+      "nistLevel": 0,
+      "oid": "1.2.840.10045.2.1",
+      "replacement": "ML-KEM-768 for key establishment, ML-DSA-65 for signatures",
+      "note": "Elliptic curve discrete log. Find out whether this key signs or agrees on a secret, because each has its own replacement.",
+      "bits": null,
+      "functions": [
+        "keygen"
+      ],
+      "severity": "medium",
+      "occurrences": [
+        {
+          "file": "src/keys.js",
+          "line": 13,
+          "rule": "MFT-A009",
+          "detail": "curve P-384"
         }
       ]
     },
@@ -1586,7 +1813,7 @@
         },
         {
           "file": "src/keys.js",
-          "line": 19,
+          "line": 23,
           "rule": "MFT-H004"
         },
         {
@@ -1692,19 +1919,19 @@
       ]
     },
     {
-      "id": "PBKDF2",
-      "name": "PBKDF2",
-      "algorithm": "PBKDF2",
+      "id": "SCRYPT",
+      "name": "scrypt",
+      "algorithm": "SCRYPT",
       "mode": null,
       "protocol": null,
       "materialType": null,
       "primitive": "kdf",
-      "classical": "weak",
-      "quantum": "weakened",
+      "classical": "strong",
+      "quantum": "resistant",
       "nistLevel": 0,
       "oid": null,
       "replacement": null,
-      "note": "Strength rests entirely on the iteration count. Under 600000 with SHA-256 is below OWASP guidance.",
+      "note": "",
       "bits": null,
       "functions": [
         "keyderive"
@@ -1713,9 +1940,8 @@
       "occurrences": [
         {
           "file": "src/modern.js",
-          "line": 18,
-          "rule": "MFT-K005",
-          "detail": "600000 iterations"
+          "line": 14,
+          "rule": "MFT-K006"
         }
       ]
     }
