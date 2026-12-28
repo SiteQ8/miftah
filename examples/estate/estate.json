@@ -1,0 +1,52 @@
+{
+  "_comment": "An invented bank. Every name here is fictional.",
+  "organisation": "Sample Bank",
+  "profile": { "migrationYears": 5, "crqcYear": 2033 },
+  "systems": [
+    {
+      "name": "payments-api",
+      "path": "payments-api",
+      "owner": "Payments team",
+      "data": "Payment instructions",
+      "critical": true,
+      "shelfLife": 10,
+      "exposure": "partner",
+      "due": "2028-06"
+    },
+    {
+      "name": "customer-portal",
+      "path": "customer-portal",
+      "owner": "Digital channels",
+      "data": "Customer identity and balances",
+      "critical": true,
+      "shelfLife": 7,
+      "exposure": "internet",
+      "due": "2027-12"
+    },
+    {
+      "name": "records-archive",
+      "path": "records-archive",
+      "owner": "Records office",
+      "data": "Loan files",
+      "shelfLife": 25,
+      "migrationYears": 3,
+      "exposure": "internal",
+      "supplier": "Example Archive Co"
+    },
+    {
+      "name": "branch-gateway",
+      "path": "branch-gateway",
+      "exposure": "partner",
+      "supplier": "Example Networks"
+    },
+    {
+      "name": "card-switch",
+      "scan": "card-switch.json",
+      "owner": "Cards team",
+      "data": "Card transactions",
+      "critical": true,
+      "shelfLife": 5,
+      "supplier": "Example Cards Co"
+    }
+  ]
+}

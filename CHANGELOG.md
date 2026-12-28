@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.12.0, 28 December 2026
+
+- `miftah estate` reads every system of an organisation as one. A file names the systems with their owner, their data, their years of secrecy and the date of the move, and each one is judged by its own numbers. Folders and saved scans can also be joined without a file.
+- `--brief` and `miftah brief` write a page for the people who decide, in English or Arabic: the exposed systems, what needs a decision, the plan with its dates, how far the move has come and what the scan did not see.
+- The brief says what the scan gives for ten controls of CORF 1.0, the framework of the Central Bank of Kuwait, among them the quantum readiness strategy of 7.1.4.3.
+- Keystores are read: JKS, JCEKS and PKCS#12, with their certificates and the way they are protected. `MIFTAH_STORE_PASSWORD` opens a PKCS#12 file. What could not be read is reported.
+- A certificate in DER is read in a scan. Only PEM was, although `miftah cert` read both.
+- `miftah baseline --reason` keeps why a finding was accepted. A reason stays with its entry when the baseline is written again.
+- In a scan of an estate the register fills the system, the data, the owner, the supplier, the years and the date from the estate file.
+- A project with keystores or DER certificates can show new findings in a comparison with an older scan, although nothing changed in it.
+
 ## 0.11.0, 24 December 2026
 
 - `--standard ncs2` judges a scan by the Saudi standard NCS-2:2026, at `--level moderate` or `advanced`. For each thing it found, the report says whether the level accepts it, in which section that stands and what is accepted in its place. The replacements and the plan of the whole report follow the level, the console has a tab for it, and `--fail-on standard` fails a build when something is refused. The report also sets out the four measures of the circular of the Saudi Central Bank on quantum computing.

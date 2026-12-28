@@ -38,7 +38,7 @@ export function levelIn(scan) {
 const replacementOf = (asset, level) => (level && insteadOfAsset(asset, level)) || asset.replacement;
 const adviceFor = (finding, level) => (level && adviceOf(finding, level)) || finding.advice;
 
-function escapeHtml(text) {
+export function escapeHtml(text) {
   return String(text ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -53,7 +53,7 @@ function speaker(locale) {
 }
 
 // Latin text inside an Arabic page keeps its own direction.
-function asHtml(text, locale) {
+export function asHtml(text, locale) {
   const value = String(text ?? '');
   if (/^miftah /.test(value)) return `<code>${escapeHtml(value)}</code>`;
   // AES-256-GCM is one word, so it does not break at its hyphens.
@@ -293,7 +293,7 @@ export function toMarkdown(model, locale = 'en') {
 // ---------------------------------------------------------------------- html
 
 // Severity is a filled label, so it stands out down a long table.
-function severityChip(label, severity) {
+export function severityChip(label, severity) {
   const background = severityColour(severity);
   return `<span class="chip" style="background:${background};color:${readableOn(background)}">${escapeHtml(label)}</span>`;
 }
@@ -307,7 +307,7 @@ function quantumWord(label, verdict) {
 // A column is [heading, class, what its cell does on a phone]. There a row is
 // written as a small block: 'line' gives the cell a line of its own, 'named' puts
 // the heading before it.
-function table(columns, rows) {
+export function table(columns, rows) {
   const group = columns.map(([, name]) => `<col class="${name}">`).join('');
   const head = columns.map(([heading]) => `<th>${escapeHtml(heading)}</th>`).join('');
   const cell = (value, [heading, , phone = '']) => {
@@ -615,7 +615,7 @@ ${styles(dir)}
 </html>`;
 }
 
-function styles(dir) {
+export function styles(dir) {
   const start = dir === 'rtl' ? 'right' : 'left';
   const end = dir === 'rtl' ? 'left' : 'right';
   return `

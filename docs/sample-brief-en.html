@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The move to post quantum cryptography</title>
+<style>
+
+:root {
+  --vault: #0B1A24;
+  --vault-line: #1F4256;
+  --paper: #F2F4F5;
+  --paper-raised: #FFFFFF;
+  --paper-line: #D5DCE0;
+  --ink: #0B1A24;
+  --slate: #5A727F;
+  --on-vault: #E8EFF2;
+  --on-vault-dim: #8FA9B6;
+  --signal: #DCB665;
+  --live: #5CB28F;
+  --live-deep: #1A7A5C;
+  --alarm-deep: #9E2A1C;
+}
+
+* { box-sizing: border-box; }
+
+html, body { overflow-x: clip; }
+
+body {
+  margin: 0;
+  max-width: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+.vault { background: var(--vault); color: var(--on-vault); padding: 0 32px 44px; }
+.inner { max-width: 1180px; margin: 0 auto; }
+
+.bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  padding: 22px 0 34px;
+}
+
+.brand { display: flex; align-items: baseline; }
+.wordmark { font-size: 19px; font-weight: 600; margin-right: 12px; }
+.wordmark-ar { font-size: 19px; color: var(--signal); }
+
+.meta { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 0; font-size: 14px; min-width: 0; max-width: 100%; }
+.meta dt { color: var(--on-vault-dim); margin: 0 0 2px; }
+.meta dd { margin: 0; color: var(--on-vault); }
+.meta code { font-family: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace; font-size: 13px; color: var(--on-vault); }
+
+.vault h1 { font-size: 26px; font-weight: 600; line-height: 1.4; color: var(--on-vault); margin: 0 0 22px; }
+
+.readout-number { display: flex; align-items: baseline; flex-wrap: wrap; }
+
+.huge {
+  font-size: 80px;
+  font-size: clamp(48px, 7vw, 80px);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--signal);
+  margin-right: 16px;
+}
+
+.huge.clear { color: var(--live); }
+.huge-unit { font-size: 17px; color: var(--on-vault-dim); }
+
+.verdict { margin: 18px 0 0; max-width: 62ch; font-size: 17px; color: var(--on-vault); }
+.horizon-figure { margin: 28px 0 0; }
+.horizon-figure svg { display: block; width: calc(100% + 32px); height: auto; margin: 0 -16px; }
+.horizon-figure .narrow { display: none; }
+.horizon-note { margin: 16px 0 0; max-width: 68ch; font-size: 14px; color: var(--on-vault-dim); }
+
+main { padding: 0 32px 80px; }
+main > * { max-width: 1180px; margin-left: auto; margin-right: auto; }
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0 24px;
+  border-bottom: 1px solid var(--paper-line);
+  margin-bottom: 48px;
+}
+
+.figure { padding: 26px 0; }
+.figure-value { display: block; font-size: 30px; font-weight: 600; line-height: 1.2; }
+.figure-value strong { font-weight: inherit; }
+.figure-value small { font-size: 15px; font-weight: 400; color: var(--slate); }
+.figure-label { display: block; font-size: 14px; color: var(--slate); margin-top: 2px; }
+.headline .figure-value { color: var(--alarm-deep); }
+
+section { margin-bottom: 56px; }
+h2 { font-size: 24px; font-weight: 600; line-height: 1.4; margin: 0 0 12px; }
+h3 { font-size: 18px; font-weight: 600; line-height: 1.5; margin: 32px 0 6px; }
+p { margin: 0 0 14px; max-width: 74ch; }
+.shares { display: flex; margin: 20px 0; }
+.shares div { flex: var(--n); }
+.shares b { display: block; padding: 8px 12px; font-weight: 600; }
+.shares span { display: block; padding: 6px 0; padding-right: 12px; font-size: 14px; color: var(--slate); }
+
+table { width: 100%; border-collapse: collapse; margin: 14px 0; table-layout: fixed; }
+#inventory col.c-asset { width: 27%; }
+#inventory col.c-primitive { width: 12%; }
+#inventory col.c-classical { width: 9%; }
+#inventory col.c-quantum { width: 12%; }
+#inventory col.c-risk { width: 11%; }
+#inventory col.c-uses { width: 8%; }
+#inventory col.c-target { width: 21%; }
+#dependencies col.c-lib { width: 18%; }
+#dependencies col.c-eco { width: 8%; }
+#dependencies col.c-ver { width: 10%; }
+#dependencies col.c-prov { width: 16%; }
+#dependencies col.c-q { width: 12%; }
+#dependencies col.c-adv { width: 36%; }
+.wave col.c-asset { width: 24%; }
+.wave col.c-target { width: 46%; }
+.wave col.c-num { width: 10%; }
+.wave col.c-effort { width: 10%; }
+#certificates col.c-asset { width: 34%; }
+#certificates col.c-signature { width: 24%; }
+#certificates col.c-key { width: 18%; }
+#certificates col.c-days { width: 12%; }
+#certificates col.c-sev { width: 12%; }
+#agility col.c-status { width: 16%; }
+#agility col.c-check { width: 50%; }
+#agility col.c-advice { width: 34%; }
+.standard-verdict { font-size: 17px; font-weight: 600; }
+.by-requirement col.c-at { width: 13%; }
+.by-requirement col.c-name { width: 37%; }
+.by-requirement col.c-state { width: 14%; }
+.by-requirement col.c-found { width: 36%; }
+.by-use col.c-verdict { width: 13%; }
+.by-use col.c-use { width: 33%; }
+.by-use col.c-at { width: 9%; }
+.by-use col.c-where { width: 20%; }
+.by-use col.c-instead { width: 25%; }
+.by-certificate col.c-cert { width: 32%; }
+.by-certificate col.c-role { width: 14%; }
+.by-certificate col.c-lacks { width: 54%; }
+#circular col.c-asks { width: 32%; }
+#circular col.c-due { width: 14%; }
+#circular col.c-gives { width: 27%; }
+#circular col.c-adds { width: 27%; }
+.fault { display: block; }
+a { color: var(--ink); text-underline-offset: 3px; }
+#findings col.c-sev { width: 9%; }
+#findings col.c-what { width: 26%; }
+#findings col.c-where { width: 22%; }
+#findings col.c-adv { width: 43%; }
+th, td { overflow-wrap: break-word; }
+td .mono, td code { overflow-wrap: anywhere; }
+th { text-align: left; font-size: 13px; font-weight: 600; line-height: 1.4; vertical-align: bottom; color: var(--slate); padding: 0 0 10px; padding-right: 16px; border-bottom: 2px solid var(--ink); }
+td { padding: 13px 0; padding-right: 16px; border-bottom: 1px solid var(--paper-line); vertical-align: top; }
+.nb { white-space: nowrap; }
+tbody tr:hover { background: var(--paper-raised); }
+
+.note { display: block; font-weight: 400; color: var(--slate); font-size: 14px; margin-top: 3px; max-width: 52ch; }
+.mono, code { font-family: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace; font-size: 13px; }
+/* A file path reads left to right even inside a right to left document. */
+code, .mono { direction: ltr; unicode-bidi: isolate; display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+code { color: var(--slate); }
+
+.chip { display: inline-block; padding: 2px 9px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.verdict-word { font-weight: 600; }
+bdi { unicode-bidi: isolate; }
+/* Some fonts draw the x between two numbers as a multiplication sign. */
+body { font-variant-ligatures: no-contextual; }
+.risk { white-space: nowrap; }
+.risk-track { display: inline-block; vertical-align: middle; width: 58px; height: 6px; background: var(--paper-line); overflow: hidden; }
+.risk-fill { display: block; height: 6px; }
+.risk-value { display: inline-block; vertical-align: middle; margin-left: 8px; font-variant-numeric: tabular-nums; font-size: 13px; color: var(--slate); }
+
+.wave { margin-bottom: 40px; }
+.wave-window { font-size: 14px; font-weight: 400; color: var(--slate); margin-left: 8px; }
+.agility-score strong { font-size: 18px; }
+.agility-score small { font-size: inherit; }
+.status { font-weight: 600; }
+.status-pass { color: var(--live-deep); }
+.status-fail { color: var(--alarm-deep); }
+.status-manual, .muted { color: var(--slate); font-weight: 400; }
+.empty { color: var(--slate); }
+
+ol, ul { margin: 0 0 14px; padding: 0; padding-left: 24px; max-width: 74ch; }
+li { margin-bottom: 12px; }
+
+/* Where a table does not fit, a row is written as a block, under its first cell. */
+@media screen and (max-width: 860px) {
+  table, tbody { display: block; }
+  thead, colgroup { display: none; }
+  table { border-top: 2px solid var(--ink); }
+  tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 20px; padding: 14px 0; border-bottom: 1px solid var(--paper-line); }
+  td { flex: 0 1 auto; padding: 0; border: 0; }
+  td:empty { display: none; }
+  td.line { flex: 1 0 100%; min-width: 0; }
+  td[data-th]::before { content: attr(data-th) ": "; color: var(--slate); font-weight: 400; }
+  #findings td:nth-child(2) { flex: 1 1 0; min-width: 60%; }
+  .by-requirement td:nth-child(2) { order: -1; }
+  .by-use td:first-child { order: 1; }
+  .by-use td:nth-child(2) { order: 0; }
+  .by-use td { order: 2; }
+  .note { max-width: none; }
+}
+
+@media (max-width: 620px) {
+  .vault { padding: 0 18px 32px; }
+  main { padding: 0 18px 60px; }
+  .figure { padding: 14px 0; }
+  .shares { display: block; }
+  .shares div { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .shares b { flex: none; width: calc(var(--n) / var(--of) * 80%); min-width: 36px; }
+  .shares span { padding: 0; }
+  .horizon-figure .wide { display: none; }
+  .horizon-figure .narrow { display: block; }
+}
+
+/* On paper the columns are narrower, the drawing is the small one, and a risk is
+   its number without the bar. */
+@page { margin: 14mm; }
+@media print {
+  body { background: #fff; font-size: 10pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .vault { background: #fff; color: var(--ink); padding: 0 0 20pt; border-bottom: 2px solid var(--ink); }
+  .vault h1, .horizon-note, .meta dt, .huge-unit, .wordmark-ar { color: var(--slate); }
+  .verdict, .meta dd, .meta code, .wordmark { color: var(--ink); }
+  .verdict, .huge-unit, h3 { font-size: 11pt; }
+  .huge { font-size: 44pt; color: var(--alarm-deep); }
+  .huge.clear { color: var(--live-deep); }
+  main { padding: 0; }
+  .horizon-figure .wide { display: none; }
+  .horizon-figure .narrow { display: block; max-width: 420px; }
+  .horizon-figure text { fill: var(--ink); }
+  section { margin-bottom: 20pt; }
+  h2, h3, .wave > p, thead { break-after: avoid; }
+  tr, li, .shares { break-inside: avoid; }
+  tbody tr:hover { background: none; }
+  table { font-size: 9pt; }
+  th { font-size: 8pt; }
+  th, td { padding-right: 8px; }
+  td { padding-top: 7px; padding-bottom: 7px; }
+  .note { font-size: 8pt; margin-top: 0; }
+  code { font-size: 8pt; }
+  .chip { padding: 0 6px; font-size: 8pt; }
+  .risk-track { display: none; }
+  .risk-value { margin: 0; color: var(--ink); font-size: inherit; }
+  #inventory col.c-asset { width: 31%; }
+  #inventory col.c-primitive { width: 14%; }
+  #inventory col.c-classical { width: 9%; }
+  #inventory col.c-quantum { width: 11%; }
+  #inventory col.c-risk { width: 7%; }
+  #inventory col.c-uses { width: 8%; }
+  #inventory col.c-target { width: 20%; }
+  #findings col.c-sev { width: 10%; }
+  #findings col.c-what { width: 27%; }
+  #findings col.c-where { width: 22%; }
+  #findings col.c-adv { width: 41%; }
+  .by-use col.c-verdict { width: 12%; }
+  .by-use col.c-use { width: 31%; }
+  .by-use col.c-at { width: 9%; }
+  .by-use col.c-where { width: 25%; }
+  .by-use col.c-instead { width: 23%; }
+  #circular > p { break-after: avoid; }
+}
+
+
+.brief .bar { padding-bottom: 26px; }
+.brief .day, .brief .kind { color: var(--on-vault-dim); }
+.brief .kind { margin: 0 0 6px; }
+.brief .vault h1 { font-size: 30px; max-width: 30em; margin: 0; text-wrap: balance; }
+.brief section { margin-bottom: 44px; }
+.brief .figures { margin-bottom: 40px; }
+.critical { color: var(--alarm-deep); font-size: 13px; font-weight: 600; }
+.gap { color: var(--alarm-deep); }
+.score, .unset, .state-person { color: var(--slate); }
+.state-gives { color: var(--live-deep); font-weight: 600; }
+#systems col.c-system { width: 30%; }
+#systems col.c-secret { width: 12%; }
+#systems col.c-gap { width: 12%; }
+#systems col.c-risk { width: 14%; }
+#systems col.c-first { width: 17%; }
+#systems col.c-due { width: 15%; }
+#plan col.c-by { width: 22%; }
+#plan col.c-what { width: 48%; }
+#plan col.c-num { width: 15%; }
+#corf col.c-id { width: 10%; }
+#corf col.c-asks { width: 34%; }
+#corf col.c-gives { width: 43%; }
+#corf col.c-state { width: 13%; }
+#journey ul { list-style: none; padding: 0; max-width: none; }
+#journey li { display: grid; grid-template-columns: minmax(0, 24em) minmax(60px, 1fr) 5em; align-items: center; gap: 16px; margin: 0; padding: 9px 0; border-bottom: 1px solid var(--paper-line); }
+#journey i { height: 8px; background: var(--paper-line); }
+#journey b { display: block; height: 8px; background: var(--live-deep); }
+#journey em { font-style: normal; text-align: right; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 0 40px; margin: 0; }
+.facts div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--paper-line); }
+.facts dd { margin: 0; font-weight: 600; }
+footer { color: var(--slate); font-size: 14px; }
+@media (max-width: 620px) {
+  .brief .vault h1 { font-size: 23px; }
+  .brief .figures { grid-template-columns: 1fr 1fr; }
+  #journey li { grid-template-columns: 1fr auto; gap: 4px 12px; }
+  #journey i { order: 3; grid-column: 1 / -1; }
+}
+@media print {
+  .brief .vault { padding-bottom: 10pt; }
+  .brief .bar { padding: 0 0 8pt; }
+  .brief .vault h1 { font-size: 17pt; color: var(--ink); }
+  .brief .day, .brief .kind { color: var(--slate); }
+  .brief section, .brief .figures { margin-bottom: 12pt; }
+  .brief .figures { grid-template-columns: repeat(5, 1fr); }
+  .brief .figure { padding: 8pt 0; }
+  .brief .figure-value { font-size: 18pt; }
+  .brief h2 { font-size: 13pt; margin-bottom: 4pt; }
+  .brief li { margin-bottom: 5pt; }
+  .brief td { padding-top: 5px; padding-bottom: 5px; }
+  #journey li, .facts div { padding: 4pt 0; margin: 0; }
+  .facts { grid-template-columns: 1fr 1fr; }
+  #journey, .facts { break-inside: avoid; }
+  #corf { break-before: page; }
+  footer { font-size: 9pt; }
+}
+
+</style>
+</head>
+<body class="brief">
+<div class="vault"><div class="inner">
+  <header class="bar">
+    <div class="brand"><span class="wordmark">Sample Bank</span></div>
+    <span class="day">2026-12-28</span>
+  </header>
+  <p class="kind">The move to post quantum cryptography</p>
+  <h1>All 4 systems read hold data that a quantum computer in 2033 could open while it still matters</h1>
+  <p class="verdict">The longest gap is in <bdi>records-archive</bdi>, where secrecy and migration together run 21.9 years past that year. What it holds: <bdi>Loan files</bdi>.</p>
+</div></div>
+<main>
+  <section class="figures"><div class="figure"><span class="figure-value"><bdi dir="ltr">5</bdi></span><span class="figure-label">Systems</span></div><div class="figure"><span class="figure-value"><bdi dir="ltr">3</bdi></span><span class="figure-label">Critical systems</span></div><div class="figure"><span class="figure-value"><bdi dir="ltr">4</bdi></span><span class="figure-label">Exposed systems</span></div><div class="figure"><span class="figure-value"><bdi dir="ltr">2</bdi></span><span class="figure-label">With something weak today</span></div><div class="figure"><span class="figure-value"><bdi dir="ltr">26<small> / 100</small></bdi></span><span class="figure-label">Readiness</span></div></section>
+  <section id="asks"><h2>What needs a decision</h2><ol><li><strong>Fix what is weak today in <bdi>payments-api</bdi> and <bdi>branch-gateway</bdi> by March 2027</strong><span class="note">This needs no quantum computer to do harm.</span></li>
+<li><strong>Have <bdi>card-switch</bdi> read in full</strong><span class="note">Until then this brief is silent on what is in there.</span></li>
+<li><strong>Approve the change of key exchange in <bdi>payments-api</bdi> by December 2027</strong><span class="note">Critical, and traffic recorded today can be read later.</span></li>
+<li><strong>Name an owner and the data for <bdi>branch-gateway</bdi></strong><span class="note">Nobody can set the years of secrecy for data that is not named.</span></li>
+<li><strong>Set a date for the move of <bdi>card-switch</bdi>, <bdi>branch-gateway</bdi> and <bdi>records-archive</bdi></strong><span class="note">A plan without a date cannot be followed up.</span></li>
+<li><strong>Ask <bdi>Example Cards Co</bdi>, <bdi>Example Networks</bdi> and <bdi>Example Archive Co</bdi> when they will support <span class="nb">ML-KEM</span> and <span class="nb">ML-DSA</span></strong><span class="note">Their dates decide part of yours.</span></li></ol></section>
+  <section id="systems"><h2>The systems</h2><p>Critical systems first, then by risk.</p>
+  <table><colgroup><col class="c-system"><col class="c-secret"><col class="c-gap"><col class="c-risk"><col class="c-first"><col class="c-due"></colgroup><thead><tr><th>System</th><th>Must stay secret</th><th>Years exposed</th><th>Risk</th><th>First to change</th><th>Date of the move</th></tr></thead><tbody><tr><td class="line"><strong><bdi>payments-api</bdi></strong> <span class="critical">critical</span><span class="note"><bdi>Payments team</bdi>, <bdi>Payment instructions</bdi></span></td><td data-th="Must stay secret">10 years</td><td data-th="Years exposed"><strong class="gap">8.9</strong></td><td data-th="Risk"><span class="chip" style="background:#C88A48;color:#0B1A24">high</span> <span class="score">63</span></td><td class="line" data-th="First to change">3DES, <span class="nb">SHA-1</span></td><td data-th="Date of the move">June 2028</td></tr>
+<tr><td class="line"><strong><bdi>customer-portal</bdi></strong> <span class="critical">critical</span><span class="note"><bdi>Digital channels</bdi>, <bdi>Customer identity and balances</bdi></span></td><td data-th="Must stay secret">7 years</td><td data-th="Years exposed"><strong class="gap">5.9</strong></td><td data-th="Risk"><span class="chip" style="background:#DCB665;color:#0B1A24">medium</span> <span class="score">43</span></td><td class="line" data-th="First to change">RSA, ECDH</td><td data-th="Date of the move">December 2027</td></tr>
+<tr><td class="line"><strong><bdi>card-switch</bdi></strong> <span class="critical">critical</span><span class="note"><bdi>Cards team</bdi>, <bdi>Card transactions</bdi></span></td><td data-th="Must stay secret">5 years</td><td data-th="Years exposed">not read</td><td data-th="Risk"></td><td class="line" data-th="First to change"></td><td data-th="Date of the move"><span class="unset">not set</span></td></tr>
+<tr><td class="line"><strong><bdi>branch-gateway</bdi></strong><span class="note"><bdi>no owner named</bdi></span></td><td data-th="Must stay secret">10 years</td><td data-th="Years exposed"><strong class="gap">8.9</strong></td><td data-th="Risk"><span class="chip" style="background:#C88A48;color:#0B1A24">high</span> <span class="score">63</span></td><td class="line" data-th="First to change"><span class="nb">SHA-1</span>, SSH configuration</td><td data-th="Date of the move"><span class="unset">not set</span></td></tr>
+<tr><td class="line"><strong><bdi>records-archive</bdi></strong><span class="note"><bdi>Records office</bdi>, <bdi>Loan files</bdi></span></td><td data-th="Must stay secret">25 years</td><td data-th="Years exposed"><strong class="gap">21.9</strong></td><td data-th="Risk"><span class="chip" style="background:#DCB665;color:#0B1A24">medium</span> <span class="score">34</span></td><td class="line" data-th="First to change">RSA, RSA 3072</td><td data-th="Date of the move"><span class="unset">not set</span></td></tr></tbody></table></section>
+  <section id="plan"><h2>The plan</h2>
+  <table><colgroup><col class="c-by"><col class="c-what"><col class="c-num"><col class="c-num"></colgroup><thead><tr><th>Done by</th><th>Step</th><th>To change</th><th>Systems</th></tr></thead><tbody><tr><td>March 2027</td><td class="line"><strong>Fix what is broken today</strong></td><td data-th="To change">3</td><td data-th="Systems">2</td></tr>
+<tr><td>June 2027</td><td class="line"><strong>Keep an inventory</strong></td><td data-th="To change"></td><td data-th="Systems"></td></tr>
+<tr><td>December 2027</td><td class="line"><strong>Protect traffic in flight</strong></td><td data-th="To change">6</td><td data-th="Systems">4</td></tr>
+<tr><td>December 2028</td><td class="line"><strong>Protect data at rest</strong></td><td data-th="To change">2</td><td data-th="Systems">3</td></tr>
+<tr><td>December 2029</td><td class="line"><strong>Move identity and signing</strong></td><td data-th="To change">1</td><td data-th="Systems">2</td></tr></tbody></table></section>
+  <section id="journey"><h2>How far the move has come</h2><ul><li><span>Read in full</span><i><b style="width:80%"></b></i><em>4 of 5</em></li>
+<li><span>Owner and data named</span><i><b style="width:80%"></b></i><em>4 of 5</em></li>
+<li><span>Years of secrecy set</span><i><b style="width:80%"></b></i><em>4 of 5</em></li>
+<li><span>Date of the move set</span><i><b style="width:40%"></b></i><em>2 of 5</em></li>
+<li><span>A post quantum key exchange found</span><i><b style="width:20%"></b></i><em>1 of 5</em></li>
+<li><span>A post quantum signature found</span><i><b style="width:0%"></b></i><em>0 of 5</em></li></ul></section>
+  <section id="certificates-count"><h2>Certificates and keystores</h2><dl class="facts"><div><dt>Certificates</dt><dd>1</dd></div><div><dt>With a key that a quantum computer breaks</dt><dd>1</dd></div><div><dt>Of those, still valid in 2033</dt><dd>1</dd></div><div><dt>Weak today</dt><dd>0</dd></div><div><dt>Expired</dt><dd>0</dd></div><div><dt>Expire within 90 days</dt><dd>0</dd></div><div><dt>Used by more than one system</dt><dd>0</dd></div><div><dt>Keystores</dt><dd>1</dd></div><div><dt>Keystores with old protection</dt><dd>1</dd></div></dl></section>
+  <section id="corf"><h2>For the CORF assessor</h2><p>What this scan gives for the controls on cryptography and quantum computing in the framework of the Central Bank of Kuwait. The wording is a summary of ours, and the official document is what counts. <a href="https://www.cbk.gov.kw/en/images/corf-170113_v10_tcm10-170113.pdf">CORF 1.0</a></p>
+  <table><colgroup><col class="c-id"><col class="c-asks"><col class="c-gives"><col class="c-state"></colgroup><thead><tr><th>Control</th><th>What it asks</th><th>What this scan gives</th><th>Evidence</th></tr></thead><tbody><tr><td><strong class="nb">5.7.1.1</strong><span class="note">page 250</span></td><td class="line">A cryptography policy, approved and reviewed every year</td><td class="line">Nothing. Attach the policy and the date of its last review.</td><td data-th="Evidence"><span class="state-person">from a person</span></td></tr>
+<tr><td><strong class="nb">5.7.1.2</strong><span class="note">page 250</span></td><td class="line">Procedures for strength, for the life of keys and for access to the key store</td><td class="line">Keystores found: 1, with old protection: 1. Rotation and dual control need the records of the key owners.</td><td data-th="Evidence"><span class="state-part">in part</span></td></tr>
+<tr><td><strong class="nb">5.7.1.3</strong><span class="note">page 250</span></td><td class="line">Key lengths by current practice, reviewed every year</td><td class="line">Systems with something weak today: 2. Certificates that are weak today: 0 of 1.</td><td data-th="Evidence"><span class="state-gives">from the scan</span></td></tr>
+<tr><td><strong class="nb">5.7.1.4</strong><span class="note">page 250</span></td><td class="line">Encryption of sensitive data in files, networks, applications and backups</td><td class="line">The algorithms found and where. Databases and backups need another check.</td><td data-th="Evidence"><span class="state-part">in part</span></td></tr>
+<tr><td><strong class="nb">7.1.4.1</strong><span class="note">page 269</span></td><td class="line">A start on quantum resistant algorithms</td><td class="line">Systems with a post quantum key exchange: 1 of 5. With a post quantum signature: 0.</td><td data-th="Evidence"><span class="state-gives">from the scan</span></td></tr>
+<tr><td><strong class="nb">7.1.4.2</strong><span class="note">page 270</span></td><td class="line">A periodic assessment of cryptography against quantum computing</td><td class="line">This assessment, dated <bdi dir="ltr" class="nb">2026-12-28</bdi>. Keep each one, and miftah diff shows what changed.</td><td data-th="Evidence"><span class="state-gives">from the scan</span></td></tr>
+<tr><td><strong class="nb">7.1.4.3</strong><span class="note">page 270</span></td><td class="line">A quantum readiness strategy with timelines, critical systems and data, third parties and preparedness</td><td class="line">The plan above, 3 critical systems, 3 suppliers. Systems with a date: 2 of 5. With an owner: 4.</td><td data-th="Evidence"><span class="state-part">in part</span></td></tr>
+<tr><td><strong class="nb">7.1.4.4</strong><span class="note">page 270</span></td><td class="line">Tests of the new algorithms before they go live</td><td class="line">Nothing. Attach the results from the test environment.</td><td data-th="Evidence"><span class="state-person">from a person</span></td></tr>
+<tr><td><strong class="nb">9.1.1.1</strong><span class="note">page 370</span></td><td class="line">An encryption policy at each third party</td><td class="line">Nothing. Ask each supplier for it.</td><td data-th="Evidence"><span class="state-person">from a person</span></td></tr>
+<tr><td><strong class="nb">9.1.1.3</strong><span class="note">page 370</span></td><td class="line">Strong protocols, such as TLS 1.2 or later, where third parties send personal data</td><td class="line">The endpoints named for 3 suppliers, where they were given.</td><td data-th="Evidence"><span class="state-part">in part</span></td></tr></tbody></table></section>
+  <section id="gaps"><h2>What this scan did not see</h2><ul><li><bdi>card-switch</bdi>: <bdi>card-switch.json</bdi> is not there</li></ul></section>
+  <footer><p>The year 2033 is a planning assumption and not a forecast. A system counts as exposed when the years its data must stay secret and the years of its migration together pass that year, and something that keeps data secret in it can be broken. The scan reads code, settings, certificates and the endpoints it was given, so cryptography inside bought products has to come from the supplier.</p></footer>
+</main>
+</body>
+</html>

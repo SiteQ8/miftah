@@ -44,7 +44,9 @@ However it is spelled, 3DES is one asset in the inventory.
 
 **Dependencies.** Miftah reads `package.json`, `requirements.txt`, `pyproject.toml`, `go.mod`, `pom.xml`, `build.gradle`, `Gemfile`, `Cargo.toml`, `composer.json` and `*.csproj`. A library that provides cryptography is listed with what it provides and what a quantum computer does to it, and abandoned libraries are marked. There is no CVE feed and nothing is fetched.
 
-**Certificates.** The signature algorithm, the type, size and curve of the public key, and the days left.
+**Certificates.** The signature algorithm, the type, size and curve of the public key, and the days left. PEM and DER are both read.
+
+**Keystores.** JKS, JCEKS and PKCS#12, the `.jks`, `.keystore`, `.p12` and `.pfx` files. The certificates in a Java keystore are read without a password. Those in a PKCS#12 file are usually encrypted, so put the passwords in `MIFTAH_STORE_PASSWORD`, one on each line. The report also says how the store itself is protected, such as 3DES or RC2 with 40 bits. A store that could not be read in full is reported and never passed over, and private keys are counted and not opened.
 
 **Live endpoints.** TLS is tried once for each version from 1.0 to 1.3, to record the cipher suite, the key exchange group and the chain. From SSH it reads the algorithms the server offers, without logging in, and says whether a post quantum key exchange is among them. Only the hosts you name are contacted.
 
@@ -104,6 +106,46 @@ miftah console scan.json --out console.html
 | `--register` | Write a register of the cryptographic assets as CSV | none |
 
 `miftah --help` prints the rest.
+
+### Read a whole organisation
+
+One file names the systems and says what a scan cannot know:
+
+```json
+{
+  "organisation": "Sample Bank",
+  "profile": { "migrationYears": 5, "crqcYear": 2033 },
+  "systems": [
+    {
+      "name": "payments-api",
+      "path": "../payments-api",
+      "endpoints": ["payments.example:443"],
+      "ssh": ["payments.example:22"],
+      "owner": "Payments team",
+      "data": "Payment instructions",
+      "critical": true,
+      "shelfLife": 10,
+      "exposure": "partner",
+      "due": "2028-06"
+    },
+    { "name": "card-switch", "scan": "card-switch.json", "supplier": "Example Cards Co" }
+  ]
+}
+```
+
+```bash
+miftah estate estate.json --brief brief.html --cbom cbom.json --register assets.csv
+```
+
+Each system takes a `path`, `certs`, `endpoints`, `ssh`, or a `scan` saved earlier, so a team can scan its own system and send only the result. The years of secrecy, the years of migration and the exposure can differ from one system to the next. A misspelt key stops the run, because passing over it would drop a system or an owner without a word.
+
+The result is one scan, so the CBOM, the register, the report and the console work on it as they are, and the register comes with the owner, the data, the supplier and the date already filled in. Without a file, `miftah estate service-a service-b other.json` joins folders and saved scans.
+
+`--brief` writes the page for the people who decide, in English or Arabic: which systems are exposed and for how long, what needs a decision, the plan with its dates, how far the move has come, and what the scan did not see. A system counts as exposed when its years of secrecy and migration together pass the assumed year and something that keeps data secret in it can be broken. A signature alone does not count, since recording it today opens nothing.
+
+The brief ends with a table for a [CORF](https://www.cbk.gov.kw/en/images/corf-170113_v10_tcm10-170113.pdf) assessor. The framework of the Central Bank of Kuwait asks for a quantum readiness strategy in control 7.1.4.3 and for a periodic assessment in 7.1.4.2, and the table says for these and eight more what the scan gives and what has to come from a person. It never says that a control is met.
+
+Samples: [the brief](https://siteq8.github.io/miftah/sample-brief-en.html), [the brief in Arabic](https://siteq8.github.io/miftah/sample-brief-ar.html) and [the estate behind them](examples/estate).
 
 ### Judge by the Saudi standard
 
@@ -170,7 +212,7 @@ From then on the build fails only on what is added later:
 miftah scan . --baseline .miftah-baseline.json --fail-on high --sarif miftah.sarif
 ```
 
-The accepted findings stay in the JSON, the CBOM and the report, and every run says how many the baseline covers and how many of them are fixed. The baseline lists the rule, file and title of each entry, so it can be read in a pull request. It leaves out the line number, so moving code does not disturb it. An accepted certificate is new again when it has less than 90 days left, less than 30, and when it has expired.
+The accepted findings stay in the JSON, the CBOM and the report, and every run says how many the baseline covers and how many of them are fixed. The baseline lists the rule, file and title of each entry, so it can be read in a pull request. `--reason "replaced in June"` keeps why something was accepted beside each new entry. It leaves out the line number, so moving code does not disturb it. An accepted certificate is new again when it has less than 90 days left, less than 30, and when it has expired.
 
 ```bash
 miftah baseline . --prune     # remove the entries that are fixed
@@ -201,6 +243,8 @@ curl -sO https://raw.githubusercontent.com/CycloneDX/specification/master/schema
 **A report** in Markdown or HTML, in English or Arabic, which also prints on A4.
 
 **A register** of the cryptographic assets in CSV, in English or Arabic, with empty columns for what a scan cannot know.
+
+**A brief** of an estate for the people who decide, in HTML, in English or Arabic.
 
 **A console**, one HTML file that works without a server or a network. Drop a scan on it and move the three numbers to see what changes.
 

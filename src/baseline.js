@@ -45,13 +45,21 @@ export function standing(finding) {
 // Entries carry the rule, file and title alongside the hash so the file can be
 // read in a pull request. A baseline nobody can review is a rubber stamp.
 export function createBaseline(scan, options = {}) {
-  const entries = (scan.findings || []).map((finding) => ({
-    id: fingerprint(finding),
-    rule: finding.rule,
-    file: finding.file,
-    title: finding.title,
-    severity: finding.severity
-  }));
+  // Why it was accepted. A reason given before stays with its entry, also when the
+  // baseline is written again, and a new one goes to what is new.
+  const before = new Map((options.previous?.accepted || []).map((entry) => [entry.id, entry]));
+  const entries = (scan.findings || []).map((finding) => {
+    const id = fingerprint(finding);
+    const reason = before.has(id) ? before.get(id).reason : options.reason;
+    return {
+      id,
+      rule: finding.rule,
+      file: finding.file,
+      title: finding.title,
+      severity: finding.severity,
+      ...(reason ? { reason } : {})
+    };
+  });
 
   const unique = new Map();
   for (const entry of entries) unique.set(entry.id, entry);

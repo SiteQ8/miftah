@@ -6,7 +6,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { RULES, SCANNABLE, SCANNABLE_NAMES, SKIP_DIRS, SEVERITY_WEIGHT } from './rules.js';
 import { isManifest, scanDependencies } from './deps.js';
-import { readCertificates, describeCertificate, certificateIdentity } from './certs.js';
+import { readCertificates, describeCertificate, certificateIdentity, fromDer } from './certs.js';
+import { isKeystore, keystoreFindings, readKeystore } from './keystore.js';
 import { lookup, gradeModulus, CLASSICAL, QUANTUM } from './catalog.js';
 import { asUsed, listGoesOn } from './line.js';
 import { curveOnLine, namesOnLine } from './named.js';
@@ -54,7 +55,7 @@ export function walk(root, options = {}) {
         if (skip.has(item.name)) continue;
         visit(full, depth + 1);
       } else if (item.isFile()) {
-        if (isScannable(item.name) || isManifest(item.name) || isSignalFile(item.name)) files.push(full);
+        if (isScannable(item.name) || isManifest(item.name) || isSignalFile(item.name) || isKeystore(item.name) || isDer(item.name)) files.push(full);
       }
     }
   }
@@ -226,15 +227,21 @@ export function looksLikeCertificate(file) {
   return CERT_EXT.has(path.extname(file).toLowerCase());
 }
 
+const isDer = (name) => /\.der$/i.test(name);
+
 export function gradeCertificateFile(file, relative) {
-  const described = [];
-  const findings = [];
   let parsed;
   try {
     parsed = readCertificates(file);
   } catch {
-    return { described, findings };
+    parsed = [];
   }
+  return gradeCertificates(parsed, relative);
+}
+
+function gradeCertificates(parsed, relative) {
+  const described = [];
+  const findings = [];
 
   for (const cert of parsed) {
     // A .pem holding only a private key is not a certificate. That case is
@@ -660,6 +667,9 @@ export function scanTree(root, options = {}) {
   let ignored = 0;
   const manifests = [];
   const certFiles = [];
+  const keystores = [];
+  const storeFindings = [];
+  const storeCertificates = [];
   const signals = { ci: false, ciCryptoInventory: false, baseline: false, codeowners: false, securityPolicy: false };
   const ignoreRules = options.ignoreFile === false ? [] : loadIgnore(root);
 
@@ -675,6 +685,20 @@ export function scanTree(root, options = {}) {
       skipped += 1;
       continue;
     }
+    if (isKeystore(file)) {
+      const where = path.relative(root, file) || path.basename(file);
+      if (ignoreRules.length && isIgnored(where, ignoreRules)) {
+        ignored += 1;
+        continue;
+      }
+      scanned += 1;
+      const { certificates: held, ...store } = readKeystore(file);
+      const graded = gradeCertificates(held.map(fromDer), where);
+      keystores.push({ file: where, ...store, certificates: graded.described.length });
+      storeFindings.push(...keystoreFindings({ ...store, certificates: held }, where), ...graded.findings);
+      storeCertificates.push(...graded.described);
+      continue;
+    }
     let text;
     try {
       text = fs.readFileSync(file, 'utf8');
@@ -683,7 +707,14 @@ export function scanTree(root, options = {}) {
       continue;
     }
     if (text.includes('\u0000')) {
-      skipped += 1;
+      // A certificate in DER is binary and still has to be counted.
+      const where = path.relative(root, file) || path.basename(file);
+      if (looksLikeCertificate(file) && !(ignoreRules.length && isIgnored(where, ignoreRules))) {
+        certFiles.push(file);
+        scanned += 1;
+      } else {
+        skipped += 1;
+      }
       continue;
     }
     if (isManifest(file)) manifests.push(file);
@@ -708,8 +739,8 @@ export function scanTree(root, options = {}) {
 
   // Certificates are parsed rather than pattern matched, so a signature
   // algorithm and an expiry date are read from the DER rather than guessed.
-  const certificates = [];
-  const certFindings = [];
+  const certificates = [...storeCertificates];
+  const certFindings = [...storeFindings];
   if (options.certificates !== false) {
     for (const file of certFiles) {
       const relative = path.relative(root, file) || path.basename(file);
@@ -751,6 +782,7 @@ export function scanTree(root, options = {}) {
     manifestsRead: manifests.length,
     dependenciesRead: deps.dependencies.length,
     certificatesRead: certificates.length,
+    keystores,
     signals,
     ignoreRules: ignoreRules.map((r) => r.pattern),
     findings: allFindings,

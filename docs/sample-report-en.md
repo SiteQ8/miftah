@@ -3,7 +3,7 @@
 What cryptography we run, and what breaks first.
 
 Target: `examples/sample-estate`
-Report date: 2026-12-24T09:04:45.764Z
+Report date: 2026-12-28T04:41:57.790Z
 
 ## Summary
 

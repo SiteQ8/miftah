@@ -1,6 +1,6 @@
 ---
 name: miftah
-description: Build a cryptographic inventory and judge post quantum readiness. Use when asked to audit cryptography in a codebase, produce a CBOM, check what a quantum computer would break, assess TLS or SSH endpoints, find weak algorithms such as MD5, SHA-1, 3DES, RC4 or short RSA keys, judge cryptography by the Saudi standard NCS-2:2026, build a register of cryptographic assets, or plan a migration to ML-KEM and ML-DSA.
+description: Build a cryptographic inventory and judge post quantum readiness. Use when asked to audit cryptography in a codebase, produce a CBOM, check what a quantum computer would break, assess TLS or SSH endpoints, find weak algorithms such as MD5, SHA-1, 3DES, RC4 or short RSA keys, judge cryptography by the Saudi standard NCS-2:2026, build a register of cryptographic assets, read keystores, write a board brief or CORF evidence on post quantum readiness for a whole organisation, or plan a migration to ML-KEM and ML-DSA.
 ---
 
 # Miftah
@@ -25,6 +25,8 @@ npx github:SiteQ8/miftah <command>
 | What should we fix first | `miftah roadmap <scan.json>` |
 | Will the next migration be cheap | `miftah checklist <scan.json>` |
 | Give me something to hand over | `miftah scan <path> --html report.html` |
+| Where does the whole organisation stand | `miftah estate estate.json --brief brief.html` |
+| What do we show a CORF assessor | the same brief, its last table |
 | Do we meet the Saudi standard | `miftah scan <path> --standard ncs2 --level moderate --html report.html` |
 | A register of our cryptographic assets | `miftah scan <path> --register assets.csv` |
 | Let me explore the result myself | `miftah console <scan.json> --out console.html` |
@@ -54,6 +56,12 @@ miftah scan . --shelf-life 25 --migration 7 --horizon 2035 --exposure internal
 ```
 
 Medical records, legal archives and state secrets justify a long shelf life. A session token justifies almost none. `--exposure airgapped` lowers risk but never to zero.
+
+## A whole organisation
+
+`miftah estate estate.json` reads many systems as one. `examples/estate/estate.json` shows the file. Ask who owns each system, what data it holds, how long that must stay secret and when the move is due, and leave a key out when nobody knows, since the brief then lists it as a decision. Never fill an owner or a date with a guess.
+
+Say what was not seen before saying how the estate stands. The CORF table lists evidence and never a verdict of compliance.
 
 ## The Saudi standard
 

@@ -271,6 +271,14 @@ npx --yes github:SiteQ8/miftah scan . \
   </div>
 </section>
 
+<section id="estate">
+  <h2>Read a whole organisation</h2>
+  <p>Name the systems in one file, each with its folder, its endpoints or a saved scan, and say what a scan cannot know: who owns it, what data it holds, how many years that data must stay secret and when the move is due.</p>
+  <div class="snippet one"><pre>miftah estate estate.json <span class="nb">--brief brief.html</span> <span class="nb">--cbom cbom.json</span> <span class="nb">--register assets.csv</span></pre><button class="copy" type="button">Copy</button></div>
+  <p>The brief is for the people who decide. It says which systems are exposed and for how long, what needs a decision, the plan with its dates, what the scan did not see, and what it gives an assessor for the controls on cryptography and quantum computing in CORF, the framework of the Central Bank of Kuwait. <code class="nb">--lang ar</code> writes it in Arabic.</p>
+  <p>Look at <a href="sample-brief-en.html">a sample of the brief</a> or at <a href="https://github.com/SiteQ8/miftah/tree/main/examples/estate">the file behind it</a>.</p>
+</section>
+
 <section id="ncs2">
   <h2>Judge it by the Saudi standard</h2>
   <p>The National Cybersecurity Authority of Saudi Arabia published NCS-2:2026 in December 2026, with two levels. An entity picks its level by the nature and the sensitivity of its data.</p>
@@ -309,7 +317,7 @@ npx --yes github:SiteQ8/miftah scan . \
 
 <footer>
   <div class="inner">
-    <span>Miftah 0.11.0, by <a href="https://github.com/SiteQ8">Ali AlEnezi</a></span>
+    <span>Miftah 0.12.0, by <a href="https://github.com/SiteQ8">Ali AlEnezi</a></span>
     <span>MIT licence</span>
   </div>
 </footer>

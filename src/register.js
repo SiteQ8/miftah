@@ -27,13 +27,16 @@ function worst(order, a, b) {
 }
 
 export function registerRows(model) {
+  // In a scan of an estate every item knows its system, and one asset can be in several.
+  let current = null;
   const { scan, level, estate } = model;
   const now = new Date(model.generatedAt);
   const rows = new Map();
 
   const put = (key, item, place, uses = 1) => {
-    if (!rows.has(key)) rows.set(key, { ...item, places: [], uses: 0 });
+    if (!rows.has(key)) rows.set(key, { ...item, places: [], uses: 0, systems: [] });
     const row = rows.get(key);
+    if (current && !row.systems.includes(current)) row.systems.push(current);
     row.uses += uses;
     row.classical = worst(CLASSICAL_ORDER, row.classical, item.classical);
     row.quantum = worst(QUANTUM_ORDER, row.quantum, item.quantum);
@@ -44,6 +47,7 @@ export function registerRows(model) {
   // The settings of a protocol in one file are one asset, whatever they name.
   const protocols = new Map();
   for (const item of scan.named || []) {
+    current = item.system;
     if (item.context || item.kind === 'mode') continue;
     const protocol = /^ssh/.test(item.kind) ? 'ssh' : 'tls';
     if (item.kind !== 'version') protocols.set(lineOf(item), protocol);
@@ -51,6 +55,7 @@ export function registerRows(model) {
   }
 
   for (const finding of scan.findings || []) {
+    current = finding.system;
     // What stands only in a test, in prose or in a list is not an asset of the entity, and
     // endpoints and certificates have rows of their own.
     if (finding.contextNote || /^MFT-(?:X|T01|S01)/.test(finding.rule)) continue;
@@ -87,12 +92,14 @@ export function registerRows(model) {
 
   for (const endpoint of [...(scan.endpoints || []), ...(scan.sshEndpoints || [])]) {
     if (!endpoint.reachable) continue;
+    current = endpoint.system;
     const protocol = endpoint.versions ? 'tls' : 'ssh';
     const quantum = (endpoint.findings || []).reduce((sum, finding) => worst(QUANTUM_ORDER, sum, finding.quantum), null);
     const classical = (endpoint.findings || []).reduce((sum, finding) => worst(CLASSICAL_ORDER, sum, finding.classical), null);
     put(`protocol|${protocol}|${endpoint.endpoint}`, { ...settings(protocol, endpoint.endpoint, level && 'look', level), quantum, classical }, endpoint.endpoint);
   }
   for (const cert of (scan.certificates || []).filter((item) => item && !item.error)) {
+    current = cert.system;
     const word = level ? judgeCertificate(cert, level) : null;
     put(`certificate|${cert.fingerprint256 || cert.subject}`, {
       name: String(cert.subject || '').replace(/\n/g, ' '), type: 'certificate', found: cert.source || '', classical: cert.classical, quantum: cert.quantum,
@@ -100,6 +107,7 @@ export function registerRows(model) {
     }, cert.source);
   }
   for (const library of scan.dependencies || []) {
+    current = library.system;
     put(`library|${library.ecosystem}|${library.name}`, {
       name: `${library.name} ${library.version || ''}`.trim(), type: 'library', found: library.ecosystem,
       classical: library.classical, quantum: library.quantum, instead: ''
@@ -131,6 +139,10 @@ export function toRegister(model, locale = 'en') {
   const word = (group, value) => (value ? L(`${group}.${value}`) : '');
   const columns = FILLED.filter((name) => model.level || (name !== 'verdict' && name !== 'section')).concat(EMPTY);
 
+  // The estate file already names what a scan cannot know.
+  const systems = new Map((model.scan.estate?.systems || []).map((system) => [system.name, system]));
+  const known = (row, key) => [...new Set((row.systems || []).map((name) => systems.get(name)?.[key]).filter((value) => value !== undefined && value !== ''))];
+
   const lines = [columns.map((name) => L(`register.${name}`))];
   registerRows(model).forEach((row, index) => {
     const filled = {
@@ -145,7 +157,15 @@ export function toRegister(model, locale = 'en') {
       verdict: word('ncs', row.verdict),
       section: row.at,
       instead: say(row.instead),
-      risk: row.risk ?? ''
+      risk: row.risk ?? '',
+      system: (row.systems || []).join(', '),
+      data: known(row, 'data').join(', '),
+      // The longest of the systems it serves
+      years: known(row, 'shelfLife').length ? Math.max(...known(row, 'shelfLife')) : '',
+      owner: known(row, 'owner').join(', '),
+      supplier: known(row, 'supplier').join(', '),
+      // The first of the dates
+      due: known(row, 'due').sort()[0] || ''
     };
     lines.push(columns.map((name) => filled[name] ?? ''));
   });

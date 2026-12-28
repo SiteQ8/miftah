@@ -6,10 +6,24 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import { CLASSICAL, QUANTUM, gradeModulus } from './catalog.js';
+import { isKeystore, readKeystore } from './keystore.js';
 
 const PEM_BLOCK = /-----BEGIN CERTIFICATE-----[\s\S]*?-----END CERTIFICATE-----/g;
 
+// A certificate out of a keystore, or what is wrong with it
+export function fromDer(der) {
+  try {
+    return new crypto.X509Certificate(der);
+  } catch (error) {
+    return { parseError: error.message };
+  }
+}
+
 export function readCertificates(file) {
+  if (isKeystore(file)) {
+    const store = readKeystore(file);
+    return store.certificates.map(fromDer).concat(store.locked ? [{ parseError: store.reason }] : []);
+  }
   const raw = fs.readFileSync(file);
   const text = raw.toString('latin1');
   const blocks = text.match(PEM_BLOCK);
@@ -259,7 +273,7 @@ export function inspectPath(target) {
   const files = [];
   if (stat.isDirectory()) {
     for (const name of fs.readdirSync(target)) {
-      if (/\.(pem|crt|cer|der|cert)$/i.test(name)) files.push(path.join(target, name));
+      if (/\.(pem|crt|cer|der|cert)$/i.test(name) || isKeystore(name)) files.push(path.join(target, name));
     }
   } else {
     files.push(target);

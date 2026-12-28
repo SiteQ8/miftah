@@ -4,6 +4,20 @@
 // everywhere else.
 
 const TEXT = {
+  // ------------------------------------------------------------ keystores
+  'Convert it to PKCS#12 with keytool -importkeystore -deststoretype pkcs12. The old Java formats protect the private keys with SHA-1 or 3DES.': 'حوله إلى PKCS#12 بالأمر keytool -importkeystore -deststoretype pkcs12، فالصيغ القديمة في Java تحمي المفاتيح الخاصة بخوارزمية SHA-1 أو 3DES.',
+  'Export it again with AES-256 and SHA-256, which OpenSSL 3 and keytool from Java 17 use on their own.': 'صدره من جديد بخوارزميتي AES-256 وSHA-256، وهما ما يستخدمه OpenSSL 3 وkeytool في Java 17 دون أي إعداد.',
+  'Its certificates are missing from this inventory. Give the password in MIFTAH_STORE_PASSWORD, or list them another way.': 'شهاداته ناقصة من هذا الجرد، فضع كلمة مروره في MIFTAH_STORE_PASSWORD أو اجردها بطريقة أخرى.',
+  'Keystore not read in full': 'مخزن مفاتيح لم يقرأ كاملا',
+  'its certificates are encrypted and no password was given': 'شهاداته مشفرة ولم تعط الأداة كلمة مرور',
+  'no password that was given opens it': 'لا تفتحه أي كلمة مرور أعطيت للأداة',
+  'part of it is encrypted to a certificate': 'جزء منه مشفر لحامل شهادة',
+  'the file ends in the middle of an entry': 'ينتهي الملف في منتصف مدخل',
+  'the file is cut short': 'الملف مقطوع',
+  'not a PKCS#12 file': 'الملف ليس بصيغة PKCS#12',
+  'written with indefinite lengths, which this reader does not follow': 'الملف مكتوب بأطوال غير محددة لا تقرؤها الأداة',
+  'signed in place of protected by a password, which this reader does not follow': 'الملف موقع وليس محميا بكلمة مرور، ولا تقرأ الأداة هذا النوع',
+
   // ------------------------------------------------------------ findings
   'MD5 in use': 'استخدام MD5',
   'Replace with SHA-256. For passwords move to Argon2id.': 'استبدل بها SHA-256، أما كلمات المرور فاستخدم لها Argon2id.',
@@ -449,6 +463,15 @@ function ends(days) {
 
 // Sentences that carry a number or a name the scan found.
 const SHAPES = [
+  [/^Keystore in the old (\S+) format$/, (format) => `مخزن مفاتيح بالصيغة القديمة ${format}`],
+  [/^Keystore protected with (\S+) with a 40 bit key$/, (name) => `مخزن مفاتيح محمي بخوارزمية ${name} ومفتاح طوله 40 بتا`],
+  [/^Keystore protected with (\S+) with two keys$/, (name) => `مخزن مفاتيح محمي بخوارزمية ${name} ومفتاحين`],
+  [/^Keystore protected with (\S+)$/, (name) => `مخزن مفاتيح محمي بخوارزمية ${name}`],
+  [/^private keys (\d+), certificates (\d+)$/, (keys, certs) => `المفاتيح الخاصة: ${keys}، والشهادات: ${certs}`],
+  [/^private keys (\d+), certificates not all read$/, (keys) => `المفاتيح الخاصة: ${keys}، ولم تقرأ الشهادات كلها`],
+  [/^(\d+) entries after a secret key could not be read$/, (n) => `مداخل بعد مفتاح سري لم تقرأ، وعددها ${n}`],
+  [/^its certificates are encrypted with (.+), which this reader does not open$/, (name) => `شهاداته مشفرة بطريقة لا تفتحها الأداة، وهي ${name}`],
+  [/^entry of unknown type (\d+)$/, (n) => `مدخل من نوع غير معروف رقمه ${n}`],
   [/^(\d+) cryptographic assets? identified$/, (n) => `عدد ما وجد من خوارزميات ومفاتيح وإعدادات: ${n}`],
   [/^(\d+) occurrences? of broken primitives$/, (n) => `عدد مواضع الخوارزميات المكسورة: ${n}`],
   [/^(\d+) occurrences? of embedded key material$/, (n) => `عدد المفاتيح المكتوبة في الملفات: ${n}`],

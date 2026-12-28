@@ -8,6 +8,8 @@ import { scanTree } from '../src/scan.js';
 import { buildConsole } from '../src/console.js';
 import { assemble, toHtml, toMarkdown } from '../src/report.js';
 import { toRegister } from '../src/register.js';
+import { parseEstate, scanEstate, summariseEstate } from '../src/estate.js';
+import { toBrief } from '../src/brief.js';
 import { buildCbom } from '../src/cbom.js';
 import { VERSION } from '../src/index.js';
 
@@ -33,6 +35,11 @@ for (const locale of ['en', 'ar']) {
   fs.writeFileSync(path.join(DOCS, `sample-report-${locale}.html`), toHtml(report, locale));
   fs.writeFileSync(path.join(DOCS, `sample-report-${locale}.md`), toMarkdown(report, locale));
 }
+
+const estateFile = path.join(ROOT, 'examples', 'estate', 'estate.json');
+const estate = parseEstate(fs.readFileSync(estateFile, 'utf8'));
+const summary = summariseEstate(await scanEstate(estate, { base: path.dirname(estateFile) }), { ...profile, ...estate.profile });
+for (const locale of ['en', 'ar']) fs.writeFileSync(path.join(DOCS, `sample-brief-${locale}.html`), toBrief(summary, locale));
 
 // ------------------------------------------------------- the frame of a page
 const esc = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -168,6 +175,14 @@ ${step(4, 'Set your own numbers', `    <p>The defaults are ten years of secrecy,
         <tr><td><code class="nb">--exposure</code></td><td><code>internet</code>, <code>partner</code>, <code>internal</code> or <code>airgapped</code>. A closer network lowers the risk, but never to zero.</td></tr>
       </tbody>
     </table>`)}
+
+<section id="estate">
+  <h2>Read a whole organisation</h2>
+  <p>Name the systems in one file, each with its folder, its endpoints or a saved scan, and say what a scan cannot know: who owns it, what data it holds, how many years that data must stay secret and when the move is due.</p>
+  ${snippet('miftah estate estate.json --brief brief.html --cbom cbom.json --register assets.csv')}
+  <p>The brief is for the people who decide. It says which systems are exposed and for how long, what needs a decision, the plan with its dates, what the scan did not see, and what it gives an assessor for the controls on cryptography and quantum computing in CORF, the framework of the Central Bank of Kuwait. <code class="nb">--lang ar</code> writes it in Arabic.</p>
+  <p>Look at <a href="sample-brief-en.html">a sample of the brief</a> or at <a href="https://github.com/SiteQ8/miftah/tree/main/examples/estate">the file behind it</a>.</p>
+</section>
 
 <section id="ncs2">
   <h2>Judge it by the Saudi standard</h2>

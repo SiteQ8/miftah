@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الانتقال إلى التشفير المقاوم للحاسوب الكمي</title>
+<style>
+
+:root {
+  --vault: #0B1A24;
+  --vault-line: #1F4256;
+  --paper: #F2F4F5;
+  --paper-raised: #FFFFFF;
+  --paper-line: #D5DCE0;
+  --ink: #0B1A24;
+  --slate: #5A727F;
+  --on-vault: #E8EFF2;
+  --on-vault-dim: #8FA9B6;
+  --signal: #DCB665;
+  --live: #5CB28F;
+  --live-deep: #1A7A5C;
+  --alarm-deep: #9E2A1C;
+}
+
+* { box-sizing: border-box; }
+
+html, body { overflow-x: clip; }
+
+body {
+  margin: 0;
+  max-width: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Noto Sans Arabic', 'Segoe UI', ui-sans-serif, system-ui, -apple-system, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.8;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+.vault { background: var(--vault); color: var(--on-vault); padding: 0 32px 44px; }
+.inner { max-width: 1180px; margin: 0 auto; }
+
+.bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  padding: 22px 0 34px;
+}
+
+.brand { display: flex; align-items: baseline; }
+.wordmark { font-size: 19px; font-weight: 600; margin-left: 12px; }
+.wordmark-ar { font-size: 19px; color: var(--signal); }
+
+.meta { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 0; font-size: 14px; min-width: 0; max-width: 100%; }
+.meta dt { color: var(--on-vault-dim); margin: 0 0 2px; }
+.meta dd { margin: 0; color: var(--on-vault); }
+.meta code { font-family: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace; font-size: 13px; color: var(--on-vault); }
+
+.vault h1 { font-size: 26px; font-weight: 600; line-height: 1.4; color: var(--on-vault); margin: 0 0 22px; }
+
+.readout-number { display: flex; align-items: baseline; flex-wrap: wrap; }
+
+.huge {
+  font-size: 80px;
+  font-size: clamp(48px, 7vw, 80px);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--signal);
+  margin-left: 16px;
+}
+
+.huge.clear { color: var(--live); }
+.huge-unit { font-size: 17px; color: var(--on-vault-dim); }
+
+.verdict { margin: 18px 0 0; max-width: 62ch; font-size: 17px; color: var(--on-vault); }
+.horizon-figure { margin: 28px 0 0; }
+.horizon-figure svg { display: block; width: calc(100% + 32px); height: auto; margin: 0 -16px; }
+.horizon-figure .narrow { display: none; }
+.horizon-note { margin: 16px 0 0; max-width: 68ch; font-size: 14px; color: var(--on-vault-dim); }
+
+main { padding: 0 32px 80px; }
+main > * { max-width: 1180px; margin-left: auto; margin-right: auto; }
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0 24px;
+  border-bottom: 1px solid var(--paper-line);
+  margin-bottom: 48px;
+}
+
+.figure { padding: 26px 0; }
+.figure-value { display: block; font-size: 30px; font-weight: 600; line-height: 1.2; }
+.figure-value strong { font-weight: inherit; }
+.figure-value small { font-size: 15px; font-weight: 400; color: var(--slate); }
+.figure-label { display: block; font-size: 14px; color: var(--slate); margin-top: 2px; }
+.headline .figure-value { color: var(--alarm-deep); }
+
+section { margin-bottom: 56px; }
+h2 { font-size: 24px; font-weight: 600; line-height: 1.4; margin: 0 0 12px; }
+h3 { font-size: 18px; font-weight: 600; line-height: 1.5; margin: 32px 0 6px; }
+p { margin: 0 0 14px; max-width: 74ch; }
+.shares { display: flex; margin: 20px 0; }
+.shares div { flex: var(--n); }
+.shares b { display: block; padding: 8px 12px; font-weight: 600; }
+.shares span { display: block; padding: 6px 0; padding-left: 12px; font-size: 14px; color: var(--slate); }
+
+table { width: 100%; border-collapse: collapse; margin: 14px 0; table-layout: fixed; }
+#inventory col.c-asset { width: 27%; }
+#inventory col.c-primitive { width: 12%; }
+#inventory col.c-classical { width: 9%; }
+#inventory col.c-quantum { width: 12%; }
+#inventory col.c-risk { width: 11%; }
+#inventory col.c-uses { width: 8%; }
+#inventory col.c-target { width: 21%; }
+#dependencies col.c-lib { width: 18%; }
+#dependencies col.c-eco { width: 8%; }
+#dependencies col.c-ver { width: 10%; }
+#dependencies col.c-prov { width: 16%; }
+#dependencies col.c-q { width: 12%; }
+#dependencies col.c-adv { width: 36%; }
+.wave col.c-asset { width: 24%; }
+.wave col.c-target { width: 46%; }
+.wave col.c-num { width: 10%; }
+.wave col.c-effort { width: 10%; }
+#certificates col.c-asset { width: 34%; }
+#certificates col.c-signature { width: 24%; }
+#certificates col.c-key { width: 18%; }
+#certificates col.c-days { width: 12%; }
+#certificates col.c-sev { width: 12%; }
+#agility col.c-status { width: 16%; }
+#agility col.c-check { width: 50%; }
+#agility col.c-advice { width: 34%; }
+.standard-verdict { font-size: 17px; font-weight: 600; }
+.by-requirement col.c-at { width: 13%; }
+.by-requirement col.c-name { width: 37%; }
+.by-requirement col.c-state { width: 14%; }
+.by-requirement col.c-found { width: 36%; }
+.by-use col.c-verdict { width: 13%; }
+.by-use col.c-use { width: 33%; }
+.by-use col.c-at { width: 9%; }
+.by-use col.c-where { width: 20%; }
+.by-use col.c-instead { width: 25%; }
+.by-certificate col.c-cert { width: 32%; }
+.by-certificate col.c-role { width: 14%; }
+.by-certificate col.c-lacks { width: 54%; }
+#circular col.c-asks { width: 32%; }
+#circular col.c-due { width: 14%; }
+#circular col.c-gives { width: 27%; }
+#circular col.c-adds { width: 27%; }
+.fault { display: block; }
+a { color: var(--ink); text-underline-offset: 3px; }
+#findings col.c-sev { width: 9%; }
+#findings col.c-what { width: 26%; }
+#findings col.c-where { width: 22%; }
+#findings col.c-adv { width: 43%; }
+th, td { overflow-wrap: break-word; }
+td .mono, td code { overflow-wrap: anywhere; }
+th { text-align: right; font-size: 13px; font-weight: 600; line-height: 1.4; vertical-align: bottom; color: var(--slate); padding: 0 0 10px; padding-left: 16px; border-bottom: 2px solid var(--ink); }
+td { padding: 13px 0; padding-left: 16px; border-bottom: 1px solid var(--paper-line); vertical-align: top; }
+.nb { white-space: nowrap; }
+tbody tr:hover { background: var(--paper-raised); }
+
+.note { display: block; font-weight: 400; color: var(--slate); font-size: 14px; margin-top: 3px; max-width: 52ch; }
+.mono, code { font-family: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace; font-size: 13px; }
+/* A file path reads left to right even inside a right to left document. */
+code, .mono { direction: ltr; unicode-bidi: isolate; display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+code { color: var(--slate); }
+
+.chip { display: inline-block; padding: 2px 9px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.verdict-word { font-weight: 600; }
+bdi { unicode-bidi: isolate; }
+/* Some fonts draw the x between two numbers as a multiplication sign. */
+bdi, .nb, code { font-variant-ligatures: no-contextual; }
+.risk { white-space: nowrap; }
+.risk-track { display: inline-block; vertical-align: middle; width: 58px; height: 6px; background: var(--paper-line); overflow: hidden; }
+.risk-fill { display: block; height: 6px; }
+.risk-value { display: inline-block; vertical-align: middle; margin-right: 8px; font-variant-numeric: tabular-nums; font-size: 13px; color: var(--slate); }
+
+.wave { margin-bottom: 40px; }
+.wave-window { font-size: 14px; font-weight: 400; color: var(--slate); margin-right: 8px; }
+.agility-score strong { font-size: 18px; }
+.agility-score small { font-size: inherit; }
+.status { font-weight: 600; }
+.status-pass { color: var(--live-deep); }
+.status-fail { color: var(--alarm-deep); }
+.status-manual, .muted { color: var(--slate); font-weight: 400; }
+.empty { color: var(--slate); }
+
+ol, ul { margin: 0 0 14px; padding: 0; padding-right: 24px; max-width: 74ch; }
+li { margin-bottom: 12px; }
+
+/* Where a table does not fit, a row is written as a block, under its first cell. */
+@media screen and (max-width: 860px) {
+  table, tbody { display: block; }
+  thead, colgroup { display: none; }
+  table { border-top: 2px solid var(--ink); }
+  tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 20px; padding: 14px 0; border-bottom: 1px solid var(--paper-line); }
+  td { flex: 0 1 auto; padding: 0; border: 0; }
+  td:empty { display: none; }
+  td.line { flex: 1 0 100%; min-width: 0; }
+  td[data-th]::before { content: attr(data-th) ": "; color: var(--slate); font-weight: 400; }
+  #findings td:nth-child(2) { flex: 1 1 0; min-width: 60%; }
+  .by-requirement td:nth-child(2) { order: -1; }
+  .by-use td:first-child { order: 1; }
+  .by-use td:nth-child(2) { order: 0; }
+  .by-use td { order: 2; }
+  .note { max-width: none; }
+}
+
+@media (max-width: 620px) {
+  .vault { padding: 0 18px 32px; }
+  main { padding: 0 18px 60px; }
+  .figure { padding: 14px 0; }
+  .shares { display: block; }
+  .shares div { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .shares b { flex: none; width: calc(var(--n) / var(--of) * 80%); min-width: 36px; }
+  .shares span { padding: 0; }
+  .horizon-figure .wide { display: none; }
+  .horizon-figure .narrow { display: block; }
+}
+
+/* On paper the columns are narrower, the drawing is the small one, and a risk is
+   its number without the bar. */
+@page { margin: 14mm; }
+@media print {
+  body { background: #fff; font-size: 10pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .vault { background: #fff; color: var(--ink); padding: 0 0 20pt; border-bottom: 2px solid var(--ink); }
+  .vault h1, .horizon-note, .meta dt, .huge-unit, .wordmark-ar { color: var(--slate); }
+  .verdict, .meta dd, .meta code, .wordmark { color: var(--ink); }
+  .verdict, .huge-unit, h3 { font-size: 11pt; }
+  .huge { font-size: 44pt; color: var(--alarm-deep); }
+  .huge.clear { color: var(--live-deep); }
+  main { padding: 0; }
+  .horizon-figure .wide { display: none; }
+  .horizon-figure .narrow { display: block; max-width: 420px; }
+  .horizon-figure text { fill: var(--ink); }
+  section { margin-bottom: 20pt; }
+  h2, h3, .wave > p, thead { break-after: avoid; }
+  tr, li, .shares { break-inside: avoid; }
+  tbody tr:hover { background: none; }
+  table { font-size: 9pt; }
+  th { font-size: 8pt; }
+  th, td { padding-left: 8px; }
+  td { padding-top: 7px; padding-bottom: 7px; }
+  .note { font-size: 8pt; margin-top: 0; }
+  code { font-size: 8pt; }
+  .chip { padding: 0 6px; font-size: 8pt; }
+  .risk-track { display: none; }
+  .risk-value { margin: 0; color: var(--ink); font-size: inherit; }
+  #inventory col.c-asset { width: 31%; }
+  #inventory col.c-primitive { width: 14%; }
+  #inventory col.c-classical { width: 9%; }
+  #inventory col.c-quantum { width: 11%; }
+  #inventory col.c-risk { width: 7%; }
+  #inventory col.c-uses { width: 8%; }
+  #inventory col.c-target { width: 20%; }
+  #findings col.c-sev { width: 10%; }
+  #findings col.c-what { width: 27%; }
+  #findings col.c-where { width: 22%; }
+  #findings col.c-adv { width: 41%; }
+  .by-use col.c-verdict { width: 12%; }
+  .by-use col.c-use { width: 31%; }
+  .by-use col.c-at { width: 9%; }
+  .by-use col.c-where { width: 25%; }
+  .by-use col.c-instead { width: 23%; }
+  #circular > p { break-after: avoid; }
+}
+
+
+.brief .bar { padding-bottom: 26px; }
+.brief .day, .brief .kind { color: var(--on-vault-dim); }
+.brief .kind { margin: 0 0 6px; }
+.brief .vault h1 { font-size: 30px; max-width: 30em; margin: 0; text-wrap: balance; }
+.brief section { margin-bottom: 44px; }
+.brief .figures { margin-bottom: 40px; }
+.critical { color: var(--alarm-deep); font-size: 13px; font-weight: 600; }
+.gap { color: var(--alarm-deep); }
+.score, .unset, .state-person { color: var(--slate); }
+.state-gives { color: var(--live-deep); font-weight: 600; }
+#systems col.c-system { width: 30%; }
+#systems col.c-secret { width: 12%; }
+#systems col.c-gap { width: 12%; }
+#systems col.c-risk { width: 14%; }
+#systems col.c-first { width: 17%; }
+#systems col.c-due { width: 15%; }
+#plan col.c-by { width: 22%; }
+#plan col.c-what { width: 48%; }
+#plan col.c-num { width: 15%; }
+#corf col.c-id { width: 10%; }
+#corf col.c-asks { width: 34%; }
+#corf col.c-gives { width: 43%; }
+#corf col.c-state { width: 13%; }
+#journey ul { list-style: none; padding: 0; max-width: none; }
+#journey li { display: grid; grid-template-columns: minmax(0, 24em) minmax(60px, 1fr) 5em; align-items: center; gap: 16px; margin: 0; padding: 9px 0; border-bottom: 1px solid var(--paper-line); }
+#journey i { height: 8px; background: var(--paper-line); }
+#journey b { display: block; height: 8px; background: var(--live-deep); }
+#journey em { font-style: normal; text-align: left; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 0 40px; margin: 0; }
+.facts div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--paper-line); }
+.facts dd { margin: 0; font-weight: 600; }
+footer { color: var(--slate); font-size: 14px; }
+@media (max-width: 620px) {
+  .brief .vault h1 { font-size: 23px; }
+  .brief .figures { grid-template-columns: 1fr 1fr; }
+  #journey li { grid-template-columns: 1fr auto; gap: 4px 12px; }
+  #journey i { order: 3; grid-column: 1 / -1; }
+}
+@media print {
+  .brief .vault { padding-bottom: 10pt; }
+  .brief .bar { padding: 0 0 8pt; }
+  .brief .vault h1 { font-size: 17pt; color: var(--ink); }
+  .brief .day, .brief .kind { color: var(--slate); }
+  .brief section, .brief .figures { margin-bottom: 12pt; }
+  .brief .figures { grid-template-columns: repeat(5, 1fr); }
+  .brief .figure { padding: 8pt 0; }
+  .brief .figure-value { font-size: 18pt; }
+  .brief h2 { font-size: 13pt; margin-bottom: 4pt; }
+  .brief li { margin-bottom: 5pt; }
+  .brief td { padding-top: 5px; padding-bottom: 5px; }
+  #journey li, .facts div { padding: 4pt 0; margin: 0; }
+  .facts { grid-template-columns: 1fr 1fr; }
+  #journey, .facts { break-inside: avoid; }
+  #corf { break-before: page; }
+  footer { font-size: 9pt; }
+}
+
+</style>
+</head>
+<body class="brief">
+<div class="vault"><div class="inner">
+  <header class="bar">
+    <div class="brand"><span class="wordmark">Sample Bank</span></div>
+    <span class="day">2026-12-28</span>
+  </header>
+  <p class="kind">الانتقال إلى التشفير المقاوم للحاسوب الكمي</p>
+  <h1>في كل الأنظمة المقروءة وعددها 4 بيانات يستطيع حاسوب كمي في سنة 2033 أن يكشفها وهي ما زالت مهمة</h1>
+  <p class="verdict">أطول مدة في <bdi>records-archive</bdi>، إذ تتجاوز سنوات السرية وسنوات الانتقال معا تلك السنة بمقدار 21.9 سنة، وفيه: <bdi>Loan files</bdi>.</p>
+</div></div>
+<main>
+  <section class="figures"><div class="figure"><span class="figure-value"><bdi dir="ltr">5</bdi></span><span class="figure-label">الأنظمة</span></div><div class="figure"><span class="figure-value"><bdi dir="ltr">3</bdi></span><span class="figure-label">الأنظمة الحرجة</span></div><div class="figure"><span class="figure-value"><bdi dir="ltr">4</bdi></span><span class="figure-label">الأنظمة المكشوفة</span></div><div class="figure"><span class="figure-value"><bdi dir="ltr">2</bdi></span><span class="figure-label">أنظمة فيها ضعف اليوم</span></div><div class="figure"><span class="figure-value"><bdi dir="ltr">26<small> / 100</small></bdi></span><span class="figure-label">الجاهزية</span></div></section>
+  <section id="asks"><h2>ما يحتاج إلى قرار</h2><ol><li><strong>معالجة ما هو ضعيف اليوم في <bdi>payments-api</bdi> و<bdi>branch-gateway</bdi> قبل نهاية مارس 2027</strong><span class="note">ضرره قائم الآن ولا ينتظر حاسوبا كميا.</span></li>
+<li><strong>استكمال فحص <bdi>card-switch</bdi></strong><span class="note">لا يقول هذا الموجز شيئا عما لم يقرأ.</span></li>
+<li><strong>اعتماد تغيير تبادل المفاتيح في <bdi>payments-api</bdi> قبل نهاية ديسمبر 2027</strong><span class="note">أهميتها حرجة، وما يسجل من الاتصالات اليوم يمكن أن يقرأ لاحقا.</span></li>
+<li><strong>تسمية المسؤول والبيانات في <bdi>branch-gateway</bdi></strong><span class="note">لا يمكن تحديد سنوات السرية لبيانات غير معروفة.</span></li>
+<li><strong>تحديد موعد الانتقال في <bdi>card-switch</bdi> و<bdi>branch-gateway</bdi> و<bdi>records-archive</bdi></strong><span class="note">لا يمكن متابعة خطة بلا موعد.</span></li>
+<li><strong>سؤال <bdi>Example Cards Co</bdi> و<bdi>Example Networks</bdi> و<bdi>Example Archive Co</bdi> عن موعد دعم <span class="nb">ML-KEM</span> و<span class="nb">ML-DSA</span></strong><span class="note">مواعيد الموردين تحدد جزءا من مواعيدك.</span></li></ol></section>
+  <section id="systems"><h2>الأنظمة</h2><p>الأنظمة الحرجة أولا ثم الأعلى خطورة.</p>
+  <table><colgroup><col class="c-system"><col class="c-secret"><col class="c-gap"><col class="c-risk"><col class="c-first"><col class="c-due"></colgroup><thead><tr><th>النظام</th><th>مدة السرية</th><th>سنوات الانكشاف</th><th>الخطورة</th><th>أول ما يتغير</th><th>موعد الانتقال</th></tr></thead><tbody><tr><td class="line"><strong><bdi>payments-api</bdi></strong> <span class="critical">حرج</span><span class="note"><bdi>Payments team</bdi>، <bdi>Payment instructions</bdi></span></td><td data-th="مدة السرية">10 سنوات</td><td data-th="سنوات الانكشاف"><strong class="gap">8.9</strong></td><td data-th="الخطورة"><span class="chip" style="background:#C88A48;color:#0B1A24">عالية</span> <span class="score">63</span></td><td class="line" data-th="أول ما يتغير"><bdi dir="ltr">3DES</bdi>، <bdi dir="ltr"><span class="nb">SHA-1</span></bdi></td><td data-th="موعد الانتقال">يونيو 2028</td></tr>
+<tr><td class="line"><strong><bdi>customer-portal</bdi></strong> <span class="critical">حرج</span><span class="note"><bdi>Digital channels</bdi>، <bdi>Customer identity and balances</bdi></span></td><td data-th="مدة السرية">7 سنوات</td><td data-th="سنوات الانكشاف"><strong class="gap">5.9</strong></td><td data-th="الخطورة"><span class="chip" style="background:#DCB665;color:#0B1A24">متوسطة</span> <span class="score">43</span></td><td class="line" data-th="أول ما يتغير"><bdi dir="ltr">RSA</bdi>، <bdi dir="ltr">ECDH</bdi></td><td data-th="موعد الانتقال">ديسمبر 2027</td></tr>
+<tr><td class="line"><strong><bdi>card-switch</bdi></strong> <span class="critical">حرج</span><span class="note"><bdi>Cards team</bdi>، <bdi>Card transactions</bdi></span></td><td data-th="مدة السرية">5 سنوات</td><td data-th="سنوات الانكشاف">لم يقرأ</td><td data-th="الخطورة"></td><td class="line" data-th="أول ما يتغير"></td><td data-th="موعد الانتقال"><span class="unset">لم يحدد</span></td></tr>
+<tr><td class="line"><strong><bdi>branch-gateway</bdi></strong><span class="note"><bdi>لم يسم مسؤول</bdi></span></td><td data-th="مدة السرية">10 سنوات</td><td data-th="سنوات الانكشاف"><strong class="gap">8.9</strong></td><td data-th="الخطورة"><span class="chip" style="background:#C88A48;color:#0B1A24">عالية</span> <span class="score">63</span></td><td class="line" data-th="أول ما يتغير"><bdi dir="ltr"><span class="nb">SHA-1</span></bdi>، إعدادات SSH</td><td data-th="موعد الانتقال"><span class="unset">لم يحدد</span></td></tr>
+<tr><td class="line"><strong><bdi>records-archive</bdi></strong><span class="note"><bdi>Records office</bdi>، <bdi>Loan files</bdi></span></td><td data-th="مدة السرية">25 سنة</td><td data-th="سنوات الانكشاف"><strong class="gap">21.9</strong></td><td data-th="الخطورة"><span class="chip" style="background:#DCB665;color:#0B1A24">متوسطة</span> <span class="score">34</span></td><td class="line" data-th="أول ما يتغير"><bdi dir="ltr">RSA</bdi>، <bdi dir="ltr">RSA 3072</bdi></td><td data-th="موعد الانتقال"><span class="unset">لم يحدد</span></td></tr></tbody></table></section>
+  <section id="plan"><h2>الخطة</h2>
+  <table><colgroup><col class="c-by"><col class="c-what"><col class="c-num"><col class="c-num"></colgroup><thead><tr><th>تنتهي في</th><th>الخطوة</th><th>ما يتغير</th><th>الأنظمة</th></tr></thead><tbody><tr><td>مارس 2027</td><td class="line"><strong>إصلاح ما هو مكسور اليوم</strong></td><td data-th="ما يتغير">3</td><td data-th="الأنظمة">2</td></tr>
+<tr><td>يونيو 2027</td><td class="line"><strong>الجرد والمتابعة</strong></td><td data-th="ما يتغير"></td><td data-th="الأنظمة"></td></tr>
+<tr><td>ديسمبر 2027</td><td class="line"><strong>حماية البيانات أثناء النقل</strong></td><td data-th="ما يتغير">6</td><td data-th="الأنظمة">4</td></tr>
+<tr><td>ديسمبر 2028</td><td class="line"><strong>حماية البيانات المحفوظة</strong></td><td data-th="ما يتغير">2</td><td data-th="الأنظمة">3</td></tr>
+<tr><td>ديسمبر 2029</td><td class="line"><strong>نقل الهويات والتوقيع</strong></td><td data-th="ما يتغير">1</td><td data-th="الأنظمة">2</td></tr></tbody></table></section>
+  <section id="journey"><h2>أين وصل الانتقال</h2><ul><li><span>قرئ كاملا</span><i><b style="width:80%"></b></i><em>4 من 5</em></li>
+<li><span>سمي المسؤول والبيانات</span><i><b style="width:80%"></b></i><em>4 من 5</em></li>
+<li><span>حددت سنوات السرية</span><i><b style="width:80%"></b></i><em>4 من 5</em></li>
+<li><span>حدد موعد الانتقال</span><i><b style="width:40%"></b></i><em>2 من 5</em></li>
+<li><span>وجد فيه تبادل مفاتيح مقاوم للحاسوب الكمي</span><i><b style="width:20%"></b></i><em>1 من 5</em></li>
+<li><span>وجد فيه توقيع مقاوم للحاسوب الكمي</span><i><b style="width:0%"></b></i><em>0 من 5</em></li></ul></section>
+  <section id="certificates-count"><h2>الشهادات ومخازن المفاتيح</h2><dl class="facts"><div><dt>الشهادات</dt><dd>1</dd></div><div><dt>مفتاحها يكسره الحاسوب الكمي</dt><dd>1</dd></div><div><dt>ومنها ما يبقى صالحا في سنة 2033</dt><dd>1</dd></div><div><dt>ضعيفة اليوم</dt><dd>0</dd></div><div><dt>منتهية</dt><dd>0</dd></div><div><dt>تنتهي خلال 90 يوما</dt><dd>0</dd></div><div><dt>مستخدمة في أكثر من نظام</dt><dd>0</dd></div><div><dt>مخازن المفاتيح</dt><dd>1</dd></div><div><dt>مخازن حمايتها قديمة</dt><dd>1</dd></div></dl></section>
+  <section id="corf"><h2>لمقيم إطار CORF</h2><p>ما يقدمه هذا الفحص لضوابط التشفير والحوسبة الكمية في إطار المرونة السيبرانية والتشغيلية الصادر عن بنك الكويت المركزي، والصياغة هنا ملخص من عملنا، أما المرجع فهو الوثيقة الرسمية. <a href="https://www.cbk.gov.kw/en/images/corf-170113_v10_tcm10-170113.pdf">CORF 1.0</a></p>
+  <table><colgroup><col class="c-id"><col class="c-asks"><col class="c-gives"><col class="c-state"></colgroup><thead><tr><th>الضابط</th><th>ما يطلبه</th><th>ما يقدمه هذا الفحص</th><th>الدليل</th></tr></thead><tbody><tr><td><strong class="nb">5.7.1.1</strong><span class="note">صفحة 250</span></td><td class="line">سياسة تشفير معتمدة تراجع كل سنة</td><td class="line">لا شيء، فأرفق السياسة وتاريخ آخر مراجعة لها.</td><td data-th="الدليل"><span class="state-person">من المختص</span></td></tr>
+<tr><td><strong class="nb">5.7.1.2</strong><span class="note">صفحة 250</span></td><td class="line">إجراءات لقوة التشفير ودورة حياة المفاتيح والدخول إلى مخزنها</td><td class="line">مخازن المفاتيح: 1، وحمايتها قديمة في 1، أما تدوير المفاتيح والرقابة المزدوجة فدليلهما سجلات المسؤولين عنها.</td><td data-th="الدليل"><span class="state-part">جزء منه</span></td></tr>
+<tr><td><strong class="nb">5.7.1.3</strong><span class="note">صفحة 250</span></td><td class="line">أطوال مفاتيح وفق الممارسات الحالية تراجع كل سنة</td><td class="line">أنظمة فيها ضعف اليوم: 2، وشهادات ضعيفة اليوم: 0 من 1.</td><td data-th="الدليل"><span class="state-gives">من الفحص</span></td></tr>
+<tr><td><strong class="nb">5.7.1.4</strong><span class="note">صفحة 250</span></td><td class="line">تشفير البيانات الحساسة في الملفات والشبكات والتطبيقات والنسخ الاحتياطية</td><td class="line">الخوارزميات الموجودة ومواضعها، أما قواعد البيانات والنسخ الاحتياطية فتحتاج إلى فحص آخر.</td><td data-th="الدليل"><span class="state-part">جزء منه</span></td></tr>
+<tr><td><strong class="nb">7.1.4.1</strong><span class="note">صفحة 269</span></td><td class="line">البدء في استخدام خوارزميات مقاومة للحاسوب الكمي</td><td class="line">أنظمة فيها تبادل مفاتيح مقاوم: 1 من 5، وأنظمة فيها توقيع مقاوم: 0.</td><td data-th="الدليل"><span class="state-gives">من الفحص</span></td></tr>
+<tr><td><strong class="nb">7.1.4.2</strong><span class="note">صفحة 270</span></td><td class="line">تقييم دوري للتشفير أمام الحوسبة الكمية</td><td class="line">هذا التقييم بتاريخ <bdi dir="ltr" class="nb">2026-12-28</bdi>، فاحتفظ بكل تقييم، ويبين الأمر miftah diff ما تغير بينها.</td><td data-th="الدليل"><span class="state-gives">من الفحص</span></td></tr>
+<tr><td><strong class="nb">7.1.4.3</strong><span class="note">صفحة 270</span></td><td class="line">استراتيجية للجاهزية الكمية فيها المواعيد والأنظمة والبيانات الحرجة والأطراف الخارجية والاستعداد التشغيلي</td><td class="line">الخطة أعلاه، والأنظمة الحرجة: 3، والموردون: 3، وأنظمة لها موعد: 2 من 5، وأنظمة لها مسؤول: 4.</td><td data-th="الدليل"><span class="state-part">جزء منه</span></td></tr>
+<tr><td><strong class="nb">7.1.4.4</strong><span class="note">صفحة 270</span></td><td class="line">اختبار الخوارزميات الجديدة قبل تشغيلها</td><td class="line">لا شيء، فأرفق نتائج بيئة الاختبار.</td><td data-th="الدليل"><span class="state-person">من المختص</span></td></tr>
+<tr><td><strong class="nb">9.1.1.1</strong><span class="note">صفحة 370</span></td><td class="line">سياسة تشفير لدى كل طرف خارجي</td><td class="line">لا شيء، فاطلبها من كل مورد.</td><td data-th="الدليل"><span class="state-person">من المختص</span></td></tr>
+<tr><td><strong class="nb">9.1.1.3</strong><span class="note">صفحة 370</span></td><td class="line">بروتوكولات قوية مثل TLS 1.2 أو أحدث حين يرسل الطرف الخارجي بيانات شخصية</td><td class="line">الخوادم المذكورة للموردين وعددهم 3 حيث ذكرت.</td><td data-th="الدليل"><span class="state-part">جزء منه</span></td></tr></tbody></table></section>
+  <section id="gaps"><h2>ما لم يره هذا الفحص</h2><ul><li><bdi>card-switch</bdi>: الملف أو المجلد <bdi>card-switch.json</bdi> غير موجود</li></ul></section>
+  <footer><p>سنة 2033 افتراض للتخطيط وليست توقعا، ويعد النظام مكشوفا إذا تجاوزت سنوات سرية بياناته وسنوات انتقاله معا تلك السنة وكان فيه تشفير يحفظ السرية ويمكن كسره، ويقرأ الفحص الشيفرة والإعدادات والشهادات والخوادم التي ذكرت له، أما التشفير داخل المنتجات المشتراة فيسأل عنه المورد.</p></footer>
+</main>
+</body>
+</html>

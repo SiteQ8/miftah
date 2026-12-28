@@ -25,6 +25,8 @@ import {
 import { buildSarif, validateSarif } from '../src/sarif.js';
 import { readVendors } from '../src/deps.js';
 import { diffScans, summariseDiff } from '../src/diff.js';
+import { parseEstate, estateFromPaths, scanEstate, summariseEstate } from '../src/estate.js';
+import { toBrief } from '../src/brief.js';
 import { loadConfig, resolveProfile, describeProfile, STANDARDS, LEVELS } from '../src/config.js';
 
 // `miftah scan . | head` closes the pipe before the summary is written. The rest of
@@ -55,7 +57,10 @@ Cryptographic inventory and post quantum readiness.
 
 Usage
   miftah scan <path>              Read a code and config tree
-  miftah cert <path>              Inspect a certificate, or a directory of them
+  miftah estate <file.json>       Read every system named in an estate file as one
+  miftah estate <path> <path>     The same for folders or saved scans, with no file
+  miftah brief <scan.json>        Write the executive brief from a saved estate scan
+  miftah cert <path>              Inspect a certificate or a keystore, or a directory
   miftah tls <host:port>          Probe a live TLS endpoint
   miftah ssh <host:port>          Probe a live SSH endpoint
   miftah cbom <scan.json>         Emit CycloneDX 1.6 from a saved scan
@@ -72,7 +77,9 @@ Options
   --html <file>        Write an HTML report
   --register <file>    Write a register of cryptographic assets as CSV, with empty
                        columns for the owner, the data and the date of the move
-  --out <file>         Output path for cbom, report and console
+  --brief <file>       Write the executive brief of an estate as HTML
+  --reason <text>      Why the findings are accepted, kept in a new baseline entry
+  --out <file>         Output path for cbom, report, brief and console
   --lang <en|ar>       Report language, default en
   --standard ncs2      Judge the scan by the Saudi standard NCS-2:2026
   --level <level>      moderate or advanced, the level of that standard, default moderate
@@ -99,6 +106,7 @@ Options
 
 Examples
   miftah scan . --cbom cbom.json --md CRYPTO.md --fail-on high
+  miftah estate estate.json --brief brief.html --cbom cbom.json --register assets.csv
   miftah baseline .                       accept what is there today
   miftah diff last-quarter.json now.json  how the estate moved
   miftah scan . --baseline .miftah-baseline.json --fail-on high --sarif out.sarif
@@ -106,6 +114,9 @@ Examples
   miftah scan . --standard ncs2 --level advanced --lang ar --html report.html --register assets.csv
   miftah tls example.com:443 --json tls.json
   miftah console scan.json --out console.html
+
+The certificates in a PKCS#12 file are encrypted. MIFTAH_STORE_PASSWORD in the
+environment opens them, with one password on each line. Private keys stay closed.
 `;
 
 function parseArgs(argv) {
@@ -459,7 +470,9 @@ async function commandBaseline(options) {
     return 0;
   }
 
-  const baseline = createBaseline(scan);
+  if (options.reason === true) throw new Error('--reason needs a text.');
+  const previous = fs.existsSync(file) ? readBaseline(file) : null;
+  const baseline = createBaseline(scan, { reason: options.reason, previous });
   writeBaseline(file, baseline);
   if (!options.quiet) {
     process.stdout.write(`\n  ${cyan('wrote')} ${path.relative(process.cwd(), file)}  ${baseline.accepted.length} findings accepted\n`);
@@ -503,6 +516,116 @@ function emit(scan, options, gated) {
   if (written.length && !options.quiet) {
     for (const file of written) process.stdout.write(`${cyan('wrote')} ${path.relative(process.cwd(), file)}\n`);
   }
+}
+
+async function commandEstate(options) {
+  const targets = options._.slice(1);
+  if (!targets.length) throw new Error('Give an estate file, or two or more folders or saved scans.');
+  for (const target of targets) if (!fs.existsSync(target)) throw new Error(`No such path: ${target}`);
+  if (options.baseline) throw new Error('A baseline belongs to one project. Run miftah scan with --baseline in each one.');
+  if (options.certs || options.endpoint.length || options.ssh.length) {
+    throw new Error('In an estate the certificates and the endpoints belong to a system. Name them in the estate file.');
+  }
+
+  // One JSON file is the estate, unless it is a saved scan.
+  let estate = null;
+  let base = '.';
+  if (targets.length === 1) {
+    if (fs.statSync(targets[0]).isDirectory()) throw new Error('One folder is not an estate. Use miftah scan for it, or name an estate file.');
+    const text = fs.readFileSync(targets[0], 'utf8');
+    estate = parseEstate(text, path.basename(targets[0]));
+    base = path.dirname(targets[0]);
+  } else {
+    estate = estateFromPaths(targets);
+  }
+
+  const level = levelFrom(options);
+  if (options['fail-on'] === 'standard' && !level) throw new Error('--fail-on standard needs --standard ncs2.');
+  options.config = { source: 'the estate file', profile: estate.profile };
+  const resolved = resolveFrom(options);
+
+  const scan = await scanEstate(estate, {
+    base,
+    probe: { timeout: Number(options.timeout) || 7000 },
+    scan: {
+      exclude: options.exclude,
+      redactEvidence: options.redact !== false,
+      strict: options.strict === true,
+      maxFiles: options['max-files'] ? Number(options['max-files']) : undefined,
+      lockfiles: options.lockfiles === true,
+      ignoreFile: options['no-ignore-file'] !== true
+    }
+  });
+  scan.version = VERSION;
+  scan.profile = resolved.profile;
+  scan.profileOrigin = describeProfile(resolved);
+  const vendors = options.vendors && options.vendors !== true ? options.vendors : estate.vendors ? path.resolve(base, estate.vendors) : null;
+  if (vendors) {
+    if (!fs.existsSync(vendors)) throw new Error(`No vendor list at ${vendors}`);
+    scan.vendors = readVendors(vendors);
+  }
+  if (level) scan.standard = against(scan, level);
+
+  emit(scan, options);
+  const summary = summariseEstate(scan, resolved.profile);
+  writeBrief(summary, options.brief, options);
+  if (!options.quiet) {
+    printEstate(summary);
+    if (scan.standard) printStandard(scan.standard);
+  }
+  if (options['fail-on'] === 'standard') return scan.standard.counts.refused ? 1 : 0;
+  return failLevel(scan, options['fail-on']);
+}
+
+function writeBrief(summary, file, options) {
+  if (!file) return;
+  if (file === true) throw new Error('--brief needs a file name.');
+  write(file, toBrief(summary, options.lang === 'ar' ? 'ar' : 'en'));
+  if (!options.quiet) process.stdout.write(`${cyan('wrote')} ${path.relative(process.cwd(), path.resolve(file))}\n`);
+}
+
+async function commandBrief(options) {
+  const scan = readScan(options._[1]);
+  // The numbers the scan was made with, unless today's command says otherwise
+  options.config = { source: 'the saved scan', profile: scan.profile || {} };
+  const summary = summariseEstate(scan, profileFrom(options));
+  writeBrief(summary, options.out || options.brief || 'miftah-brief.html', options);
+  return 0;
+}
+
+const GAP_TEXT = {
+  missing: (detail) => `${detail} is not there`,
+  truncated: () => 'the limit of files or folders was reached',
+  keystore: (detail) => `the keystore ${detail} was not read in full`,
+  endpoint: (detail) => `${detail} did not answer`,
+  nothing: () => 'nothing to read was found'
+};
+
+function printEstate(summary) {
+  const { systems, steps, certificates, keystores, profile } = summary;
+  const line = () => process.stdout.write(`${dim('-'.repeat(78))}\n`);
+  process.stdout.write(`\n${bold('Miftah')} ${dim(`v${VERSION}`)}  ${summary.organisation || 'estate'}, ${plural(systems.length, 'system')}\n`);
+  line();
+  const width = Math.min(28, Math.max(8, ...systems.map((system) => system.name.length)));
+  process.stdout.write(`  ${dim(`${'System'.padEnd(width)}  Risk  Exposed    Move due  First to change`)}\n`);
+  for (const system of systems) {
+    const unread = !system.assets && !system.steps.seen;
+    const exposed = unread ? 'not read' : system.exposed ? `${system.mosca.deficit.toFixed(1)} years` : 'no';
+    process.stdout.write(
+      `  ${system.name.slice(0, width).padEnd(width)}  ${unread ? '   -' : (SEVERITY_PAINT[system.band] || dim)(String(system.risk).padStart(4))}  ` +
+      `${(system.exposed ? red : dim)(exposed.padEnd(10))} ${(system.due || 'not set').padEnd(9)} ${dim(system.worst.slice(0, 2).join(', '))}${system.critical ? '  critical' : ''}\n`
+    );
+  }
+  line();
+  process.stdout.write(`  Certificates ${certificates.total}, valid past ${profile.crqcYear} with a key it breaks ${certificates.beyond}. Keystores ${keystores.total}, old protection ${keystores.old}\n`);
+  process.stdout.write(`  Of ${systems.length}: read in full ${steps.seen}, owner ${steps.owned}, date ${steps.planned}, post quantum keys ${steps.keys}, signatures ${steps.signatures}\n`);
+  const gaps = systems.flatMap((system) => system.gaps.map((gap) => `${system.name}: ${GAP_TEXT[gap.kind](gap.detail)}`));
+  if (gaps.length) {
+    line();
+    process.stdout.write(`  ${amber('Not seen')}\n`);
+    for (const gap of gaps) process.stdout.write(`    ${gap}\n`);
+  }
+  process.stdout.write('\n');
 }
 
 async function commandCert(options) {
@@ -762,6 +885,8 @@ async function commandConsole(options) {
 
 const COMMANDS = {
   scan: commandScan,
+  estate: commandEstate,
+  brief: commandBrief,
   baseline: commandBaseline,
   diff: commandDiff,
   cert: commandCert,
