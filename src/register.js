@@ -128,7 +128,7 @@ function settings(protocol, found, verdict, level) {
 }
 
 // A cell that starts with one of these signs would run as a formula in a spreadsheet.
-const cell = (value) => {
+export const cell = (value) => {
   const text = String(value ?? '').replace(/^(?=[=+\-@\t\r])/, "'");
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 };

@@ -1,6 +1,6 @@
 {
   "name": "miftah",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "Cryptographic inventory and post quantum readiness. Scans code, config, certificates, keystores, TLS endpoints and SSH hosts, one project or a whole estate, writes a CycloneDX 1.6 CBOM, scores quantum risk, judges by the Saudi standard NCS-2:2026 and plans the migration to ML-KEM and ML-DSA.",
   "type": "module",
   "bin": {
@@ -18,6 +18,7 @@
     "examples",
     "skill",
     "README.md",
+    "README.ar.md",
     "LICENSE"
   ],
   "scripts": {

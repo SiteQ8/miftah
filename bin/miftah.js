@@ -27,6 +27,10 @@ import { readVendors } from '../src/deps.js';
 import { diffScans, summariseDiff } from '../src/diff.js';
 import { parseEstate, estateFromPaths, scanEstate, summariseEstate } from '../src/estate.js';
 import { toBrief } from '../src/brief.js';
+import { buildPlan } from '../src/plan.js';
+import { measureProgress } from '../src/progress.js';
+import { planToHtml, planToCsv, progressToHtml } from '../src/pages.js';
+import { arabicTerminal, makePainter, planLines, progressLines, errorInArabic, USAGE_AR } from '../src/terminal.js';
 import { loadConfig, resolveProfile, describeProfile, STANDARDS, LEVELS } from '../src/config.js';
 
 // `miftah scan . | head` closes the pipe before the summary is written. The rest of
@@ -36,6 +40,7 @@ process.stdout.on('error', (error) => {
 });
 
 const COLOUR = process.stdout.isTTY && !process.env.NO_COLOR;
+const PAINT = makePainter(COLOUR);
 const paint = (code, text) => (COLOUR ? `\u001b[${code}m${text}\u001b[0m` : text);
 const bold = (text) => paint('1', text);
 const dim = (text) => paint('2', text);
@@ -60,6 +65,9 @@ Usage
   miftah estate <file.json>       Read every system named in an estate file as one
   miftah estate <path> <path>     The same for folders or saved scans, with no file
   miftah brief <scan.json>        Write the executive brief from a saved estate scan
+  miftah plan <file.json>         Plan the migration with its dates, from an estate file
+                                  or a saved scan, around the constraints in the file
+  miftah progress <scan> <scan>   Measure what was done between two saved scans or more
   miftah cert <path>              Inspect a certificate or a keystore, or a directory
   miftah tls <host:port>          Probe a live TLS endpoint
   miftah ssh <host:port>          Probe a live SSH endpoint
@@ -80,7 +88,11 @@ Options
   --brief <file>       Write the executive brief of an estate as HTML
   --reason <text>      Why the findings are accepted, kept in a new baseline entry
   --out <file>         Output path for cbom, report, brief and console
-  --lang <en|ar>       Report language, default en
+  --lang <en|ar>       Language of the screen and of all that is written, default en,
+                       or MIFTAH_LANG in the environment
+  --csv <file>         Write the steps of a plan as a table
+  --teams <n>          Teams that work at the same time, for a plan
+  --start <yyyy-mm>    The month a plan starts, default the next one
   --standard ncs2      Judge the scan by the Saudi standard NCS-2:2026
   --level <level>      moderate or advanced, the level of that standard, default moderate
   --shelf-life <n>     Years the data must stay secret, default ${DEFAULT_PROFILE.shelfLife}
@@ -89,8 +101,9 @@ Options
   --exposure <kind>    internet, partner, internal or airgapped
   --certs <path>       Fold certificates into a scan
   --endpoint <h:p>     Fold a live TLS probe into a scan, repeatable
-  --fail-on <level>    Exit non zero at or above this severity, or with the word
-                       standard when the standard refuses something
+  --fail-on <level>    Exit non zero at or above this severity, with the word standard
+                       when the standard refuses something, with late when a plan
+                       misses a date, or with behind when progress is behind the plan
   --baseline <file>    Only fail on findings absent from this baseline
   --sarif <file>       Write SARIF 2.1.0 for code scanning
   --vendors <file>     A supplier list, so bought cryptography is tracked too
@@ -107,6 +120,8 @@ Options
 Examples
   miftah scan . --cbom cbom.json --md CRYPTO.md --fail-on high
   miftah estate estate.json --brief brief.html --cbom cbom.json --register assets.csv
+  miftah plan estate.json --html plan.html --csv plan.csv
+  miftah progress january.json june.json --html progress.html
   miftah baseline .                       accept what is there today
   miftah diff last-quarter.json now.json  how the estate moved
   miftah scan . --baseline .miftah-baseline.json --fail-on high --sarif out.sarif
@@ -224,10 +239,18 @@ function bar(value, width = 24) {
   return `${'#'.repeat(filled)}${'.'.repeat(width - filled)}`;
 }
 
+// The language of the screen. It is set once, before any command runs.
+let screen = null;
+const show = (text) => process.stdout.write(text);
+
 function printSummary(scan, profile) {
   const estate = scoreEstate(scan.assets || [], profile);
   const counts = countBySeverity(scan.findings || []);
   const mosca = estate.mosca;
+  if (screen) {
+    show(screen.summary(scan, estate, counts));
+    return estate;
+  }
 
   process.stdout.write('\n');
   process.stdout.write(`${bold('Miftah')} ${dim(`v${VERSION}`)}  ${dim(scan.target || '')}\n`);
@@ -291,6 +314,7 @@ function printSummary(scan, profile) {
 const VERDICT_PAINT = { refused: red, look: amber, beside: amber, case: amber, accepted: green };
 
 function printStandard(standard) {
+  if (screen) return void show(screen.standard(standard));
   const { counts, total } = standard;
   const open = counts.look + counts.beside + counts.case;
   process.stdout.write(`${dim('-'.repeat(64))}\n`);
@@ -312,7 +336,8 @@ function printStandard(standard) {
 function failLevel(scan, level) {
   if (!level || level === true) return 0;
   const threshold = SEVERITY_WEIGHT[level];
-  if (threshold === undefined) return 0;
+  // A misspelt level would pass every build.
+  if (threshold === undefined) throw new Error(`--fail-on does not know ${level} here. It takes ${Object.keys(SEVERITY_WEIGHT).join(', ')}.`);
   const hit = (scan.findings || []).filter((f) => (SEVERITY_WEIGHT[f.severity] || 0) >= threshold);
   return hit.length ? 1 : 0;
 }
@@ -423,6 +448,7 @@ async function commandScan(options) {
 }
 
 function printBaseline(split, file) {
+  if (screen) return void show(screen.baseline(split, path.relative(process.cwd(), file)));
   const line = [];
   line.push(`${dim('baseline')} ${path.relative(process.cwd(), file)}`);
   line.push(`${split.suppressed.length} accepted`);
@@ -464,7 +490,8 @@ async function commandBaseline(options) {
     if (!fs.existsSync(file)) throw new Error(`No baseline at ${file} to prune.`);
     const { baseline, removed } = pruneBaseline(readBaseline(file), scan);
     writeBaseline(file, baseline);
-    if (!options.quiet) {
+    if (!options.quiet && screen) show(screen.pruned(path.relative(process.cwd(), file), removed, baseline.accepted.length));
+    else if (!options.quiet) {
       process.stdout.write(`\n  ${cyan('pruned')} ${path.relative(process.cwd(), file)}  ${removed} fixed and removed, ${baseline.accepted.length} still accepted\n\n`);
     }
     return 0;
@@ -474,7 +501,8 @@ async function commandBaseline(options) {
   const previous = fs.existsSync(file) ? readBaseline(file) : null;
   const baseline = createBaseline(scan, { reason: options.reason, previous });
   writeBaseline(file, baseline);
-  if (!options.quiet) {
+  if (!options.quiet && screen) show(screen.accepted(path.relative(process.cwd(), file), baseline.accepted.length));
+  else if (!options.quiet) {
     process.stdout.write(`\n  ${cyan('wrote')} ${path.relative(process.cwd(), file)}  ${baseline.accepted.length} findings accepted\n`);
     process.stdout.write(`  ${dim('Commit this file. From now on the build fails only on what is new.')}\n\n`);
   }
@@ -508,13 +536,13 @@ function emit(scan, options, gated) {
   }
 
   const model = assemble(scan, profile);
-  const locale = options.lang === 'ar' ? 'ar' : 'en';
+  const locale = options.lang;
   if (options.md && options.md !== true) written.push(write(options.md, toMarkdown(model, locale)));
   if (options.html && options.html !== true) written.push(write(options.html, toHtml(model, locale)));
   if (options.register && options.register !== true) written.push(write(options.register, toRegister(model, locale)));
 
   if (written.length && !options.quiet) {
-    for (const file of written) process.stdout.write(`${cyan('wrote')} ${path.relative(process.cwd(), file)}\n`);
+    for (const file of written) printWrote(path.relative(process.cwd(), file));
   }
 }
 
@@ -546,15 +574,7 @@ async function commandEstate(options) {
 
   const scan = await scanEstate(estate, {
     base,
-    probe: { timeout: Number(options.timeout) || 7000 },
-    scan: {
-      exclude: options.exclude,
-      redactEvidence: options.redact !== false,
-      strict: options.strict === true,
-      maxFiles: options['max-files'] ? Number(options['max-files']) : undefined,
-      lockfiles: options.lockfiles === true,
-      ignoreFile: options['no-ignore-file'] !== true
-    }
+    ...estateOptions(options)
   });
   scan.version = VERSION;
   scan.profile = resolved.profile;
@@ -577,11 +597,16 @@ async function commandEstate(options) {
   return failLevel(scan, options['fail-on']);
 }
 
+function printWrote(file, note = '') {
+  if (screen) show(screen.wrote([file]));
+  else process.stdout.write(`${cyan('wrote')} ${file}${note ? `  ${dim(note)}` : ''}\n`);
+}
+
 function writeBrief(summary, file, options) {
   if (!file) return;
   if (file === true) throw new Error('--brief needs a file name.');
-  write(file, toBrief(summary, options.lang === 'ar' ? 'ar' : 'en'));
-  if (!options.quiet) process.stdout.write(`${cyan('wrote')} ${path.relative(process.cwd(), path.resolve(file))}\n`);
+  write(file, toBrief(summary, options.lang));
+  if (!options.quiet) printWrote(path.relative(process.cwd(), path.resolve(file)));
 }
 
 async function commandBrief(options) {
@@ -593,6 +618,80 @@ async function commandBrief(options) {
   return 0;
 }
 
+// The options of an estate, for the commands that read one
+function estateOptions(options) {
+  return {
+    probe: { timeout: Number(options.timeout) || 7000 },
+    scan: {
+      exclude: options.exclude,
+      redactEvidence: options.redact !== false,
+      strict: options.strict === true,
+      maxFiles: options['max-files'] ? Number(options['max-files']) : undefined,
+      lockfiles: options.lockfiles === true,
+      ignoreFile: options['no-ignore-file'] !== true
+    }
+  };
+}
+
+async function commandPlan(options) {
+  const file = options._[1];
+  if (!file) throw new Error('Give an estate file or a saved scan.');
+  if (options._.length > 2) throw new Error('A plan is made from one file. Name the systems in an estate file.');
+  if (!fs.existsSync(file)) throw new Error(`No such file: ${file}`);
+  if (fs.statSync(file).isDirectory()) throw new Error('A plan is made from an estate file or a saved scan. Write one with miftah scan <path> --json scan.json');
+
+  let scan = null;
+  let data;
+  try {
+    data = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (error) {
+    throw new Error(`${path.basename(file)} is not valid JSON: ${error.message}`);
+  }
+  if (Array.isArray(data.findings)) scan = data;
+  else {
+    const estate = parseEstate(JSON.stringify(data), path.basename(file));
+    options.config = { source: 'the estate file', profile: estate.profile };
+    scan = await scanEstate(estate, { base: path.dirname(file), ...estateOptions(options) });
+  }
+  if (!options.config) options.config = { source: 'the saved scan', profile: scan.profile || {} };
+
+  const settings = {};
+  if (options.teams !== undefined) {
+    settings.teams = Number(options.teams);
+    if (!Number.isInteger(settings.teams) || settings.teams < 1 || settings.teams > 100) throw new Error('--teams has to be a whole number from 1 to 100.');
+  }
+  if (options.start !== undefined) {
+    if (!/^\d{4}-(?:0[1-9]|1[0-2])$/.test(String(options.start))) throw new Error('--start has to be a month such as 2027-01.');
+    settings.start = options.start;
+  }
+  const plan = buildPlan(scan, { profile: profileFrom(options), level: levelFrom(options, levelIn(scan)), plan: settings });
+  const written = [];
+  if (options.json && options.json !== true) written.push(write(options.json, `${JSON.stringify(plan, null, 2)}\n`));
+  if (options.html && options.html !== true) written.push(write(options.html, planToHtml(plan, options.lang)));
+  if (options.csv && options.csv !== true) written.push(write(options.csv, planToCsv(plan, options.lang)));
+  if (!options.quiet) {
+    show(planLines(plan, options.lang, PAINT));
+    for (const one of written) printWrote(path.relative(process.cwd(), one));
+  }
+  return options['fail-on'] === 'late' && (plan.systems.some((system) => system.late) || plan.unread.length) ? 1 : 0;
+}
+
+async function commandProgress(options) {
+  const files = options._.slice(1);
+  if (files.length < 2) throw new Error('Give two saved scans or more: miftah progress january.json june.json');
+  const scans = files.map(readScan);
+  options.config = { source: 'the saved scan', profile: scans[scans.length - 1].profile || {} };
+  const progress = measureProgress(scans, { profile: profileFrom(options), level: levelFrom(options, levelIn(scans[scans.length - 1])) });
+  const written = [];
+  if (options.json && options.json !== true) written.push(write(options.json, `${JSON.stringify(progress, null, 2)}\n`));
+  if (options.html && options.html !== true) written.push(write(options.html, progressToHtml(progress, options.lang)));
+  if (!options.quiet) {
+    show(progressLines(progress, options.lang, PAINT));
+    for (const one of written) printWrote(path.relative(process.cwd(), one));
+  }
+  return options['fail-on'] === 'behind' && progress.behind.length ? 1 : 0;
+}
+
 const GAP_TEXT = {
   missing: (detail) => `${detail} is not there`,
   truncated: () => 'the limit of files or folders was reached',
@@ -602,6 +701,7 @@ const GAP_TEXT = {
 };
 
 function printEstate(summary) {
+  if (screen) return void show(screen.estate(summary));
   const { systems, steps, certificates, keystores, profile } = summary;
   const line = () => process.stdout.write(`${dim('-'.repeat(78))}\n`);
   process.stdout.write(`\n${bold('Miftah')} ${dim(`v${VERSION}`)}  ${summary.organisation || 'estate'}, ${plural(systems.length, 'system')}\n`);
@@ -636,6 +736,10 @@ async function commandCert(options) {
   if (options.quiet) return 0;
 
   for (const cert of results) {
+    if (screen) {
+      show(screen.certificate(cert));
+      continue;
+    }
     if (cert.error) {
       process.stdout.write(`${red('unreadable')} ${cert.source}: ${cert.error}\n`);
       continue;
@@ -659,6 +763,10 @@ async function commandTls(options) {
   const result = await probeTls(endpoint, { timeout: Number(options.timeout) || 7000 });
   if (options.json && options.json !== true) write(options.json, `${JSON.stringify(result, null, 2)}\n`);
   if (options.quiet) return 0;
+  if (screen) {
+    show(screen.tls(result));
+    return result.reachable ? failLevel(result, options['fail-on']) : 1;
+  }
 
   process.stdout.write(`\n${bold(result.endpoint)}\n`);
   if (!result.reachable) {
@@ -697,6 +805,10 @@ async function commandSsh(options) {
   const result = await probeSsh(endpoint, { timeout: Number(options.timeout) || 7000 });
   if (options.json && options.json !== true) write(options.json, `${JSON.stringify(result, null, 2)}\n`);
   if (options.quiet) return 0;
+  if (screen) {
+    show(screen.ssh(result));
+    return result.reachable ? failLevel(result, options['fail-on']) : 1;
+  }
 
   process.stdout.write(`\n${bold(result.endpoint)}\n`);
   if (!result.reachable) {
@@ -726,7 +838,7 @@ async function commandCbom(options) {
   const text = `${JSON.stringify(bom, null, 2)}\n`;
   if (out && out !== true) {
     write(out, text);
-    if (!options.quiet) process.stdout.write(`${cyan('wrote')} ${out}  ${bom.components.length} components\n`);
+    if (!options.quiet) printWrote(out, `${bom.components.length} components`);
   } else {
     process.stdout.write(text);
   }
@@ -750,6 +862,10 @@ async function commandRoadmap(options) {
   const roadmap = buildRoadmap(scan, profileFrom(options), new Date(), levelFrom(options, levelIn(scan)));
   if (options.json && options.json !== true) write(options.json, `${JSON.stringify(roadmap, null, 2)}\n`);
   if (options.quiet) return 0;
+  if (screen) {
+    show(screen.roadmap(roadmap));
+    return 0;
+  }
 
   process.stdout.write(`\n${bold('Migration roadmap')}  ${dim(`readiness ${roadmap.readiness}/100`)}\n\n`);
   process.stdout.write(`${bold('Priority actions')}\n`);
@@ -787,6 +903,10 @@ async function commandDiff(options) {
     write(options.json, `${JSON.stringify(result, null, 2)}\n`);
   }
   if (options.quiet) return failDiff(result, options);
+  if (screen) {
+    show(screen.diff(result));
+    return failDiff(result, options);
+  }
 
   const arrow = (change, goodWhenPositive = true) => {
     if (change === 0) return dim('no change');
@@ -843,6 +963,10 @@ async function commandChecklist(options) {
   const result = runChecklist(scan);
   if (options.json && options.json !== true) write(options.json, `${JSON.stringify(result, null, 2)}\n`);
   if (options.quiet) return 0;
+  if (screen) {
+    show(screen.checklist(result));
+    return result.counts.fail > 0 ? 1 : 0;
+  }
 
   const painter = { pass: green, fail: red, partial: amber, manual: dim };
   process.stdout.write(`\n${bold('Crypto agility')}  ${dim(`${result.score}/100 across ${result.scorable} answerable checks of ${result.results.length}, ${result.results.length - result.scorable} need a person`)}\n\n`);
@@ -857,7 +981,7 @@ async function commandChecklist(options) {
 async function commandReport(options) {
   const scan = readScan(options._[1]);
   const model = assemble(scan, profileFrom(options), new Date(), { level: levelFrom(options, levelIn(scan)) });
-  const locale = options.lang === 'ar' ? 'ar' : 'en';
+  const locale = options.lang;
   const out = options.out;
 
   if (options.md && options.md !== true) write(options.md, toMarkdown(model, locale));
@@ -870,16 +994,16 @@ async function commandReport(options) {
     process.stdout.write(toMarkdown(model, locale));
     return 0;
   }
-  if (!options.quiet) process.stdout.write(`${cyan('wrote')} report in ${locale}\n`);
+  if (!options.quiet) printWrote(...(screen ? [[options.md, options.html, options.register, out].filter((one) => one && one !== true).join(' ')] : [`report in ${locale}`]));
   return 0;
 }
 
 async function commandConsole(options) {
   const scan = options._[1] ? readScan(options._[1]) : null;
-  const html = buildConsole(scan, { version: VERSION });
+  const html = buildConsole(scan, { version: VERSION, locale: options.lang });
   const out = options.out || 'miftah-console.html';
   write(out, html);
-  if (!options.quiet) process.stdout.write(`${cyan('wrote')} ${out}  ${dim('open it in a browser')}\n`);
+  if (!options.quiet) printWrote(out, 'open it in a browser');
   return 0;
 }
 
@@ -887,6 +1011,8 @@ const COMMANDS = {
   scan: commandScan,
   estate: commandEstate,
   brief: commandBrief,
+  plan: commandPlan,
+  progress: commandProgress,
   baseline: commandBaseline,
   diff: commandDiff,
   cert: commandCert,
@@ -908,14 +1034,20 @@ async function main() {
     process.stdout.write(`${VERSION}\n`);
     return 0;
   }
+  // An unknown language stops the run, where it used to fall back to English unseen.
+  const lang = options.lang ?? (process.env.MIFTAH_LANG || 'en');
+  if (lang !== 'en' && lang !== 'ar') throw new Error(`--lang takes en or ar, not ${lang === true ? 'nothing' : lang}.`);
+  options.lang = lang;
+  if (lang === 'ar') screen = arabicTerminal(PAINT, VERSION);
+  const usage = lang === 'ar' ? USAGE_AR(VERSION, DEFAULT_PROFILE) : USAGE;
   const command = options._[0];
   if (!command || options.help) {
-    process.stdout.write(USAGE);
+    process.stdout.write(usage);
     return command ? 0 : 1;
   }
   const handler = COMMANDS[command];
   if (!handler) {
-    process.stderr.write(`${red(`Unknown command: ${command}`)}\n\n${USAGE}`);
+    process.stderr.write(`${red(screen ? `أمر غير معروف: ${command}` : `Unknown command: ${command}`)}\n\n${usage}`);
     return 1;
   }
   return handler(options);
@@ -926,6 +1058,6 @@ main()
     process.exitCode = code || 0;
   })
   .catch((error) => {
-    process.stderr.write(`${red('miftah:')} ${error.message}\n`);
+    process.stderr.write(screen ? `${red('مفتاح')}: ${errorInArabic(error.message)}\n` : `${red('miftah:')} ${error.message}\n`);
     process.exitCode = 2;
   });

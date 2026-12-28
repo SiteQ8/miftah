@@ -5,7 +5,7 @@
 
 Which of your encryption a quantum computer would break, and what to replace it with.
 
-**[How it works](https://siteq8.github.io/miftah/)** | [بالعربية](#بالعربية)
+**[How it works](https://siteq8.github.io/miftah/)** | [بالعربية](README.ar.md)
 <!-- /film -->
 
 Miftah (**مفتاح**, Arabic for key) reads your code, certificates and live endpoints, lists the cryptography in them and puts the work that follows in order.
@@ -23,6 +23,20 @@ Nobody knows in which year a quantum computer will break RSA. Mosca's inequality
 > If the years your data must stay secret plus the years your migration takes are more than the years left until such a machine exists, the migration is late already.
 
 Traffic recorded today can be kept and decrypted later, so waiting for an announcement does not help.
+
+## From the inventory to the end of the move
+
+| The question | The command |
+|---|---|
+| Where do we use cryptography | `miftah scan .`, or `miftah estate estate.json` for a whole organisation |
+| Which systems and data are at risk | `miftah estate estate.json --brief brief.html` |
+| What do we change, in what order and by when | `miftah plan estate.json --html plan.html --csv plan.csv` |
+| Are we getting anywhere | `miftah progress january.json june.json --html progress.html` |
+| How do we keep the weak from coming back | `miftah scan . --baseline .miftah-baseline.json --fail-on high` |
+
+`--lang ar` puts the screen and all that is written in Arabic, and `MIFTAH_LANG=ar` in the environment does it for every command.
+
+## The film
 
 The film begins with data that must stay secret for ten years, a migration that takes five and a quantum computer in 2033. The yellow part of the strip is the years in which traffic recorded today can be read and still matters. All three numbers are yours to set.
 
@@ -147,6 +161,52 @@ The brief ends with a table for a [CORF](https://www.cbk.gov.kw/en/images/corf-1
 
 Samples: [the brief](https://siteq8.github.io/miftah/sample-brief-en.html), [the brief in Arabic](https://siteq8.github.io/miftah/sample-brief-ar.html) and [the estate behind them](examples/estate).
 
+### Plan the move
+
+A plan has to live with what an organisation cannot change. The estate file holds that too:
+
+```json
+{
+  "plan": { "start": "2027-01", "teams": 2, "freeze": ["2027-12/2028-01"], "months": { "keys": 4 } },
+  "systems": [
+    { "name": "gateway", "path": "gateway", "due": "2028-06" },
+    { "name": "payments", "path": "payments", "after": ["gateway"] },
+    { "name": "archive", "path": "archive", "vendorReady": "2028-03" },
+    { "name": "old-terminal", "path": "terminal", "blocked": "The maker no longer exists" }
+  ]
+}
+```
+
+```bash
+miftah plan estate.json --html plan.html --csv plan.csv
+```
+
+| Key | Meaning |
+|---|---|
+| `plan.teams` | Teams that work at the same time, 1 when it is not given. `--teams` tries another number |
+| `plan.freeze`, or `freeze` in a system | Months when nothing may change. Work that has begun stands still |
+| `plan.months`, or `months` in a system | Months of work for `find`, `weak`, `keys`, `rest` or `signatures` |
+| `after` | Systems that move before this one |
+| `vendorReady` | The month the supplier is ready |
+| `blocked` | Why the system cannot move. It leaves the schedule and gets a list of what to do until then |
+| `due` | The date to meet |
+
+The plan has the steps to start with, every step with its months and the reason it does not come sooner, each system against its date, what one team more would change, and how each change is made and checked. It also holds the plan against the dates of [NIST IR 8547](https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf) and of the [NCSC](https://www.ncsc.gov.uk/guidance/pqc-migration-timelines) in the United Kingdom.
+
+One system does one step at a time, in this order: the inventory, what is weak today, the key exchange, stored data, signatures. What is weak today waits for no supplier and no other system. The months are a starting point and not a measurement: 1, 2, 3, 3 and 6, with 1 more where there are over 20 places. A system that was not read is named, because its work is not in the plan. `--fail-on late` fails when a date is missed or a system was not read. A saved scan of one project works too.
+
+### Measure the progress
+
+```bash
+miftah estate estate.json --json january.json
+miftah estate estate.json --json june.json
+miftah progress january.json june.json --html progress.html
+```
+
+It counts one change for each algorithm, protocol or certificate type in a system, and a change is closed when a full scan no longer finds it. What is found later is added to the total. The rest is held against the plan as it stood at the first scan, so nobody moves the goal afterwards.
+
+A number can also go down because nobody looked. What was open in a system stays open when the last scan could not read it, and a system that left the estate file is named. `--fail-on behind` fails when a step that should be finished is open.
+
 ### Judge by the Saudi standard
 
 The National Cybersecurity Authority of Saudi Arabia published [NCS-2:2026](https://nca.gov.sa/en/regulatory-documents/frameworks-and-standard-list/ncs/) in December 2026. It has two levels, and each entity picks its own by the nature and the sensitivity of its data.
@@ -246,7 +306,9 @@ curl -sO https://raw.githubusercontent.com/CycloneDX/specification/master/schema
 
 **A brief** of an estate for the people who decide, in HTML, in English or Arabic.
 
-**A console**, one HTML file that works without a server or a network. Drop a scan on it and move the three numbers to see what changes.
+**A plan** in HTML and as a table in CSV, and **the progress** between scans in HTML, in English or Arabic.
+
+**A console**, one HTML file that works without a server or a network. Drop a scan on it and move the three numbers to see what changes. A button switches it between English and Arabic.
 
 The console on the website opens with a scan of `examples/sample-estate`, and the files under `docs/sample-*` come from the same scan. The mistakes in it are there on purpose, and every brand, domain and organisation is fictional.
 

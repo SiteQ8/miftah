@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>خطة الانتقال</title>
+<style>
+
+:root {
+  --vault: #0B1A24;
+  --vault-line: #1F4256;
+  --paper: #F2F4F5;
+  --paper-raised: #FFFFFF;
+  --paper-line: #D5DCE0;
+  --ink: #0B1A24;
+  --slate: #5A727F;
+  --on-vault: #E8EFF2;
+  --on-vault-dim: #8FA9B6;
+  --signal: #DCB665;
+  --live: #5CB28F;
+  --live-deep: #1A7A5C;
+  --alarm-deep: #9E2A1C;
+}
+
+* { box-sizing: border-box; }
+
+html, body { overflow-x: clip; }
+
+body {
+  margin: 0;
+  max-width: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Noto Sans Arabic', 'Segoe UI', ui-sans-serif, system-ui, -apple-system, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.8;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+.vault { background: var(--vault); color: var(--on-vault); padding: 0 32px 44px; }
+.inner { max-width: 1180px; margin: 0 auto; }
+
+.bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  padding: 22px 0 34px;
+}
+
+.brand { display: flex; align-items: baseline; }
+.wordmark { font-size: 19px; font-weight: 600; margin-left: 12px; }
+.wordmark-ar { font-size: 19px; color: var(--signal); }
+
+.meta { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 0; font-size: 14px; min-width: 0; max-width: 100%; }
+.meta dt { color: var(--on-vault-dim); margin: 0 0 2px; }
+.meta dd { margin: 0; color: var(--on-vault); }
+.meta code { font-family: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace; font-size: 13px; color: var(--on-vault); }
+
+.vault h1 { font-size: 26px; font-weight: 600; line-height: 1.4; color: var(--on-vault); margin: 0 0 22px; }
+
+.readout-number { display: flex; align-items: baseline; flex-wrap: wrap; }
+
+.huge {
+  font-size: 80px;
+  font-size: clamp(48px, 7vw, 80px);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--signal);
+  margin-left: 16px;
+}
+
+.huge.clear { color: var(--live); }
+.huge-unit { font-size: 17px; color: var(--on-vault-dim); }
+
+.verdict { margin: 18px 0 0; max-width: 62ch; font-size: 17px; color: var(--on-vault); }
+.horizon-figure { margin: 28px 0 0; }
+.horizon-figure svg { display: block; width: calc(100% + 32px); height: auto; margin: 0 -16px; }
+.horizon-figure .narrow { display: none; }
+.horizon-note { margin: 16px 0 0; max-width: 68ch; font-size: 14px; color: var(--on-vault-dim); }
+
+main { padding: 0 32px 80px; }
+main > * { max-width: 1180px; margin-left: auto; margin-right: auto; }
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0 24px;
+  border-bottom: 1px solid var(--paper-line);
+  margin-bottom: 48px;
+}
+
+.figure { padding: 26px 0; }
+.figure-value { display: block; font-size: 30px; font-weight: 600; line-height: 1.2; }
+.figure-value strong { font-weight: inherit; }
+.figure-value small { font-size: 15px; font-weight: 400; color: var(--slate); }
+.figure-label { display: block; font-size: 14px; color: var(--slate); margin-top: 2px; }
+.headline .figure-value { color: var(--alarm-deep); }
+
+section { margin-bottom: 56px; }
+h2 { font-size: 24px; font-weight: 600; line-height: 1.4; margin: 0 0 12px; }
+h3 { font-size: 18px; font-weight: 600; line-height: 1.5; margin: 32px 0 6px; }
+p { margin: 0 0 14px; max-width: 74ch; }
+.shares { display: flex; margin: 20px 0; }
+.shares div { flex: var(--n); }
+.shares b { display: block; padding: 8px 12px; font-weight: 600; }
+.shares span { display: block; padding: 6px 0; padding-left: 12px; font-size: 14px; color: var(--slate); }
+
+table { width: 100%; border-collapse: collapse; margin: 14px 0; table-layout: fixed; }
+#inventory col.c-asset { width: 27%; }
+#inventory col.c-primitive { width: 12%; }
+#inventory col.c-classical { width: 9%; }
+#inventory col.c-quantum { width: 12%; }
+#inventory col.c-risk { width: 11%; }
+#inventory col.c-uses { width: 8%; }
+#inventory col.c-target { width: 21%; }
+#dependencies col.c-lib { width: 18%; }
+#dependencies col.c-eco { width: 8%; }
+#dependencies col.c-ver { width: 10%; }
+#dependencies col.c-prov { width: 16%; }
+#dependencies col.c-q { width: 12%; }
+#dependencies col.c-adv { width: 36%; }
+.wave col.c-asset { width: 24%; }
+.wave col.c-target { width: 46%; }
+.wave col.c-num { width: 10%; }
+.wave col.c-effort { width: 10%; }
+#certificates col.c-asset { width: 34%; }
+#certificates col.c-signature { width: 24%; }
+#certificates col.c-key { width: 18%; }
+#certificates col.c-days { width: 12%; }
+#certificates col.c-sev { width: 12%; }
+#agility col.c-status { width: 16%; }
+#agility col.c-check { width: 50%; }
+#agility col.c-advice { width: 34%; }
+.standard-verdict { font-size: 17px; font-weight: 600; }
+.by-requirement col.c-at { width: 13%; }
+.by-requirement col.c-name { width: 37%; }
+.by-requirement col.c-state { width: 14%; }
+.by-requirement col.c-found { width: 36%; }
+.by-use col.c-verdict { width: 13%; }
+.by-use col.c-use { width: 33%; }
+.by-use col.c-at { width: 9%; }
+.by-use col.c-where { width: 20%; }
+.by-use col.c-instead { width: 25%; }
+.by-certificate col.c-cert { width: 32%; }
+.by-certificate col.c-role { width: 14%; }
+.by-certificate col.c-lacks { width: 54%; }
+#circular col.c-asks { width: 32%; }
+#circular col.c-due { width: 14%; }
+#circular col.c-gives { width: 27%; }
+#circular col.c-adds { width: 27%; }
+.fault { display: block; }
+a { color: var(--ink); text-underline-offset: 3px; }
+#findings col.c-sev { width: 9%; }
+#findings col.c-what { width: 26%; }
+#findings col.c-where { width: 22%; }
+#findings col.c-adv { width: 43%; }
+th, td { overflow-wrap: break-word; }
+td .mono, td code { overflow-wrap: anywhere; }
+th { text-align: right; font-size: 13px; font-weight: 600; line-height: 1.4; vertical-align: bottom; color: var(--slate); padding: 0 0 10px; padding-left: 16px; border-bottom: 2px solid var(--ink); }
+td { padding: 13px 0; padding-left: 16px; border-bottom: 1px solid var(--paper-line); vertical-align: top; }
+.nb { white-space: nowrap; }
+tbody tr:hover { background: var(--paper-raised); }
+
+.note { display: block; font-weight: 400; color: var(--slate); font-size: 14px; margin-top: 3px; max-width: 52ch; }
+.mono, code { font-family: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace; font-size: 13px; }
+/* A file path reads left to right even inside a right to left document. */
+code, .mono { direction: ltr; unicode-bidi: isolate; display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+code { color: var(--slate); }
+
+.chip { display: inline-block; padding: 2px 9px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.verdict-word { font-weight: 600; }
+bdi { unicode-bidi: isolate; }
+/* Some fonts draw the x between two numbers as a multiplication sign. */
+bdi, .nb, code { font-variant-ligatures: no-contextual; }
+.risk { white-space: nowrap; }
+.risk-track { display: inline-block; vertical-align: middle; width: 58px; height: 6px; background: var(--paper-line); overflow: hidden; }
+.risk-fill { display: block; height: 6px; }
+.risk-value { display: inline-block; vertical-align: middle; margin-right: 8px; font-variant-numeric: tabular-nums; font-size: 13px; color: var(--slate); }
+
+.wave { margin-bottom: 40px; }
+.wave-window { font-size: 14px; font-weight: 400; color: var(--slate); margin-right: 8px; }
+.agility-score strong { font-size: 18px; }
+.agility-score small { font-size: inherit; }
+.status { font-weight: 600; }
+.status-pass { color: var(--live-deep); }
+.status-fail { color: var(--alarm-deep); }
+.status-manual, .muted { color: var(--slate); font-weight: 400; }
+.empty { color: var(--slate); }
+
+ol, ul { margin: 0 0 14px; padding: 0; padding-right: 24px; max-width: 74ch; }
+li { margin-bottom: 12px; }
+
+/* Where a table does not fit, a row is written as a block, under its first cell. */
+@media screen and (max-width: 860px) {
+  table, tbody { display: block; }
+  thead, colgroup { display: none; }
+  table { border-top: 2px solid var(--ink); }
+  tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 20px; padding: 14px 0; border-bottom: 1px solid var(--paper-line); }
+  td { flex: 0 1 auto; padding: 0; border: 0; }
+  td:empty { display: none; }
+  td.line { flex: 1 0 100%; min-width: 0; }
+  td[data-th]::before { content: attr(data-th) ": "; color: var(--slate); font-weight: 400; }
+  #findings td:nth-child(2) { flex: 1 1 0; min-width: 60%; }
+  .by-requirement td:nth-child(2) { order: -1; }
+  .by-use td:first-child { order: 1; }
+  .by-use td:nth-child(2) { order: 0; }
+  .by-use td { order: 2; }
+  .note { max-width: none; }
+}
+
+@media (max-width: 620px) {
+  .vault { padding: 0 18px 32px; }
+  main { padding: 0 18px 60px; }
+  .figure { padding: 14px 0; }
+  .shares { display: block; }
+  .shares div { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .shares b { flex: none; width: calc(var(--n) / var(--of) * 80%); min-width: 36px; }
+  .shares span { padding: 0; }
+  .horizon-figure .wide { display: none; }
+  .horizon-figure .narrow { display: block; }
+}
+
+/* On paper the columns are narrower, the drawing is the small one, and a risk is
+   its number without the bar. */
+@page { margin: 14mm; }
+@media print {
+  body { background: #fff; font-size: 10pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .vault { background: #fff; color: var(--ink); padding: 0 0 20pt; border-bottom: 2px solid var(--ink); }
+  .vault h1, .horizon-note, .meta dt, .huge-unit, .wordmark-ar { color: var(--slate); }
+  .verdict, .meta dd, .meta code, .wordmark { color: var(--ink); }
+  .verdict, .huge-unit, h3 { font-size: 11pt; }
+  .huge { font-size: 44pt; color: var(--alarm-deep); }
+  .huge.clear { color: var(--live-deep); }
+  main { padding: 0; }
+  .horizon-figure .wide { display: none; }
+  .horizon-figure .narrow { display: block; max-width: 420px; }
+  .horizon-figure text { fill: var(--ink); }
+  section { margin-bottom: 20pt; }
+  h2, h3, .wave > p, thead { break-after: avoid; }
+  tr, li, .shares { break-inside: avoid; }
+  tbody tr:hover { background: none; }
+  table { font-size: 9pt; }
+  th { font-size: 8pt; }
+  th, td { padding-left: 8px; }
+  td { padding-top: 7px; padding-bottom: 7px; }
+  .note { font-size: 8pt; margin-top: 0; }
+  code { font-size: 8pt; }
+  .chip { padding: 0 6px; font-size: 8pt; }
+  .risk-track { display: none; }
+  .risk-value { margin: 0; color: var(--ink); font-size: inherit; }
+  #inventory col.c-asset { width: 31%; }
+  #inventory col.c-primitive { width: 14%; }
+  #inventory col.c-classical { width: 9%; }
+  #inventory col.c-quantum { width: 11%; }
+  #inventory col.c-risk { width: 7%; }
+  #inventory col.c-uses { width: 8%; }
+  #inventory col.c-target { width: 20%; }
+  #findings col.c-sev { width: 10%; }
+  #findings col.c-what { width: 27%; }
+  #findings col.c-where { width: 22%; }
+  #findings col.c-adv { width: 41%; }
+  .by-use col.c-verdict { width: 12%; }
+  .by-use col.c-use { width: 31%; }
+  .by-use col.c-at { width: 9%; }
+  .by-use col.c-where { width: 25%; }
+  .by-use col.c-instead { width: 23%; }
+  #circular > p { break-after: avoid; }
+}
+
+
+.sheet .bar { padding-bottom: 26px; }
+.sheet .day, .sheet .kind { color: var(--on-vault-dim); }
+.sheet .kind { margin: 0 0 6px; }
+.sheet .vault h1 { font-size: 30px; max-width: 26em; margin: 0; text-wrap: balance; }
+.sheet .verdict + .verdict { margin-top: 8px; }
+.sheet section { margin-bottom: 44px; }
+.sheet .figures { margin-bottom: 40px; }
+.sheet h3 { margin: 28px 0 8px; }
+.sheet h4 { margin: 0 0 4px; font-size: 15px; }
+.to, .quiet { color: var(--slate); }
+.good { color: var(--live-deep); font-weight: 600; }
+.bad { color: var(--alarm-deep); }
+.change { display: block; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 20px; list-style: none; padding: 0; margin: 0 0 14px; max-width: none; }
+.legend li { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 14px; }
+.legend i { width: 12px; height: 12px; }
+.lane { display: grid; grid-template-columns: 11em minmax(0, 1fr); gap: 16px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--paper-line); }
+.lane > span { font-weight: 600; overflow-wrap: anywhere; }
+.track { position: relative; height: 20px; }
+.track i { position: absolute; top: 2px; height: 16px; box-shadow: inset 0 0 0 1px var(--paper); }
+.mark { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--ink); }
+.mark.over { background: var(--alarm-deep); }
+.axis { border-bottom: 0; }
+.axis em { position: absolute; font-style: normal; font-size: 13px; color: var(--slate); }
+#points .lane { grid-template-columns: 7em minmax(0, 1fr) 3em; }
+.stack { display: flex; height: 24px; }
+.stack i { font-style: normal; font-size: 13px; line-height: 24px; text-align: center; overflow: hidden; }
+.points em { font-style: normal; font-weight: 600; }
+.share { display: flex; align-items: center; gap: 10px; }
+.share i { flex: 1 1 auto; max-width: 120px; min-width: 40px; height: 8px; background: var(--paper-line); }
+.share b { display: block; height: 8px; background: var(--live-deep); }
+.recipe { margin: 0 0 22px; }
+.recipe p { margin: 0 0 6px; }
+.recipe pre { margin: 0 0 8px; padding: 10px 14px; background: var(--vault); color: var(--on-vault); overflow-x: auto; text-align: left; font-size: 13.5px; }
+.recipe pre code { background: none; color: inherit; padding: 0; white-space: pre; }
+.recipe .check { color: var(--slate); font-size: 14px; margin-bottom: 4px; }
+col.c-when { width: 18%; } #now col.c-system, #steps col.c-system { width: 15%; } col.c-step { width: 18%; } col.c-change { width: 31%; } col.c-wait { width: 18%; }
+#systems col.c-system { width: 26%; }
+col.c-reason { width: 40%; } col.c-date { width: 18%; } col.c-asks { width: 57%; } col.c-state { width: 25%; }
+col.c-num { width: 11%; } col.c-share { width: 24%; }
+footer { color: var(--slate); font-size: 14px; }
+@media (max-width: 620px) {
+  .sheet .vault h1 { font-size: 23px; }
+  .sheet .figures { grid-template-columns: 1fr 1fr; }
+  .lane { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  #points .lane { grid-template-columns: minmax(0, 1fr) auto; }
+  #points .stack { grid-column: 1 / -1; order: 3; }
+  .share { display: inline-flex; width: 60%; }
+}
+@media print {
+  .sheet .vault { padding-bottom: 10pt; }
+  .sheet .bar { padding: 0 0 8pt; }
+  .sheet .vault h1 { font-size: 17pt; color: var(--ink); }
+  .sheet .day, .sheet .kind { color: var(--slate); }
+  .sheet section, .sheet .figures { margin-bottom: 14pt; }
+  .sheet .figures { grid-template-columns: repeat(5, 1fr); }
+  .sheet .figure { padding: 8pt 0; }
+  .sheet .figure-value { font-size: 18pt; }
+  .sheet h2 { font-size: 13pt; }
+  .track i, .stack i, .share b, .share i, .legend i, .mark { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .recipe, .lane { break-inside: avoid; }
+  .recipe pre { background: none; color: var(--ink); border: 1px solid var(--paper-line); white-space: pre-wrap; }
+  .recipe pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+
+</style>
+</head>
+<body class="sheet">
+<div class="vault"><div class="inner">
+  <header class="bar">
+    <div class="brand"><span class="wordmark"><bdi>Sample Bank</bdi></span></div>
+    <span class="day">2026-12-28</span>
+  </header>
+  <p class="kind">خطة الانتقال</p>
+  <h1>ينتهي الانتقال في أبريل 2029 إذا عمل عليه فريقان، ويتأخر عن موعده نظام واحد</h1>
+  <p class="verdict">ينتهي <bdi>payments-api</bdi> بعد موعده، ومقدار التأخير 10 أشهر، وأكثر ما أخره أنه انتظر نظاما آخر، والمدة 14 شهرا.</p>
+  <p class="verdict">لم يقرأ بعد، فعمله غير محسوب في هذه الخطة: <bdi>card-switch</bdi>.</p>
+</div></div>
+<main>
+<section class="figures"><div class="figure"><span class="figure-value"><bdi dir="ltr">5</bdi></span><span class="figure-label">الأنظمة</span></div><div class="figure"><span class="figure-value"><bdi dir="ltr">12</bdi></span><span class="figure-label">الخطوات</span></div><div class="figure"><span class="figure-value"><bdi dir="ltr">36</bdi></span><span class="figure-label">أشهر العمل</span></div><div class="figure"><span class="figure-value"><bdi dir="ltr">1</bdi></span><span class="figure-label">أنظمة متأخرة</span></div><div class="figure"><span class="figure-value"><bdi dir="ltr">0</bdi></span><span class="figure-label">أنظمة لا يمكن تغييرها</span></div></section>
+<section id="now"><h2>ابدأ بهذه الخطوات</h2><p>الخطوات التي تبدأ حتى مارس 2027.</p><table><colgroup><col class="c-when"><col class="c-system"><col class="c-step"><col class="c-change"><col class="c-wait"></colgroup><thead><tr><th>المدة</th><th>النظام</th><th>الخطوة</th><th>ما يتغير</th><th>سبب التأخر</th></tr></thead><tbody><tr><td>يناير 2027</td><td class="line"><strong><bdi>card-switch</bdi></strong></td><td class="line">استكمال الجرد</td><td class="line">الملف أو المجلد <span class="nb">card-switch</span>.json غير موجود</td><td class="line" data-th="سبب التأخر"></td></tr>
+<tr><td>يناير 2027</td><td class="line"><strong><bdi>branch-gateway</bdi></strong></td><td class="line">استكمال الجرد</td><td class="line">لم يسم المسؤول ولا البيانات</td><td class="line" data-th="سبب التأخر"></td></tr>
+<tr><td>فبراير <span class="to">إلى</span> مارس 2027</td><td class="line"><strong><bdi>payments-api</bdi></strong></td><td class="line">إصلاح الضعيف اليوم</td><td class="line"><span class="change"><strong><bdi dir="ltr">3DES</bdi></strong> <span class="to">إلى</span> <bdi dir="ltr"><span class="nb">AES-256-GCM</span></bdi></span><span class="change"><strong>حماية قديمة لمخزن المفاتيح</strong> <span class="to">إلى</span> صيغة PKCS#12 مع <span class="nb">AES-256</span> و<span class="nb">SHA-256</span></span></td><td class="line" data-th="سبب التأخر">انتظر فريقا متاحا، والمدة شهر واحد</td></tr>
+<tr><td>فبراير <span class="to">إلى</span> مارس 2027</td><td class="line"><strong><bdi>branch-gateway</bdi></strong></td><td class="line">إصلاح الضعيف اليوم</td><td class="line"><span class="change"><strong>إعدادات SSH</strong> <span class="to">إلى</span> مفاتيح خادم <span class="nb">rsa-sha2-512</span> و<span class="nb">ssh-ed25519</span>، وتبادل مفاتيح <span class="nb">sntrup761x25519-sha512</span></span><span class="change"><strong><bdi dir="ltr"><span class="nb">SHA-1</span></bdi></strong> <span class="to">إلى</span> <span class="nb">SHA-256</span> أو <span class="nb">SHA-384</span></span></td><td class="line" data-th="سبب التأخر"></td></tr></tbody></table></section>
+<section id="time"><h2>الخطة على مدى الأشهر</h2><p>العلامة هي الموعد المحدد للنظام.</p><ul class="legend"><li><i style="background:#5A727F"></i>الجرد</li><li><i style="background:#C88A48"></i>ضعيف اليوم</li><li><i style="background:#DCB665"></i>تبادل المفاتيح</li><li><i style="background:#4E7A92"></i>البيانات المحفوظة</li><li><i style="background:#2C5A70"></i>التوقيعات</li></ul><div class="gantt"><div class="lane"><span><bdi>payments-api</bdi></span><div class="track"><i role="img" aria-label="ضعيف اليوم, فبراير 2027 إلى مارس 2027" title="ضعيف اليوم, فبراير 2027 إلى مارس 2027" style="inset-inline-start:2.78%;width:5.56%;background:#C88A48;color:#0B1A24"></i><i role="img" aria-label="تبادل المفاتيح, يوليو 2027 إلى سبتمبر 2027" title="تبادل المفاتيح, يوليو 2027 إلى سبتمبر 2027" style="inset-inline-start:16.67%;width:8.33%;background:#DCB665;color:#0B1A24"></i><i role="img" aria-label="التوقيعات, سبتمبر 2028 إلى أبريل 2029" title="التوقيعات, سبتمبر 2028 إلى أبريل 2029" style="inset-inline-start:55.56%;width:22.22%;background:#2C5A70;color:#FFFFFF"></i><b class="mark over" title="الموعد المحدد: يونيو 2028" style="inset-inline-start:50.00%"></b></div></div>
+<div class="lane"><span><bdi>customer-portal</bdi></span><div class="track"><i role="img" aria-label="تبادل المفاتيح, أبريل 2027 إلى يونيو 2027" title="تبادل المفاتيح, أبريل 2027 إلى يونيو 2027" style="inset-inline-start:8.33%;width:8.33%;background:#DCB665;color:#0B1A24"></i><i role="img" aria-label="البيانات المحفوظة, يوليو 2027 إلى سبتمبر 2027" title="البيانات المحفوظة, يوليو 2027 إلى سبتمبر 2027" style="inset-inline-start:16.67%;width:8.33%;background:#4E7A92;color:#FFFFFF"></i><b class="mark" title="الموعد المحدد: ديسمبر 2027" style="inset-inline-start:33.33%"></b></div></div>
+<div class="lane"><span><bdi>card-switch</bdi></span><div class="track"><i role="img" aria-label="الجرد, يناير 2027 إلى يناير 2027" title="الجرد, يناير 2027 إلى يناير 2027" style="inset-inline-start:0.00%;width:2.78%;background:#5A727F;color:#FFFFFF"></i></div></div>
+<div class="lane"><span><bdi>branch-gateway</bdi></span><div class="track"><i role="img" aria-label="الجرد, يناير 2027 إلى يناير 2027" title="الجرد, يناير 2027 إلى يناير 2027" style="inset-inline-start:0.00%;width:2.78%;background:#5A727F;color:#FFFFFF"></i><i role="img" aria-label="ضعيف اليوم, فبراير 2027 إلى مارس 2027" title="ضعيف اليوم, فبراير 2027 إلى مارس 2027" style="inset-inline-start:2.78%;width:5.56%;background:#C88A48;color:#0B1A24"></i><i role="img" aria-label="تبادل المفاتيح, أبريل 2027 إلى يونيو 2027" title="تبادل المفاتيح, أبريل 2027 إلى يونيو 2027" style="inset-inline-start:8.33%;width:8.33%;background:#DCB665;color:#0B1A24"></i><i role="img" aria-label="البيانات المحفوظة, أكتوبر 2027 إلى فبراير 2028" title="البيانات المحفوظة, أكتوبر 2027 إلى فبراير 2028" style="inset-inline-start:25.00%;width:13.89%;background:#4E7A92;color:#FFFFFF"></i><i role="img" aria-label="التوقيعات, مارس 2028 إلى أغسطس 2028" title="التوقيعات, مارس 2028 إلى أغسطس 2028" style="inset-inline-start:38.89%;width:16.67%;background:#2C5A70;color:#FFFFFF"></i></div></div>
+<div class="lane"><span><bdi>records-archive</bdi></span><div class="track"><i role="img" aria-label="تبادل المفاتيح, مارس 2028 إلى مايو 2028" title="تبادل المفاتيح, مارس 2028 إلى مايو 2028" style="inset-inline-start:38.89%;width:8.33%;background:#DCB665;color:#0B1A24"></i></div></div>
+<div class="lane axis"><span></span><div class="track"><em style="inset-inline-start:0.00%">2027</em><em style="inset-inline-start:33.33%">2028</em><em style="inset-inline-start:66.67%">2029</em></div></div></div></section>
+<section id="systems"><h2>كل نظام وموعده</h2><p>ما يسجل من اتصالات بعد تغيير تبادل المفاتيح لا يستطيع الحاسوب الكمي فتحه، أما ما سجل قبله فيبقى معرضا.</p><table><colgroup><col class="c-system"><col class="c-end"><col class="c-due"><col class="c-safe"><col class="c-held"></colgroup><thead><tr><th>النظام</th><th>ينتهي</th><th>الموعد المحدد</th><th>محمي من</th><th>النتيجة</th></tr></thead><tbody><tr><td class="line"><strong><bdi>payments-api</bdi></strong></td><td data-th="ينتهي">أبريل 2029</td><td data-th="الموعد المحدد">يونيو 2028</td><td data-th="محمي من">أكتوبر 2027</td><td data-th="النتيجة"><strong class="bad">متأخر 10 أشهر</strong></td></tr>
+<tr><td class="line"><strong><bdi>customer-portal</bdi></strong></td><td data-th="ينتهي">سبتمبر 2027</td><td data-th="الموعد المحدد">ديسمبر 2027</td><td data-th="محمي من">يوليو 2027</td><td data-th="النتيجة"><span class="good">في الموعد</span></td></tr>
+<tr><td class="line"><strong><bdi>card-switch</bdi></strong></td><td data-th="ينتهي">لم يقرأ</td><td data-th="الموعد المحدد"><span class="quiet">لم يحدد</span></td><td data-th="محمي من"></td><td data-th="النتيجة"></td></tr>
+<tr><td class="line"><strong><bdi>branch-gateway</bdi></strong></td><td data-th="ينتهي">أغسطس 2028</td><td data-th="الموعد المحدد"><span class="quiet">لم يحدد</span></td><td data-th="محمي من">يوليو 2027</td><td data-th="النتيجة"></td></tr>
+<tr><td class="line"><strong><bdi>records-archive</bdi></strong></td><td data-th="ينتهي">مايو 2028</td><td data-th="الموعد المحدد"><span class="quiet">لم يحدد</span></td><td data-th="محمي من">يونيو 2028</td><td data-th="النتيجة"></td></tr></tbody></table></section>
+<section id="teams"><h2>ما يغيره فريق آخر</h2><table><colgroup><col class="c-teams"><col class="c-end"><col class="c-late"></colgroup><thead><tr><th>الفرق</th><th>ينتهي</th><th>أنظمة متأخرة</th></tr></thead><tbody><tr><td>فريق واحد</td><td data-th="ينتهي">أبريل 2030</td><td data-th="أنظمة متأخرة">2</td></tr>
+<tr><td><strong>فريقان</strong></td><td data-th="ينتهي">أبريل 2029</td><td data-th="أنظمة متأخرة">1</td></tr>
+<tr><td>3 فرق</td><td data-th="ينتهي">نوفمبر 2028</td><td data-th="أنظمة متأخرة">1</td></tr></tbody></table></section>
+<section id="dates"><h2>مواعيد حددها غيرك</h2><table><colgroup><col class="c-date"><col class="c-asks"><col class="c-state"></colgroup><thead><tr><th>الموعد</th><th>المطلوب</th><th>هذه الخطة</th></tr></thead><tbody><tr><td><strong>2028</strong><span class="note"><a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines">NCSC</a></span></td><td class="line">معرفة ما يجب تغييره ووضع خطة له</td><td data-th="هذه الخطة"><span class="quiet">لم يقرأ: <bdi>card-switch</bdi></span></td></tr>
+<tr><td><strong>2030</strong><span class="note"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf">NIST IR 8547</a></span></td><td class="line">لا ينصح باستخدام RSA والمنحنيات الإهليلجية بعد هذه السنة</td><td data-th="هذه الخطة"><span class="quiet">لم يقرأ: <bdi>card-switch</bdi></span></td></tr>
+<tr><td><strong>2031</strong><span class="note"><a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines">NCSC</a></span></td><td class="line">انتقال الأنظمة الأشد أهمية</td><td data-th="هذه الخطة"><span class="quiet">لم يقرأ: <bdi>card-switch</bdi></span></td></tr>
+<tr><td><strong>2033</strong><span class="note">افتراضك أنت</span></td><td class="line">تغيير تبادل المفاتيح قبل السنة المفترضة للحاسوب الكمي</td><td data-th="هذه الخطة"><span class="quiet">لم يقرأ: <bdi>card-switch</bdi></span></td></tr>
+<tr><td><strong>2035</strong><span class="note"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf">NIST IR 8547</a></span></td><td class="line">لا يسمح باستخدام RSA والمنحنيات الإهليلجية بعد هذه السنة</td><td data-th="هذه الخطة"><span class="quiet">لم يقرأ: <bdi>card-switch</bdi></span></td></tr>
+<tr><td><strong>2035</strong><span class="note"><a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines">NCSC</a></span></td><td class="line">انتقال كل شيء</td><td data-th="هذه الخطة"><span class="quiet">لم يقرأ: <bdi>card-switch</bdi></span></td></tr></tbody></table></section>
+<section id="steps"><h2>الخطوات التي بعدها</h2><table><colgroup><col class="c-when"><col class="c-system"><col class="c-step"><col class="c-change"><col class="c-wait"></colgroup><thead><tr><th>المدة</th><th>النظام</th><th>الخطوة</th><th>ما يتغير</th><th>سبب التأخر</th></tr></thead><tbody><tr><td>أبريل <span class="to">إلى</span> يونيو 2027</td><td class="line"><strong><bdi>customer-portal</bdi></strong></td><td class="line">تغيير تبادل المفاتيح</td><td class="line"><span class="change"><strong>عائلة Curve25519</strong> <span class="to">إلى</span> تبادل مفاتيح هجين X25519MLKEM768</span><span class="change"><strong><bdi dir="ltr">ECDH</bdi></strong> <span class="to">إلى</span> تبادل مفاتيح هجين X25519MLKEM768</span><span class="change"><strong><bdi dir="ltr">RSA</bdi></strong> <span class="to">إلى</span> <bdi dir="ltr"><span class="nb">ML-KEM-768</span></bdi></span></td><td class="line" data-th="سبب التأخر">انتظر فريقا متاحا، والمدة 3 أشهر</td></tr>
+<tr><td>أبريل <span class="to">إلى</span> يونيو 2027</td><td class="line"><strong><bdi>branch-gateway</bdi></strong></td><td class="line">تغيير تبادل المفاتيح</td><td class="line"><span class="change"><strong>عائلة Curve25519</strong> <span class="to">إلى</span> تبادل مفاتيح هجين X25519MLKEM768</span><span class="change"><strong><bdi dir="ltr">DH 2048</bdi></strong> <span class="to">إلى</span> تبادل مفاتيح هجين X25519MLKEM768</span><span class="change"><strong><bdi dir="ltr">RSA</bdi></strong> <span class="to">إلى</span> <bdi dir="ltr"><span class="nb">ML-KEM-768</span></bdi></span></td><td class="line" data-th="سبب التأخر"></td></tr>
+<tr><td>يوليو <span class="to">إلى</span> سبتمبر 2027</td><td class="line"><strong><bdi>payments-api</bdi></strong></td><td class="line">تغيير تبادل المفاتيح</td><td class="line"><span class="change"><strong><bdi dir="ltr">RSA 2048</bdi></strong> <span class="to">إلى</span> <bdi dir="ltr"><span class="nb">ML-KEM-768</span></bdi></span></td><td class="line" data-th="سبب التأخر">انتظر نظاما آخر، والمدة 3 أشهر</td></tr>
+<tr><td>يوليو <span class="to">إلى</span> سبتمبر 2027</td><td class="line"><strong><bdi>customer-portal</bdi></strong></td><td class="line">تقوية تشفير البيانات المحفوظة</td><td class="line"><span class="change"><strong><bdi dir="ltr"><span class="nb">AES-128</span></bdi></strong> <span class="to">إلى</span> <bdi dir="ltr"><span class="nb">AES-256</span></bdi></span></td><td class="line" data-th="سبب التأخر"></td></tr>
+<tr><td>أكتوبر 2027 <span class="to">إلى</span> فبراير 2028</td><td class="line"><strong><bdi>branch-gateway</bdi></strong></td><td class="line">تقوية تشفير البيانات المحفوظة</td><td class="line"><span class="change"><strong><bdi dir="ltr"><span class="nb">AES-128</span></bdi></strong> <span class="to">إلى</span> <bdi dir="ltr"><span class="nb">AES-256</span></bdi></span></td><td class="line" data-th="سبب التأخر">انتظر فريقا متاحا، والمدة 3 أشهر</td></tr>
+<tr><td>مارس <span class="to">إلى</span> مايو 2028</td><td class="line"><strong><bdi>records-archive</bdi></strong></td><td class="line">تغيير تبادل المفاتيح</td><td class="line"><span class="change"><strong><bdi dir="ltr">RSA</bdi></strong> <span class="to">إلى</span> <bdi dir="ltr"><span class="nb">ML-KEM-768</span></bdi></span><span class="change"><strong><bdi dir="ltr">RSA 3072</bdi></strong> <span class="to">إلى</span> <bdi dir="ltr"><span class="nb">ML-KEM-768</span></bdi></span></td><td class="line" data-th="سبب التأخر">انتظر المورد، والمدة 14 شهرا</td></tr>
+<tr><td>مارس <span class="to">إلى</span> أغسطس 2028</td><td class="line"><strong><bdi>branch-gateway</bdi></strong></td><td class="line">تغيير التوقيعات والشهادات</td><td class="line"><span class="change"><strong>عائلة Curve25519</strong> <span class="to">إلى</span> <bdi dir="ltr"><span class="nb">ML-DSA-65</span></bdi></span></td><td class="line" data-th="سبب التأخر"></td></tr>
+<tr><td>سبتمبر 2028 <span class="to">إلى</span> أبريل 2029</td><td class="line"><strong><bdi>payments-api</bdi></strong></td><td class="line">تغيير التوقيعات والشهادات</td><td class="line"><span class="change"><strong><bdi dir="ltr">RSA 2048</bdi></strong> <span class="to">إلى</span> <bdi dir="ltr"><span class="nb">ML-DSA-65</span></bdi></span></td><td class="line" data-th="سبب التأخر">انتظر نظاما آخر، والمدة 11 شهرا</td></tr></tbody></table></section>
+<section id="how"><h2>كيف ينفذ كل تغيير</h2><h3>إصلاح الضعيف اليوم</h3><div class="recipe"><h4>حول مخازن المفاتيح القديمة</h4><p>يطلب keytool كلمتي المرور، ووجه التطبيق إلى الملف الجديد قبل حذف القديم.</p><pre dir="ltr"><code>keytool -importkeystore -srckeystore old.jks -destkeystore new.p12 -deststoretype pkcs12</code></pre><p class="check">تأكد بالأمر</p><pre dir="ltr"><code>keytool -list -keystore new.p12</code></pre></div><div class="recipe"><h4>أوقف الضعيف</h4><p>سجل أولا من يستخدمه، وأبلغ المسؤولين بالموعد، ثم احذفه.</p></div><div class="recipe"><h4>احذف الخوارزميات القديمة من SSH</h4><p>احذف <span class="nb">SHA-1</span> وCBC و<span class="nb">ssh-rsa</span> من قوائم الخادم والعملاء.</p><p class="check">تأكد بالأمر</p><pre dir="ltr"><code>sshd -T | grep -iE &quot;kexalgorithms|ciphers|macs|hostkeyalgorithms&quot;</code></pre></div><h3>تغيير تبادل المفاتيح</h3><div class="recipe"><h4>التبادل الهجين في TLS</h4><p>يحتاج nginx إلى OpenSSL 3.5 أو أحدث، والمجموعة التي بعد الهجينة لمن لا يعرفها بعد، وتبقى مفتوحة في هذه الخطة حتى تحذفها، ولا يوجد في TLS 1.2 تبادل مقاوم للحاسوب الكمي.</p><pre dir="ltr"><code>ssl_protocols TLSv1.2 TLSv1.3;
+ssl_ecdh_curve X25519MLKEM768:X25519;</code></pre><p class="check">تأكد بالأمر</p><pre dir="ltr"><code>openssl s_client -connect HOST:443 -tls1_3 -groups X25519MLKEM768 &lt;/dev/null</code></pre></div><div class="recipe"><h4>إذا تعذر تغيير التطبيق</h4><p>ضع أمامه خادما يقوم بالتبادل الهجين، واجعل ما خلفه في شبكة مغلقة.</p></div><div class="recipe"><h4>المفاتيح المغلفة بخوارزمية RSA</h4><p>غلف مفاتيح البيانات من جديد بخوارزمية <span class="nb">ML-KEM</span>، ولا حاجة إلى إعادة تشفير البيانات نفسها إذا كانت بخوارزمية <span class="nb">AES-256</span>.</p></div><div class="recipe"><h4>التبادل الهجين في SSH</h4><p>توجد <span class="nb">mlkem768x25519-sha256</span> في OpenSSH من الإصدار 9.9، وهي الاختيار التلقائي من الإصدار 10.0.</p><pre dir="ltr"><code>KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com,curve25519-sha256</code></pre><p class="check">تأكد بالأمر</p><pre dir="ltr"><code>ssh -Q kex | grep mlkem</code></pre></div><div class="recipe"><h4>التبادل الهجين في Java</h4><p>يعرض Java 27 مجموعة X25519MLKEM768 تلقائيا في TLS 1.3، أما الإصدار الأقدم فاسأل عنه المورد أو اجعل الخادم الذي أمامه يقوم بالتبادل.</p></div><h3>تقوية تشفير البيانات المحفوظة</h3><div class="recipe"><h4>انتقل إلى <span class="nb">AES-256</span></h4><p>ابدأ بالبيانات الجديدة ثم القديمة الأطول سرية، ولا يطلب NIST هذا التغيير بل هو لما يجب أن يبقى سريا مدة طويلة.</p></div><div class="recipe"><h4>ابدأ بالأطول سرية</h4><p>في النسخ الاحتياطية والأرشيف أقدم البيانات عادة، وهي أول ما ينسى.</p></div><h3>تغيير التوقيعات والشهادات</h3><div class="recipe"><h4>قصر مدة الشهادات واجعل تجديدها آليا</h4><p>الشهادات التي تتجدد وحدها هي ما يجعل التغيير القادم قليل الكلفة.</p></div><div class="recipe"><h4>جرب <span class="nb">ML-DSA</span> في جهة إصدار داخلية</h4><p>تحتاج إلى OpenSSL 3.5 أو أحدث، وقس حجم الاتصال والحمل واعرف الأجهزة التي ترفضها.</p><pre dir="ltr"><code>openssl req -x509 -newkey ML-DSA-65 -keyout pilot.key -out pilot.crt -subj &quot;/CN=pilot&quot; -days 365</code></pre><p class="check">تأكد بالأمر</p><pre dir="ltr"><code>openssl x509 -in pilot.crt -noout -text | grep &quot;Signature Algorithm&quot;</code></pre></div><div class="recipe"><h4>الشهادات العامة</h4><p>لا تصدر جهات الإصدار العامة شهادات <span class="nb">ML-DSA</span> تقبلها كل المتصفحات، فتابع جهة إصدار شهاداتك ولا تنتظرها في الشهادات الداخلية.</p></div></section>
+<footer><p>أشهر كل خطوة نقطة بداية وليست قياسا، وهي شهر للجرد وشهران للضعيف اليوم و3 أشهر لتبادل المفاتيح و3 أشهر للبيانات المحفوظة و6 أشهر للتوقيعات، ويزيد شهر إذا تجاوزت المواضع 20 موضعا، فضع أرقامك في ملف الأنظمة، وينفذ النظام خطوة واحدة في كل مرة، ولا ينتظر إصلاح الضعيف اليوم موردا ولا نظاما آخر.</p></footer>
+</main>
+</body>
+</html>

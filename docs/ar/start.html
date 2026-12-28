@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شغل مفتاح على مشروعك</title>
+<meta name="description" content="أربع خطوات إلى جرد للتشفير وفحص في خط البناء لا يفشل إلا إذا أضيف شيء ضعيف.">
+<meta property="og:title" content="شغل مفتاح على مشروعك">
+<meta property="og:description" content="أربع خطوات إلى جرد للتشفير وفحص في خط البناء لا يفشل إلا إذا أضيف شيء ضعيف.">
+<meta property="og:image" content="https://siteq8.github.io/miftah/share-ar.jpg">
+<link rel="alternate" hreflang="en" href="../start.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/svg+xml" href="../mark.svg">
+<style>
+/* The guide, in the letters and the colours of the front page (docs/page.css). */
+@font-face { font-family: 'Source Sans 3'; font-weight: 400; font-display: swap; src: url('../fonts/source-sans-3-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+@font-face { font-family: 'Source Sans 3'; font-weight: 600; font-display: swap; src: url('../fonts/source-sans-3-latin-600-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+@font-face { font-family: 'Source Sans 3'; font-weight: 700; font-display: swap; src: url('../fonts/source-sans-3-latin-700-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+@font-face { font-family: 'Source Code Pro'; font-weight: 400; font-display: swap; src: url('../fonts/source-code-pro-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+
+@font-face { font-family: 'Noto Sans Arabic'; font-weight: 400; font-display: swap; src: url('../fonts/noto-sans-arabic-arabic-400-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: 'Noto Sans Arabic'; font-weight: 700; font-display: swap; src: url('../fonts/noto-sans-arabic-arabic-700-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFC; }
+
+:root { --ground: #ffffff; --ink: #10161c; --soft: #47535f; --line: #d7dde3; --fill: #f2f5f7; --panel: #10161d; --on: #e6ecf2; --accent: #80580d; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--ground); }
+body { margin: 0; color: var(--ink); font: 400 17.5px/1.6 'Source Sans 3', system-ui, sans-serif; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.inner { max-width: 1080px; margin: 0 auto; padding: 0 32px; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-weight: 700; text-wrap: balance; }
+h1 { font-size: clamp(36px, 5vw, 64px); line-height: 1.04; letter-spacing: -.02em; }
+h2 { font-size: clamp(24px, 2.4vw, 32px); line-height: 1.2; letter-spacing: -.01em; }
+h3 { font-size: 1.1em; line-height: 1.4; }
+p { max-width: 66ch; margin-top: 12px; text-wrap: pretty; }
+a { color: inherit; text-underline-offset: .24em; text-decoration-thickness: 1px; }
+a:hover { color: var(--accent); }
+code, pre { font-family: 'Source Code Pro', ui-monospace, Menlo, Consolas, monospace; font-size: .93em; }
+.nb, p code { white-space: nowrap; }
+
+nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; min-height: 62px; border-bottom: 1px solid var(--line); font-size: 15.5px; }
+nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+nav .brand { margin-inline-end: auto; font-weight: 600; }
+.lead { margin: 14px 0 0; max-width: 40em; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.5; }
+.top { padding: 48px 0 8px; }
+
+/* a command to copy */
+.snippet { position: relative; margin: 18px 0 0; background: var(--panel); color: var(--on); }
+.snippet pre { margin: 0; padding: 16px 96px 16px 20px; direction: ltr; text-align: left; overflow-x: auto; font-size: 15px; line-height: 1.65; }
+.copy { position: absolute; top: 8px; right: 8px; min-height: 36px; padding: 0 12px; border: 1px solid #5f6b77; background: var(--panel); color: var(--on); font: inherit; font-size: 14px; cursor: pointer; }
+.copy:hover { border-color: var(--on); }
+.copy:focus-visible { outline-color: var(--on); }
+
+/* a step: its number stands in the margin */
+.step { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 0 28px; margin-top: 56px; padding-top: 22px; border-top: 1.5px solid var(--ink); }
+.step > b { color: var(--accent); font-size: clamp(24px, 2.4vw, 32px); line-height: 1.2; font-weight: 700; font-variant-numeric: tabular-nums; }
+table { width: 100%; margin-top: 26px; border-collapse: collapse; }
+th { padding-block: 0 8px; padding-inline: 0 20px; border-bottom: 1px solid var(--ink); font-size: 15px; font-weight: 400; color: var(--soft); text-align: start; }
+td { padding-block: 11px; padding-inline: 0 20px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tabs { display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: 20px; }
+.tabs button { min-height: 46px; margin: 0; padding: 8px 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--soft); font: inherit; cursor: pointer; }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected='true'] { border-bottom-color: var(--accent); color: var(--ink); font-weight: 600; }
+.tabs ~ [role='tabpanel'] .snippet { margin-top: 0; }
+
+#wrong { margin-top: 76px; padding: 22px 0 72px; border-top: 1.5px solid var(--ink); }
+.answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 64px; margin-top: 24px; }
+.answers p { margin-top: 4px; }
+
+footer { border-top: 1px solid var(--line); color: var(--soft); font-size: 15.5px; }
+footer .inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; padding-block: 28px 40px; }
+footer a { color: var(--ink); }
+
+@media (max-width: 760px) {
+  .inner { padding: 0 18px; }
+  .top { padding-top: 28px; }
+  nav { gap: 0 20px; padding-block: 6px; }
+  nav .brand { width: 100%; }
+  .answers { grid-template-columns: minmax(0, 1fr); }
+  .step { grid-template-columns: minmax(0, 1fr); gap: 2px; margin-top: 44px; padding-top: 14px; }
+  /* the button stands above the code and not on it */
+  .snippet { padding-top: 50px; }
+  .snippet pre { padding: 2px 18px 16px; }
+  .one pre { white-space: pre-wrap; overflow-wrap: break-word; }
+}
+@media print { nav, .copy { display: none; } .snippet { background: none; color: inherit; border: 1px solid; } }
+
+[lang='ar'] body { font-family: 'Source Sans 3', 'Noto Sans Arabic', system-ui, sans-serif; line-height: 1.85; }
+[lang='ar'] h1, [lang='ar'] h2, [lang='ar'] h3 { letter-spacing: 0; }
+[lang='ar'] h1 { line-height: 1.34; }
+[lang='ar'] h2 { line-height: 1.5; }
+[dir='rtl'] p code, [dir='rtl'] td code { direction: ltr; unicode-bidi: isolate; }
+</style>
+</head>
+<body>
+
+<header class="inner">
+  <nav>
+    <a class="brand" href="./">مفتاح</a>
+    <a href="./">شرحها</a>
+    <a href="../console.html#ar">لوحة النتائج</a>
+    <a href="../sample-report-ar.html">مثال للتقرير</a>
+    <a href="https://github.com/SiteQ8/miftah">GitHub</a>
+    <a href="../start.html" lang="en" hreflang="en">English</a>
+  </nav>
+  <div class="top">
+    <h1>شغله على مشروعك</h1>
+    <p class="lead">أربع خطوات، تبدأ بجرد لما عندك من تشفير، ثم فحص في خط البناء لا يفشل إلا إذا أضيف شيء ضعيف.</p>
+  </div>
+</header>
+
+<main class="inner">
+<section class="step" id="step-1">
+  <b>1</b>
+  <div>
+    <h2>افحص</h2>
+    <p>لا تحتاج إلى تثبيت ولا إعداد، ولا يخرج شيء من جهازك، ويكفي أن يكون عندك Node 18 أو أحدث.</p>
+    <div class="snippet one"><pre>npx github:SiteQ8/miftah scan . <span class="nb">--lang ar</span></pre><button class="copy" type="button">انسخ</button></div>
+    <p>يعرض الفحص ما وجد من تشفير والسنوات التي تبقى فيها بياناتك مكشوفة والأعلى خطورة، ويكتب الخيار <code>--html report.html</code> تقريرا تسلمه لغيرك، ويكتب الخيار <code>--cbom cbom.json</code> جردا بصيغة CycloneDX 1.6 تقرؤه أدوات SBOM التي عندك.</p>
+    <p>ضع <code>MIFTAH_LANG=ar</code> في البيئة فتصبح العربية لغة كل الأوامر.</p>
+  </div>
+</section>
+
+<section class="step" id="step-2">
+  <b>2</b>
+  <div>
+    <h2>اقبل الموجود اليوم</h2>
+    <p>في المشاريع القديمة يفشل الفحص من أول مرة، ثم يأتي من يحذفه، لذلك سجل الموجود اليوم في خط أساس.</p>
+    <div class="snippet"><pre>npx github:SiteQ8/miftah baseline .
+git add .miftah-baseline.json
+git commit -m "Accept current cryptography"</pre><button class="copy" type="button">انسخ</button></div>
+    <p>بعدها لا يفشل البناء إلا بما يضاف لاحقا، ولا يختفي شيء، فما قبلته يبقى في التقرير وفي الجرد، ويذكر كل فحص كم قبلت وكم أصلح منه.</p>
+    <p>في كل مدخل القاعدة والملف والعنوان، ليرى المراجع ما الذي يقبله، وإذا حذفت المدخل عاد البناء إلى الفشل بسببه، ويكتب الخيار <code>--reason</code> سبب القبول.</p>
+    <p>لا يدخل رقم السطر في المدخل، فنقل الشيفرة لا يغير شيئا، أما الملف وطول المفتاح فيدخلان، والشهادة المقبولة تعود جديدة إذا بقي لها أقل من 90 يوما ثم أقل من 30 ثم إذا انتهت، ويحذف الأمر <code class="nb">miftah baseline . --prune</code> ما أصلح.</p>
+  </div>
+</section>
+
+<section class="step" id="step-3">
+  <b>3</b>
+  <div>
+    <h2>ضعه في خط البناء</h2>
+    <p>انسخ ما يناسبك، وكلها تفحص وفق خط الأساس، ويرسل ملف GitHub النتائج أيضا إلى صفحة فحص الشيفرة.</p>
+    <div class="tabs" role="tablist" aria-label="خط البناء">
+      <button type="button" role="tab" id="tab-gha" aria-controls="gha" aria-selected="true">GitHub Actions</button>
+      <button type="button" role="tab" id="tab-gl" aria-controls="gl" aria-selected="false">GitLab CI</button>
+      <button type="button" role="tab" id="tab-pc" aria-controls="pc" aria-selected="false">قبل كل commit</button>
+    </div>
+    <div id="gha" role="tabpanel" aria-labelledby="tab-gha"><div class="snippet"><pre># Miftah in GitHub Actions.
+#
+# Copy this to .github/workflows/miftah.yml in your repository.
+#
+# Before the first run, record what is already there so the build fails only on
+# what arrives after today:
+#
+#   npx github:SiteQ8/miftah baseline .
+#   git add .miftah-baseline.json &amp;&amp; git commit -m "Accept current cryptography"
+#
+# Without that step the job fails from the first run and never stops, and the
+# usual outcome is that somebody deletes the workflow.
+
+name: Cryptographic inventory
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Nothing in the tree changed, but the horizon moved a week closer.
+    - cron: '0 6 * * 0'
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  miftah:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Scan
+        run: |
+          npx --yes github:SiteQ8/miftah scan . \
+            --baseline .miftah-baseline.json \
+            --sarif miftah.sarif \
+            --cbom cbom.json \
+            --fail-on high
+
+      # Uploaded even when the scan step fails, or a failing build hides the
+      # very findings that caused it.
+      - name: Upload to code scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: miftah.sarif
+          category: miftah
+
+      - name: Keep the inventory
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cbom
+          path: cbom.json</pre><button class="copy" type="button">انسخ</button></div></div>
+    <div id="gl" role="tabpanel" aria-labelledby="tab-gl" hidden><div class="snippet"><pre># Miftah in GitLab CI.
+#
+# Record a baseline first, or the job fails from the first pipeline:
+#
+#   npx github:SiteQ8/miftah baseline .
+#   git add .miftah-baseline.json &amp;&amp; git commit -m "Accept current cryptography"
+
+miftah:
+  image: node:20-alpine
+  stage: test
+  script:
+    - npx --yes github:SiteQ8/miftah scan .
+        --baseline .miftah-baseline.json
+        --sarif miftah.sarif
+        --cbom cbom.json
+        --fail-on high
+  artifacts:
+    when: always
+    paths:
+      - miftah.sarif
+      - cbom.json
+    expire_in: 30 days</pre><button class="copy" type="button">انسخ</button></div></div>
+    <div id="pc" role="tabpanel" aria-labelledby="tab-pc" hidden><div class="snippet"><pre>#!/bin/sh
+# A pre-commit hook that stops new weak cryptography.
+#
+# Install with:
+#   cp examples/ci/pre-commit.sh .git/hooks/pre-commit &amp;&amp; chmod +x .git/hooks/pre-commit
+#
+# It only fails on findings the baseline does not already accept, so it stays
+# quiet until you add something new.
+
+if [ ! -f .miftah-baseline.json ]; then
+  echo "miftah: no baseline yet. Run: npx github:SiteQ8/miftah baseline ."
+  exit 0
+fi
+
+npx --yes github:SiteQ8/miftah scan . \
+  --baseline .miftah-baseline.json \
+  --fail-on high \
+  --quiet || {
+    echo ""
+    echo "miftah: this commit introduces cryptography that is broken or quantum exposed."
+    echo "        Run 'npx github:SiteQ8/miftah scan . --baseline .miftah-baseline.json' to see it."
+    echo "        If it is deliberate, accept it with 'miftah baseline .' and commit the baseline."
+    exit 1
+  }</pre><button class="copy" type="button">انسخ</button></div></div>
+    <table>
+      <thead><tr><th>رمز الخروج</th><th>معناه</th></tr></thead>
+      <tbody>
+        <tr><td><code>0</code></td><td>لا جديد عند الدرجة التي حددتها أو أعلى منها</td></tr>
+        <tr><td><code>1</code></td><td>ظهر جديد عند درجة <code class="nb">--fail-on</code> أو أعلى منها</td></tr>
+        <tr><td><code>2</code></td><td>لم يعمل الفحص، كأن يكون ملف خط الأساس غير موجود</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="step" id="step-4">
+  <b>4</b>
+  <div>
+    <h2>ضع أرقامك</h2>
+    <p>المعتاد عشر سنوات من السرية وخمس سنوات للانتقال وحاسوب كمي في 2033، وهي افتراضات فضع ما يناسبك.</p>
+    <div class="snippet one"><pre>miftah scan . <span class="nb">--shelf-life 25</span> <span class="nb">--migration 7</span> <span class="nb">--horizon 2035</span> <span class="nb">--exposure internal</span></pre><button class="copy" type="button">انسخ</button></div>
+    <table>
+      <thead><tr><th>الخيار</th><th>معناه</th></tr></thead>
+      <tbody>
+        <tr><td><code class="nb">--shelf-life</code></td><td>السنوات التي يجب أن تبقى فيها البيانات سرية، وهي كثيرة في الملفات الطبية والقانونية وتكاد لا تذكر في رمز جلسة.</td></tr>
+        <tr><td><code class="nb">--migration</code></td><td>السنوات التي يحتاج إليها الانتقال كله في جهتك.</td></tr>
+        <tr><td><code class="nb">--horizon</code></td><td>السنة المفترضة لحاسوب كمي يكسر RSA.</td></tr>
+        <tr><td><code class="nb">--exposure</code></td><td>من يصل إلى النظام، والقيم <code>internet</code> و<code>partner</code> و<code>internal</code> و<code>airgapped</code>، والشبكة المغلقة تقلل الخطورة ولا تلغيها.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="estate">
+  <h2>اقرأ الجهة كلها</h2>
+  <p>سم الأنظمة في ملف واحد، ولكل نظام مجلده أو خوادمه أو فحص محفوظ له، واذكر ما لا يعرفه الفحص، أي المسؤول والبيانات وسنوات سريتها وموعد الانتقال.</p>
+  <div class="snippet one"><pre>miftah estate estate.json <span class="nb">--lang ar</span> <span class="nb">--brief brief.html</span> <span class="nb">--cbom cbom.json</span> <span class="nb">--register assets.csv</span></pre><button class="copy" type="button">انسخ</button></div>
+  <p>الموجز لأصحاب القرار، وفيه الأنظمة المكشوفة ومدة انكشافها وما يحتاج إلى قرار والخطة بمواعيدها وما لم يره الفحص، وفي آخره ما يقدمه الفحص لضوابط التشفير والحوسبة الكمية في إطار CORF الصادر عن بنك الكويت المركزي.</p>
+  <p>هذا <a href="../sample-brief-ar.html">مثال للموجز</a>، وهذا <a href="https://github.com/SiteQ8/miftah/tree/main/examples/estate">الملف الذي خرج منه</a>.</p>
+</section>
+
+<section id="plan">
+  <h2>خطط للانتقال وفق ما لا تستطيع تغييره</h2>
+  <p>أضف إلى الملف نفسه عدد الفرق، والأشهر التي يمنع فيها التغيير، وموعد جاهزية المورد، والنظام الذي ينتظر غيره، والنظام الذي لا يمكن تغييره.</p>
+  <div class="snippet one"><pre>miftah plan estate.json <span class="nb">--lang ar</span> <span class="nb">--html plan.html</span> <span class="nb">--csv plan.csv</span></pre><button class="copy" type="button">انسخ</button></div>
+  <p>في الخطة ما تبدأ به الآن، وكل خطوة بشهرها وما يتغير فيها وسبب تأخرها، وما الذي يتأخر عن موعده، وما يغيره فريق آخر، وكيف ينفذ كل تغيير وكيف تتأكد منه، أما الجدول فتفتحه في أداة متابعة العمل.</p>
+  <p>هذا <a href="../sample-plan-ar.html">مثال للخطة</a>.</p>
+</section>
+
+<section id="progress">
+  <h2>قس ما أنجز</h2>
+  <p>احفظ كل فحص بالخيار <code>--json</code>، ثم أعط الأمر فحصين أو أكثر.</p>
+  <div class="snippet one"><pre>miftah progress january.json june.json <span class="nb">--lang ar</span> <span class="nb">--html progress.html</span></pre><button class="copy" type="button">انسخ</button></div>
+  <p>يبين الأمر ما أغلق وما بقي في كل نظام، ومتى ينتهي الباقي بهذه السرعة، وما تأخر عن الخطة كما كانت عند أول فحص، والنظام الذي لم يقرأ في آخر مرة لا يحسب منجزا، ويفشل البناء مع <code class="nb">--fail-on behind</code> إذا تأخر العمل عن الخطة.</p>
+  <p>هذا <a href="../sample-progress-ar.html">مثال للتقدم</a>.</p>
+</section>
+
+<section id="ncs2">
+  <h2>احكم عليه بالمعيار السعودي</h2>
+  <p>أصدرت الهيئة الوطنية للأمن السيبراني في السعودية المعايير الوطنية للتشفير NCS-2:2026 في ديسمبر 2026 بمستويين، وتختار كل جهة مستواها بحسب طبيعة بياناتها وحساسيتها.</p>
+  <div class="snippet one"><pre>miftah scan . <span class="nb">--standard ncs2</span> <span class="nb">--level moderate</span> <span class="nb">--lang ar</span> <span class="nb">--html report.html</span> <span class="nb">--register assets.csv</span></pre><button class="copy" type="button">انسخ</button></div>
+  <p>يذكر التقرير ما لا يقبله المستوى ورقم البند وما يقبله بدلا منه، وتتبع البدائل في بقية التقرير المستوى نفسه، ويفشل البناء مع <code class="nb">--fail-on standard</code> إذا رفض المعيار شيئا.</p>
+  <p>السجل جدول لأصول التشفير يملأ الفحص منه ما يعرفه، ويبقى المسؤول والبيانات والمورد والموعد لمن يعرف الأنظمة، وإذا كانت مؤسستك تحت إشراف البنك المركزي السعودي ففي التقرير أيضا ما يطلبه تعميمه عن الحوسبة الكمية ومواعيده.</p>
+  <p>هذا <a href="../sample-ncs2-ar.html">مثال للتقرير</a> وهذا <a href="../sample-register-ar.csv">مثال للسجل</a>.</p>
+</section>
+
+<section id="wrong">
+  <h2>إذا بدت النتيجة خاطئة</h2>
+  <div class="answers">
+    <div>
+      <h3>وجد أكثر من ألف مشكلة</h3>
+      <p>انظر في المسارات أولا، فالسبب المعتاد شيفرة منسوخة خارج المجلدات المألوفة، ويتركها الخيار <code>--exclude</code> أو سطر في <code>.miftahignore</code>.</p>
+    </div>
+    <div>
+      <h3>ذكر قائمتنا بالخوارزميات الضعيفة</h3>
+      <p>يعرف مفتاح هذه القوائم والاختبارات فيقلل خطورتها ولا يحذفها، لأن المفتاح الحقيقي في ملف اختبار مفتاح حقيقي، ويوقف الخيار <code>--strict</code> هذا التخفيف.</p>
+    </div>
+    <div>
+      <h3>ذكر قيمة للتمثيل فقط</h3>
+      <p>لا يذكر قيما مثل <code>your-app-password</code>، فإذا مرت غيرها فاقبلها في خط الأساس وافتح بلاغا فيه السطر.</p>
+    </div>
+    <div>
+      <h3>لم يجد شيئا</h3>
+      <p>انظر في عدد الملفات المقروءة، فإذا كان صفرا فقد تكون الشيفرة بلغة لا يقرؤها مفتاح، وهذا أيضا يستحق بلاغا.</p>
+    </div>
+    <div>
+      <h3>فشل البناء ولا نستطيع الإصلاح اليوم</h3>
+      <p>شغل <code>miftah baseline .</code> واحفظ الملف، فيبقى المدخل ظاهرا لمن يراجعه لاحقا، أما الفحص المحذوف فلا يراه أحد.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="inner">
+    <span>مفتاح <bdi>0.13.0</bdi>، من عمل <a href="https://github.com/SiteQ8">علي العنزي</a></span>
+    <span>رخصة MIT</span>
+  </div>
+</footer>
+
+<script>
+document.querySelectorAll('.copy').forEach(function (button) {
+  button.addEventListener('click', function () {
+    var code = button.parentNode.querySelector('pre').textContent;
+    var done = function () {
+      button.textContent = 'نسخ';
+      setTimeout(function () { button.textContent = 'انسخ'; }, 1600);
+    };
+    if (navigator.clipboard) { navigator.clipboard.writeText(code).then(done); return; }
+    var area = document.createElement('textarea');
+    area.value = code;
+    document.body.appendChild(area);
+    area.select();
+    try { document.execCommand('copy'); done(); } finally { document.body.removeChild(area); }
+  });
+});
+
+var tabs = document.querySelectorAll('.tabs button');
+tabs.forEach(function (tab) {
+  tab.addEventListener('click', function () {
+    tabs.forEach(function (other) {
+      other.setAttribute('aria-selected', String(other === tab));
+      document.getElementById(other.getAttribute('aria-controls')).hidden = other !== tab;
+    });
+  });
+});
+</script>
+</body>
+</html>

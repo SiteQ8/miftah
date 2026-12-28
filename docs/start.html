@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,6 +8,7 @@
 <meta property="og:title" content="Run Miftah on your repository">
 <meta property="og:description" content="Four steps to a cryptographic inventory and a pipeline check that fails only when something weak is added.">
 <meta property="og:image" content="https://siteq8.github.io/miftah/share-en.jpg">
+<link rel="alternate" hreflang="ar" href="ar/start.html">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/svg+xml" href="mark.svg">
@@ -17,6 +18,9 @@
 @font-face { font-family: 'Source Sans 3'; font-weight: 600; font-display: swap; src: url('fonts/source-sans-3-latin-600-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
 @font-face { font-family: 'Source Sans 3'; font-weight: 700; font-display: swap; src: url('fonts/source-sans-3-latin-700-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
 @font-face { font-family: 'Source Code Pro'; font-weight: 400; font-display: swap; src: url('fonts/source-code-pro-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+
+@font-face { font-family: 'Noto Sans Arabic'; font-weight: 400; font-display: swap; src: url('fonts/noto-sans-arabic-arabic-400-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: 'Noto Sans Arabic'; font-weight: 700; font-display: swap; src: url('fonts/noto-sans-arabic-arabic-700-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFC; }
 
 :root { --ground: #ffffff; --ink: #10161c; --soft: #47535f; --line: #d7dde3; --fill: #f2f5f7; --panel: #10161d; --on: #e6ecf2; --accent: #80580d; }
 * { box-sizing: border-box; }
@@ -45,7 +49,7 @@ nav .brand { margin-inline-end: auto; font-weight: 600; }
 
 /* a command to copy */
 .snippet { position: relative; margin: 18px 0 0; background: var(--panel); color: var(--on); }
-.snippet pre { margin: 0; padding: 16px 96px 16px 20px; overflow-x: auto; font-size: 15px; line-height: 1.65; }
+.snippet pre { margin: 0; padding: 16px 96px 16px 20px; direction: ltr; text-align: left; overflow-x: auto; font-size: 15px; line-height: 1.65; }
 .copy { position: absolute; top: 8px; right: 8px; min-height: 36px; padding: 0 12px; border: 1px solid #5f6b77; background: var(--panel); color: var(--on); font: inherit; font-size: 14px; cursor: pointer; }
 .copy:hover { border-color: var(--on); }
 .copy:focus-visible { outline-color: var(--on); }
@@ -54,8 +58,8 @@ nav .brand { margin-inline-end: auto; font-weight: 600; }
 .step { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 0 28px; margin-top: 56px; padding-top: 22px; border-top: 1.5px solid var(--ink); }
 .step > b { color: var(--accent); font-size: clamp(24px, 2.4vw, 32px); line-height: 1.2; font-weight: 700; font-variant-numeric: tabular-nums; }
 table { width: 100%; margin-top: 26px; border-collapse: collapse; }
-th { padding: 0 20px 8px 0; border-bottom: 1px solid var(--ink); font-size: 15px; font-weight: 400; color: var(--soft); text-align: left; }
-td { padding: 11px 20px 11px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { padding-block: 0 8px; padding-inline: 0 20px; border-bottom: 1px solid var(--ink); font-size: 15px; font-weight: 400; color: var(--soft); text-align: start; }
+td { padding-block: 11px; padding-inline: 0 20px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .tabs { display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: 20px; }
 .tabs button { min-height: 46px; margin: 0; padding: 8px 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--soft); font: inherit; cursor: pointer; }
 .tabs button:hover { color: var(--ink); }
@@ -83,6 +87,12 @@ footer a { color: var(--ink); }
   .one pre { white-space: pre-wrap; overflow-wrap: break-word; }
 }
 @media print { nav, .copy { display: none; } .snippet { background: none; color: inherit; border: 1px solid; } }
+
+[lang='ar'] body { font-family: 'Source Sans 3', 'Noto Sans Arabic', system-ui, sans-serif; line-height: 1.85; }
+[lang='ar'] h1, [lang='ar'] h2, [lang='ar'] h3 { letter-spacing: 0; }
+[lang='ar'] h1 { line-height: 1.34; }
+[lang='ar'] h2 { line-height: 1.5; }
+[dir='rtl'] p code, [dir='rtl'] td code { direction: ltr; unicode-bidi: isolate; }
 </style>
 </head>
 <body>
@@ -94,6 +104,7 @@ footer a { color: var(--ink); }
     <a href="console.html">Console</a>
     <a href="sample-report-en.html">Sample report</a>
     <a href="https://github.com/SiteQ8/miftah">GitHub</a>
+    <a href="ar/start.html" lang="ar" hreflang="ar">العربية</a>
   </nav>
   <div class="top">
     <h1>Run it on your repository</h1>
@@ -279,6 +290,22 @@ npx --yes github:SiteQ8/miftah scan . \
   <p>Look at <a href="sample-brief-en.html">a sample of the brief</a> or at <a href="https://github.com/SiteQ8/miftah/tree/main/examples/estate">the file behind it</a>.</p>
 </section>
 
+<section id="plan">
+  <h2>Plan the move around what you cannot change</h2>
+  <p>Add to the same file the number of teams, the months when nothing may change, the month a supplier is ready, the system that waits for another and the one that cannot move at all.</p>
+  <div class="snippet one"><pre>miftah plan estate.json <span class="nb">--html plan.html</span> <span class="nb">--csv plan.csv</span></pre><button class="copy" type="button">Copy</button></div>
+  <p>The plan says what to start with, each step with its months, what changes in it and why it does not come sooner, what will miss its date, what another team would change, and how each change is made and checked. The table opens in the tool where your team follows its work.</p>
+  <p>Look at <a href="sample-plan-en.html">a sample of the plan</a>.</p>
+</section>
+
+<section id="progress">
+  <h2>Measure what was done</h2>
+  <p>Keep each scan with <code>--json</code>, then give two of them or more.</p>
+  <div class="snippet one"><pre>miftah progress january.json june.json <span class="nb">--html progress.html</span></pre><button class="copy" type="button">Copy</button></div>
+  <p>It says what was closed and what is left in each system, when the rest is done at this pace, and what is behind the plan as it stood at the first scan. A system that nobody read this time does not count as done. <code class="nb">--fail-on behind</code> fails when the work is behind the plan.</p>
+  <p>Look at <a href="sample-progress-en.html">a sample of the progress</a>.</p>
+</section>
+
 <section id="ncs2">
   <h2>Judge it by the Saudi standard</h2>
   <p>The National Cybersecurity Authority of Saudi Arabia published NCS-2:2026 in December 2026, with two levels. An entity picks its level by the nature and the sensitivity of its data.</p>
@@ -317,7 +344,7 @@ npx --yes github:SiteQ8/miftah scan . \
 
 <footer>
   <div class="inner">
-    <span>Miftah 0.12.0, by <a href="https://github.com/SiteQ8">Ali AlEnezi</a></span>
+    <span>Miftah <bdi>0.13.0</bdi>, by <a href="https://github.com/SiteQ8">Ali AlEnezi</a></span>
     <span>MIT licence</span>
   </div>
 </footer>

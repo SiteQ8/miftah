@@ -2,6 +2,11 @@
   "_comment": "An invented bank. Every name here is fictional.",
   "organisation": "Sample Bank",
   "profile": { "migrationYears": 5, "crqcYear": 2033 },
+  "plan": {
+    "start": "2027-01",
+    "teams": 2,
+    "freeze": ["2027-12/2028-01", "2028-12/2029-01"]
+  },
   "systems": [
     {
       "name": "payments-api",
@@ -11,7 +16,8 @@
       "critical": true,
       "shelfLife": 10,
       "exposure": "partner",
-      "due": "2028-06"
+      "due": "2028-06",
+      "after": ["branch-gateway"]
     },
     {
       "name": "customer-portal",
@@ -31,7 +37,8 @@
       "shelfLife": 25,
       "migrationYears": 3,
       "exposure": "internal",
-      "supplier": "Example Archive Co"
+      "supplier": "Example Archive Co",
+      "vendorReady": "2028-03"
     },
     {
       "name": "branch-gateway",

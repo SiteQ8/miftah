@@ -1,0 +1,13 @@
+﻿الرقم,النظام,المسؤول,المورد,الخطوة,يبدأ,ينتهي,أشهر العمل,الموعد المحدد,ما يتغير,أول المواضع,سبب التأخر
+1,card-switch,Cards team,Example Cards Co,استكمال الجرد,2027-01,2027-01,1,,الملف أو المجلد card-switch.json غير موجود,,
+2,branch-gateway,,Example Networks,استكمال الجرد,2027-01,2027-01,1,,لم يسم المسؤول ولا البيانات,,
+3,payments-api,Payments team,,إصلاح الضعيف اليوم,2027-02,2027-03,2,2028-06,3DES إلى AES-256-GCM; حماية قديمة لمخزن المفاتيح إلى صيغة PKCS#12 مع AES-256 وSHA-256,payments-api/Signer.java:13; payments-api/partners.jks:1,انتظر فريقا متاحا، والمدة شهر واحد
+4,branch-gateway,,Example Networks,إصلاح الضعيف اليوم,2027-02,2027-03,2,,إعدادات SSH إلى مفاتيح خادم rsa-sha2-512 وssh-ed25519، وتبادل مفاتيح sntrup761x25519-sha512; SHA-1 إلى SHA-256 أو SHA-384,branch-gateway/sshd_config:1; branch-gateway/sshd_config:3; branch-gateway/sshd_config:1,
+5,customer-portal,Digital channels,,تغيير تبادل المفاتيح,2027-04,2027-06,3,2027-12,عائلة Curve25519 إلى تبادل مفاتيح هجين X25519MLKEM768; ECDH إلى تبادل مفاتيح هجين X25519MLKEM768; RSA إلى ML-KEM-768,customer-portal/nginx.conf:5; customer-portal/nginx.conf:6; customer-portal/nginx.conf:6,انتظر فريقا متاحا، والمدة 3 أشهر
+6,branch-gateway,,Example Networks,تغيير تبادل المفاتيح,2027-04,2027-06,3,,عائلة Curve25519 إلى تبادل مفاتيح هجين X25519MLKEM768; DH 2048 إلى تبادل مفاتيح هجين X25519MLKEM768; RSA إلى ML-KEM-768,branch-gateway/sshd_config:1; branch-gateway/sshd_config:1; branch-gateway/sshd_config:3,
+7,payments-api,Payments team,,تغيير تبادل المفاتيح,2027-07,2027-09,3,2028-06,RSA 2048 إلى ML-KEM-768,payments-api/Signer.java:10,انتظر نظاما آخر، والمدة 3 أشهر
+8,customer-portal,Digital channels,,تقوية تشفير البيانات المحفوظة,2027-07,2027-09,3,2027-12,AES-128 إلى AES-256,customer-portal/nginx.conf:6,
+9,branch-gateway,,Example Networks,تقوية تشفير البيانات المحفوظة,2027-10,2028-02,3,,AES-128 إلى AES-256,branch-gateway/sshd_config:2,انتظر فريقا متاحا، والمدة 3 أشهر
+10,records-archive,Records office,Example Archive Co,تغيير تبادل المفاتيح,2028-03,2028-05,3,,RSA إلى ML-KEM-768; RSA 3072 إلى ML-KEM-768,records-archive/archive.py:3; records-archive/archive.py:7,انتظر المورد، والمدة 14 شهرا
+11,branch-gateway,,Example Networks,تغيير التوقيعات والشهادات,2028-03,2028-08,6,,عائلة Curve25519 إلى ML-DSA-65,branch-gateway/sshd_config:3,
+12,payments-api,Payments team,,تغيير التوقيعات والشهادات,2028-09,2029-04,6,2028-06,RSA 2048 إلى ML-DSA-65,payments-api/partners.jks:1,انتظر نظاما آخر، والمدة 11 شهرا

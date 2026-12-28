@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Migration plan</title>
+<style>
+
+:root {
+  --vault: #0B1A24;
+  --vault-line: #1F4256;
+  --paper: #F2F4F5;
+  --paper-raised: #FFFFFF;
+  --paper-line: #D5DCE0;
+  --ink: #0B1A24;
+  --slate: #5A727F;
+  --on-vault: #E8EFF2;
+  --on-vault-dim: #8FA9B6;
+  --signal: #DCB665;
+  --live: #5CB28F;
+  --live-deep: #1A7A5C;
+  --alarm-deep: #9E2A1C;
+}
+
+* { box-sizing: border-box; }
+
+html, body { overflow-x: clip; }
+
+body {
+  margin: 0;
+  max-width: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+.vault { background: var(--vault); color: var(--on-vault); padding: 0 32px 44px; }
+.inner { max-width: 1180px; margin: 0 auto; }
+
+.bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  padding: 22px 0 34px;
+}
+
+.brand { display: flex; align-items: baseline; }
+.wordmark { font-size: 19px; font-weight: 600; margin-right: 12px; }
+.wordmark-ar { font-size: 19px; color: var(--signal); }
+
+.meta { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 0; font-size: 14px; min-width: 0; max-width: 100%; }
+.meta dt { color: var(--on-vault-dim); margin: 0 0 2px; }
+.meta dd { margin: 0; color: var(--on-vault); }
+.meta code { font-family: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace; font-size: 13px; color: var(--on-vault); }
+
+.vault h1 { font-size: 26px; font-weight: 600; line-height: 1.4; color: var(--on-vault); margin: 0 0 22px; }
+
+.readout-number { display: flex; align-items: baseline; flex-wrap: wrap; }
+
+.huge {
+  font-size: 80px;
+  font-size: clamp(48px, 7vw, 80px);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--signal);
+  margin-right: 16px;
+}
+
+.huge.clear { color: var(--live); }
+.huge-unit { font-size: 17px; color: var(--on-vault-dim); }
+
+.verdict { margin: 18px 0 0; max-width: 62ch; font-size: 17px; color: var(--on-vault); }
+.horizon-figure { margin: 28px 0 0; }
+.horizon-figure svg { display: block; width: calc(100% + 32px); height: auto; margin: 0 -16px; }
+.horizon-figure .narrow { display: none; }
+.horizon-note { margin: 16px 0 0; max-width: 68ch; font-size: 14px; color: var(--on-vault-dim); }
+
+main { padding: 0 32px 80px; }
+main > * { max-width: 1180px; margin-left: auto; margin-right: auto; }
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0 24px;
+  border-bottom: 1px solid var(--paper-line);
+  margin-bottom: 48px;
+}
+
+.figure { padding: 26px 0; }
+.figure-value { display: block; font-size: 30px; font-weight: 600; line-height: 1.2; }
+.figure-value strong { font-weight: inherit; }
+.figure-value small { font-size: 15px; font-weight: 400; color: var(--slate); }
+.figure-label { display: block; font-size: 14px; color: var(--slate); margin-top: 2px; }
+.headline .figure-value { color: var(--alarm-deep); }
+
+section { margin-bottom: 56px; }
+h2 { font-size: 24px; font-weight: 600; line-height: 1.4; margin: 0 0 12px; }
+h3 { font-size: 18px; font-weight: 600; line-height: 1.5; margin: 32px 0 6px; }
+p { margin: 0 0 14px; max-width: 74ch; }
+.shares { display: flex; margin: 20px 0; }
+.shares div { flex: var(--n); }
+.shares b { display: block; padding: 8px 12px; font-weight: 600; }
+.shares span { display: block; padding: 6px 0; padding-right: 12px; font-size: 14px; color: var(--slate); }
+
+table { width: 100%; border-collapse: collapse; margin: 14px 0; table-layout: fixed; }
+#inventory col.c-asset { width: 27%; }
+#inventory col.c-primitive { width: 12%; }
+#inventory col.c-classical { width: 9%; }
+#inventory col.c-quantum { width: 12%; }
+#inventory col.c-risk { width: 11%; }
+#inventory col.c-uses { width: 8%; }
+#inventory col.c-target { width: 21%; }
+#dependencies col.c-lib { width: 18%; }
+#dependencies col.c-eco { width: 8%; }
+#dependencies col.c-ver { width: 10%; }
+#dependencies col.c-prov { width: 16%; }
+#dependencies col.c-q { width: 12%; }
+#dependencies col.c-adv { width: 36%; }
+.wave col.c-asset { width: 24%; }
+.wave col.c-target { width: 46%; }
+.wave col.c-num { width: 10%; }
+.wave col.c-effort { width: 10%; }
+#certificates col.c-asset { width: 34%; }
+#certificates col.c-signature { width: 24%; }
+#certificates col.c-key { width: 18%; }
+#certificates col.c-days { width: 12%; }
+#certificates col.c-sev { width: 12%; }
+#agility col.c-status { width: 16%; }
+#agility col.c-check { width: 50%; }
+#agility col.c-advice { width: 34%; }
+.standard-verdict { font-size: 17px; font-weight: 600; }
+.by-requirement col.c-at { width: 13%; }
+.by-requirement col.c-name { width: 37%; }
+.by-requirement col.c-state { width: 14%; }
+.by-requirement col.c-found { width: 36%; }
+.by-use col.c-verdict { width: 13%; }
+.by-use col.c-use { width: 33%; }
+.by-use col.c-at { width: 9%; }
+.by-use col.c-where { width: 20%; }
+.by-use col.c-instead { width: 25%; }
+.by-certificate col.c-cert { width: 32%; }
+.by-certificate col.c-role { width: 14%; }
+.by-certificate col.c-lacks { width: 54%; }
+#circular col.c-asks { width: 32%; }
+#circular col.c-due { width: 14%; }
+#circular col.c-gives { width: 27%; }
+#circular col.c-adds { width: 27%; }
+.fault { display: block; }
+a { color: var(--ink); text-underline-offset: 3px; }
+#findings col.c-sev { width: 9%; }
+#findings col.c-what { width: 26%; }
+#findings col.c-where { width: 22%; }
+#findings col.c-adv { width: 43%; }
+th, td { overflow-wrap: break-word; }
+td .mono, td code { overflow-wrap: anywhere; }
+th { text-align: left; font-size: 13px; font-weight: 600; line-height: 1.4; vertical-align: bottom; color: var(--slate); padding: 0 0 10px; padding-right: 16px; border-bottom: 2px solid var(--ink); }
+td { padding: 13px 0; padding-right: 16px; border-bottom: 1px solid var(--paper-line); vertical-align: top; }
+.nb { white-space: nowrap; }
+tbody tr:hover { background: var(--paper-raised); }
+
+.note { display: block; font-weight: 400; color: var(--slate); font-size: 14px; margin-top: 3px; max-width: 52ch; }
+.mono, code { font-family: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace; font-size: 13px; }
+/* A file path reads left to right even inside a right to left document. */
+code, .mono { direction: ltr; unicode-bidi: isolate; display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+code { color: var(--slate); }
+
+.chip { display: inline-block; padding: 2px 9px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.verdict-word { font-weight: 600; }
+bdi { unicode-bidi: isolate; }
+/* Some fonts draw the x between two numbers as a multiplication sign. */
+body { font-variant-ligatures: no-contextual; }
+.risk { white-space: nowrap; }
+.risk-track { display: inline-block; vertical-align: middle; width: 58px; height: 6px; background: var(--paper-line); overflow: hidden; }
+.risk-fill { display: block; height: 6px; }
+.risk-value { display: inline-block; vertical-align: middle; margin-left: 8px; font-variant-numeric: tabular-nums; font-size: 13px; color: var(--slate); }
+
+.wave { margin-bottom: 40px; }
+.wave-window { font-size: 14px; font-weight: 400; color: var(--slate); margin-left: 8px; }
+.agility-score strong { font-size: 18px; }
+.agility-score small { font-size: inherit; }
+.status { font-weight: 600; }
+.status-pass { color: var(--live-deep); }
+.status-fail { color: var(--alarm-deep); }
+.status-manual, .muted { color: var(--slate); font-weight: 400; }
+.empty { color: var(--slate); }
+
+ol, ul { margin: 0 0 14px; padding: 0; padding-left: 24px; max-width: 74ch; }
+li { margin-bottom: 12px; }
+
+/* Where a table does not fit, a row is written as a block, under its first cell. */
+@media screen and (max-width: 860px) {
+  table, tbody { display: block; }
+  thead, colgroup { display: none; }
+  table { border-top: 2px solid var(--ink); }
+  tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 20px; padding: 14px 0; border-bottom: 1px solid var(--paper-line); }
+  td { flex: 0 1 auto; padding: 0; border: 0; }
+  td:empty { display: none; }
+  td.line { flex: 1 0 100%; min-width: 0; }
+  td[data-th]::before { content: attr(data-th) ": "; color: var(--slate); font-weight: 400; }
+  #findings td:nth-child(2) { flex: 1 1 0; min-width: 60%; }
+  .by-requirement td:nth-child(2) { order: -1; }
+  .by-use td:first-child { order: 1; }
+  .by-use td:nth-child(2) { order: 0; }
+  .by-use td { order: 2; }
+  .note { max-width: none; }
+}
+
+@media (max-width: 620px) {
+  .vault { padding: 0 18px 32px; }
+  main { padding: 0 18px 60px; }
+  .figure { padding: 14px 0; }
+  .shares { display: block; }
+  .shares div { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .shares b { flex: none; width: calc(var(--n) / var(--of) * 80%); min-width: 36px; }
+  .shares span { padding: 0; }
+  .horizon-figure .wide { display: none; }
+  .horizon-figure .narrow { display: block; }
+}
+
+/* On paper the columns are narrower, the drawing is the small one, and a risk is
+   its number without the bar. */
+@page { margin: 14mm; }
+@media print {
+  body { background: #fff; font-size: 10pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .vault { background: #fff; color: var(--ink); padding: 0 0 20pt; border-bottom: 2px solid var(--ink); }
+  .vault h1, .horizon-note, .meta dt, .huge-unit, .wordmark-ar { color: var(--slate); }
+  .verdict, .meta dd, .meta code, .wordmark { color: var(--ink); }
+  .verdict, .huge-unit, h3 { font-size: 11pt; }
+  .huge { font-size: 44pt; color: var(--alarm-deep); }
+  .huge.clear { color: var(--live-deep); }
+  main { padding: 0; }
+  .horizon-figure .wide { display: none; }
+  .horizon-figure .narrow { display: block; max-width: 420px; }
+  .horizon-figure text { fill: var(--ink); }
+  section { margin-bottom: 20pt; }
+  h2, h3, .wave > p, thead { break-after: avoid; }
+  tr, li, .shares { break-inside: avoid; }
+  tbody tr:hover { background: none; }
+  table { font-size: 9pt; }
+  th { font-size: 8pt; }
+  th, td { padding-right: 8px; }
+  td { padding-top: 7px; padding-bottom: 7px; }
+  .note { font-size: 8pt; margin-top: 0; }
+  code { font-size: 8pt; }
+  .chip { padding: 0 6px; font-size: 8pt; }
+  .risk-track { display: none; }
+  .risk-value { margin: 0; color: var(--ink); font-size: inherit; }
+  #inventory col.c-asset { width: 31%; }
+  #inventory col.c-primitive { width: 14%; }
+  #inventory col.c-classical { width: 9%; }
+  #inventory col.c-quantum { width: 11%; }
+  #inventory col.c-risk { width: 7%; }
+  #inventory col.c-uses { width: 8%; }
+  #inventory col.c-target { width: 20%; }
+  #findings col.c-sev { width: 10%; }
+  #findings col.c-what { width: 27%; }
+  #findings col.c-where { width: 22%; }
+  #findings col.c-adv { width: 41%; }
+  .by-use col.c-verdict { width: 12%; }
+  .by-use col.c-use { width: 31%; }
+  .by-use col.c-at { width: 9%; }
+  .by-use col.c-where { width: 25%; }
+  .by-use col.c-instead { width: 23%; }
+  #circular > p { break-after: avoid; }
+}
+
+
+.sheet .bar { padding-bottom: 26px; }
+.sheet .day, .sheet .kind { color: var(--on-vault-dim); }
+.sheet .kind { margin: 0 0 6px; }
+.sheet .vault h1 { font-size: 30px; max-width: 26em; margin: 0; text-wrap: balance; }
+.sheet .verdict + .verdict { margin-top: 8px; }
+.sheet section { margin-bottom: 44px; }
+.sheet .figures { margin-bottom: 40px; }
+.sheet h3 { margin: 28px 0 8px; }
+.sheet h4 { margin: 0 0 4px; font-size: 15px; }
+.to, .quiet { color: var(--slate); }
+.good { color: var(--live-deep); font-weight: 600; }
+.bad { color: var(--alarm-deep); }
+.change { display: block; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 20px; list-style: none; padding: 0; margin: 0 0 14px; max-width: none; }
+.legend li { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 14px; }
+.legend i { width: 12px; height: 12px; }
+.lane { display: grid; grid-template-columns: 11em minmax(0, 1fr); gap: 16px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--paper-line); }
+.lane > span { font-weight: 600; overflow-wrap: anywhere; }
+.track { position: relative; height: 20px; }
+.track i { position: absolute; top: 2px; height: 16px; box-shadow: inset 0 0 0 1px var(--paper); }
+.mark { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--ink); }
+.mark.over { background: var(--alarm-deep); }
+.axis { border-bottom: 0; }
+.axis em { position: absolute; font-style: normal; font-size: 13px; color: var(--slate); }
+#points .lane { grid-template-columns: 7em minmax(0, 1fr) 3em; }
+.stack { display: flex; height: 24px; }
+.stack i { font-style: normal; font-size: 13px; line-height: 24px; text-align: center; overflow: hidden; }
+.points em { font-style: normal; font-weight: 600; }
+.share { display: flex; align-items: center; gap: 10px; }
+.share i { flex: 1 1 auto; max-width: 120px; min-width: 40px; height: 8px; background: var(--paper-line); }
+.share b { display: block; height: 8px; background: var(--live-deep); }
+.recipe { margin: 0 0 22px; }
+.recipe p { margin: 0 0 6px; }
+.recipe pre { margin: 0 0 8px; padding: 10px 14px; background: var(--vault); color: var(--on-vault); overflow-x: auto; text-align: left; font-size: 13.5px; }
+.recipe pre code { background: none; color: inherit; padding: 0; white-space: pre; }
+.recipe .check { color: var(--slate); font-size: 14px; margin-bottom: 4px; }
+col.c-when { width: 18%; } #now col.c-system, #steps col.c-system { width: 15%; } col.c-step { width: 18%; } col.c-change { width: 31%; } col.c-wait { width: 18%; }
+#systems col.c-system { width: 26%; }
+col.c-reason { width: 40%; } col.c-date { width: 18%; } col.c-asks { width: 57%; } col.c-state { width: 25%; }
+col.c-num { width: 11%; } col.c-share { width: 24%; }
+footer { color: var(--slate); font-size: 14px; }
+@media (max-width: 620px) {
+  .sheet .vault h1 { font-size: 23px; }
+  .sheet .figures { grid-template-columns: 1fr 1fr; }
+  .lane { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  #points .lane { grid-template-columns: minmax(0, 1fr) auto; }
+  #points .stack { grid-column: 1 / -1; order: 3; }
+  .share { display: inline-flex; width: 60%; }
+}
+@media print {
+  .sheet .vault { padding-bottom: 10pt; }
+  .sheet .bar { padding: 0 0 8pt; }
+  .sheet .vault h1 { font-size: 17pt; color: var(--ink); }
+  .sheet .day, .sheet .kind { color: var(--slate); }
+  .sheet section, .sheet .figures { margin-bottom: 14pt; }
+  .sheet .figures { grid-template-columns: repeat(5, 1fr); }
+  .sheet .figure { padding: 8pt 0; }
+  .sheet .figure-value { font-size: 18pt; }
+  .sheet h2 { font-size: 13pt; }
+  .track i, .stack i, .share b, .share i, .legend i, .mark { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .recipe, .lane { break-inside: avoid; }
+  .recipe pre { background: none; color: var(--ink); border: 1px solid var(--paper-line); white-space: pre-wrap; }
+  .recipe pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+
+</style>
+</head>
+<body class="sheet">
+<div class="vault"><div class="inner">
+  <header class="bar">
+    <div class="brand"><span class="wordmark"><bdi>Sample Bank</bdi></span></div>
+    <span class="day">2026-12-28</span>
+  </header>
+  <p class="kind">Migration plan</p>
+  <h1>With 2 teams the move ends in April 2029, and 1 system will be late</h1>
+  <p class="verdict"><bdi>payments-api</bdi> ends 10 months after its date. What held it most: it waited 14 months for another system.</p>
+  <p class="verdict">Not read yet, so its work is not in this plan: <bdi>card-switch</bdi>.</p>
+</div></div>
+<main>
+<section class="figures"><div class="figure"><span class="figure-value"><bdi dir="ltr">5</bdi></span><span class="figure-label">Systems</span></div><div class="figure"><span class="figure-value"><bdi dir="ltr">12</bdi></span><span class="figure-label">Steps</span></div><div class="figure"><span class="figure-value"><bdi dir="ltr">36</bdi></span><span class="figure-label">Months of work</span></div><div class="figure"><span class="figure-value"><bdi dir="ltr">1</bdi></span><span class="figure-label">Late systems</span></div><div class="figure"><span class="figure-value"><bdi dir="ltr">0</bdi></span><span class="figure-label">Systems that cannot move</span></div></section>
+<section id="now"><h2>Start with these</h2><p>The steps that begin by March 2027.</p><table><colgroup><col class="c-when"><col class="c-system"><col class="c-step"><col class="c-change"><col class="c-wait"></colgroup><thead><tr><th>When</th><th>System</th><th>Step</th><th>What changes</th><th>Why not sooner</th></tr></thead><tbody><tr><td>January 2027</td><td class="line"><strong><bdi>card-switch</bdi></strong></td><td class="line">Complete the inventory</td><td class="line"><span class="nb">card-switch</span>.json is not there</td><td class="line" data-th="Why not sooner"></td></tr>
+<tr><td>January 2027</td><td class="line"><strong><bdi>branch-gateway</bdi></strong></td><td class="line">Complete the inventory</td><td class="line">the owner and the data are not named</td><td class="line" data-th="Why not sooner"></td></tr>
+<tr><td>February <span class="to">to</span> March 2027</td><td class="line"><strong><bdi>payments-api</bdi></strong></td><td class="line">Fix what is weak today</td><td class="line"><span class="change"><strong>3DES</strong> <span class="to">to</span> <span class="nb">AES-256-GCM</span></span><span class="change"><strong>Old keystore protection</strong> <span class="to">to</span> PKCS#12 with <span class="nb">AES-256</span> and <span class="nb">SHA-256</span></span></td><td class="line" data-th="Why not sooner">waited 1 month for a free team</td></tr>
+<tr><td>February <span class="to">to</span> March 2027</td><td class="line"><strong><bdi>branch-gateway</bdi></strong></td><td class="line">Fix what is weak today</td><td class="line"><span class="change"><strong>SSH configuration</strong> <span class="to">to</span> <span class="nb">rsa-sha2-512</span> and <span class="nb">ssh-ed25519</span> host keys with <span class="nb">sntrup761x25519-sha512</span> key exchange</span><span class="change"><strong><span class="nb">SHA-1</span></strong> <span class="to">to</span> <span class="nb">SHA-256</span> or <span class="nb">SHA-384</span></span></td><td class="line" data-th="Why not sooner"></td></tr></tbody></table></section>
+<section id="time"><h2>The plan over time</h2><p>A mark shows the date set for the system.</p><ul class="legend"><li><i style="background:#5A727F"></i>Inventory</li><li><i style="background:#C88A48"></i>Weak today</li><li><i style="background:#DCB665"></i>Key exchange</li><li><i style="background:#4E7A92"></i>Stored data</li><li><i style="background:#2C5A70"></i>Signatures</li></ul><div class="gantt"><div class="lane"><span><bdi>payments-api</bdi></span><div class="track"><i role="img" aria-label="Weak today, February 2027 to March 2027" title="Weak today, February 2027 to March 2027" style="inset-inline-start:2.78%;width:5.56%;background:#C88A48;color:#0B1A24"></i><i role="img" aria-label="Key exchange, July 2027 to September 2027" title="Key exchange, July 2027 to September 2027" style="inset-inline-start:16.67%;width:8.33%;background:#DCB665;color:#0B1A24"></i><i role="img" aria-label="Signatures, September 2028 to April 2029" title="Signatures, September 2028 to April 2029" style="inset-inline-start:55.56%;width:22.22%;background:#2C5A70;color:#FFFFFF"></i><b class="mark over" title="date set: June 2028" style="inset-inline-start:50.00%"></b></div></div>
+<div class="lane"><span><bdi>customer-portal</bdi></span><div class="track"><i role="img" aria-label="Key exchange, April 2027 to June 2027" title="Key exchange, April 2027 to June 2027" style="inset-inline-start:8.33%;width:8.33%;background:#DCB665;color:#0B1A24"></i><i role="img" aria-label="Stored data, July 2027 to September 2027" title="Stored data, July 2027 to September 2027" style="inset-inline-start:16.67%;width:8.33%;background:#4E7A92;color:#FFFFFF"></i><b class="mark" title="date set: December 2027" style="inset-inline-start:33.33%"></b></div></div>
+<div class="lane"><span><bdi>card-switch</bdi></span><div class="track"><i role="img" aria-label="Inventory, January 2027 to January 2027" title="Inventory, January 2027 to January 2027" style="inset-inline-start:0.00%;width:2.78%;background:#5A727F;color:#FFFFFF"></i></div></div>
+<div class="lane"><span><bdi>branch-gateway</bdi></span><div class="track"><i role="img" aria-label="Inventory, January 2027 to January 2027" title="Inventory, January 2027 to January 2027" style="inset-inline-start:0.00%;width:2.78%;background:#5A727F;color:#FFFFFF"></i><i role="img" aria-label="Weak today, February 2027 to March 2027" title="Weak today, February 2027 to March 2027" style="inset-inline-start:2.78%;width:5.56%;background:#C88A48;color:#0B1A24"></i><i role="img" aria-label="Key exchange, April 2027 to June 2027" title="Key exchange, April 2027 to June 2027" style="inset-inline-start:8.33%;width:8.33%;background:#DCB665;color:#0B1A24"></i><i role="img" aria-label="Stored data, October 2027 to February 2028" title="Stored data, October 2027 to February 2028" style="inset-inline-start:25.00%;width:13.89%;background:#4E7A92;color:#FFFFFF"></i><i role="img" aria-label="Signatures, March 2028 to August 2028" title="Signatures, March 2028 to August 2028" style="inset-inline-start:38.89%;width:16.67%;background:#2C5A70;color:#FFFFFF"></i></div></div>
+<div class="lane"><span><bdi>records-archive</bdi></span><div class="track"><i role="img" aria-label="Key exchange, March 2028 to May 2028" title="Key exchange, March 2028 to May 2028" style="inset-inline-start:38.89%;width:8.33%;background:#DCB665;color:#0B1A24"></i></div></div>
+<div class="lane axis"><span></span><div class="track"><em style="inset-inline-start:0.00%">2027</em><em style="inset-inline-start:33.33%">2028</em><em style="inset-inline-start:66.67%">2029</em></div></div></div></section>
+<section id="systems"><h2>Each system against its date</h2><p>Traffic recorded after the key exchange has moved stays closed to a quantum computer. What was recorded before it does not.</p><table><colgroup><col class="c-system"><col class="c-end"><col class="c-due"><col class="c-safe"><col class="c-held"></colgroup><thead><tr><th>System</th><th>Ends</th><th>Date set</th><th>Protected from</th><th>Result</th></tr></thead><tbody><tr><td class="line"><strong><bdi>payments-api</bdi></strong></td><td data-th="Ends">April 2029</td><td data-th="Date set">June 2028</td><td data-th="Protected from">October 2027</td><td data-th="Result"><strong class="bad">10 months late</strong></td></tr>
+<tr><td class="line"><strong><bdi>customer-portal</bdi></strong></td><td data-th="Ends">September 2027</td><td data-th="Date set">December 2027</td><td data-th="Protected from">July 2027</td><td data-th="Result"><span class="good">on time</span></td></tr>
+<tr><td class="line"><strong><bdi>card-switch</bdi></strong></td><td data-th="Ends">not read</td><td data-th="Date set"><span class="quiet">not set</span></td><td data-th="Protected from"></td><td data-th="Result"></td></tr>
+<tr><td class="line"><strong><bdi>branch-gateway</bdi></strong></td><td data-th="Ends">August 2028</td><td data-th="Date set"><span class="quiet">not set</span></td><td data-th="Protected from">July 2027</td><td data-th="Result"></td></tr>
+<tr><td class="line"><strong><bdi>records-archive</bdi></strong></td><td data-th="Ends">May 2028</td><td data-th="Date set"><span class="quiet">not set</span></td><td data-th="Protected from">June 2028</td><td data-th="Result"></td></tr></tbody></table></section>
+<section id="teams"><h2>What another team changes</h2><table><colgroup><col class="c-teams"><col class="c-end"><col class="c-late"></colgroup><thead><tr><th>Teams</th><th>Ends</th><th>Late systems</th></tr></thead><tbody><tr><td>1 team</td><td data-th="Ends">April 2030</td><td data-th="Late systems">2</td></tr>
+<tr><td><strong>2 teams</strong></td><td data-th="Ends">April 2029</td><td data-th="Late systems">1</td></tr>
+<tr><td>3 teams</td><td data-th="Ends">November 2028</td><td data-th="Late systems">1</td></tr></tbody></table></section>
+<section id="dates"><h2>Dates that others have set</h2><table><colgroup><col class="c-date"><col class="c-asks"><col class="c-state"></colgroup><thead><tr><th>Date</th><th>What it asks</th><th>This plan</th></tr></thead><tbody><tr><td><strong>2028</strong><span class="note"><a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines">NCSC</a></span></td><td class="line">Find what needs to change and have a plan</td><td data-th="This plan"><span class="quiet">not read: <bdi>card-switch</bdi></span></td></tr>
+<tr><td><strong>2030</strong><span class="note"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf">NIST IR 8547</a></span></td><td class="line">RSA and elliptic curves are deprecated after this year</td><td data-th="This plan"><span class="quiet">not read: <bdi>card-switch</bdi></span></td></tr>
+<tr><td><strong>2031</strong><span class="note"><a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines">NCSC</a></span></td><td class="line">The most critical systems have moved</td><td data-th="This plan"><span class="quiet">not read: <bdi>card-switch</bdi></span></td></tr>
+<tr><td><strong>2033</strong><span class="note">Your own assumption</span></td><td class="line">Key exchange has moved before the year assumed for a quantum computer</td><td data-th="This plan"><span class="quiet">not read: <bdi>card-switch</bdi></span></td></tr>
+<tr><td><strong>2035</strong><span class="note"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf">NIST IR 8547</a></span></td><td class="line">RSA and elliptic curves are disallowed after this year</td><td data-th="This plan"><span class="quiet">not read: <bdi>card-switch</bdi></span></td></tr>
+<tr><td><strong>2035</strong><span class="note"><a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines">NCSC</a></span></td><td class="line">Everything has moved</td><td data-th="This plan"><span class="quiet">not read: <bdi>card-switch</bdi></span></td></tr></tbody></table></section>
+<section id="steps"><h2>The steps after that</h2><table><colgroup><col class="c-when"><col class="c-system"><col class="c-step"><col class="c-change"><col class="c-wait"></colgroup><thead><tr><th>When</th><th>System</th><th>Step</th><th>What changes</th><th>Why not sooner</th></tr></thead><tbody><tr><td>April <span class="to">to</span> June 2027</td><td class="line"><strong><bdi>customer-portal</bdi></strong></td><td class="line">Move the key exchange</td><td class="line"><span class="change"><strong>Curve25519 family</strong> <span class="to">to</span> X25519MLKEM768 hybrid key exchange</span><span class="change"><strong>ECDH</strong> <span class="to">to</span> X25519MLKEM768 hybrid key exchange</span><span class="change"><strong>RSA</strong> <span class="to">to</span> <span class="nb">ML-KEM-768</span></span></td><td class="line" data-th="Why not sooner">waited 3 months for a free team</td></tr>
+<tr><td>April <span class="to">to</span> June 2027</td><td class="line"><strong><bdi>branch-gateway</bdi></strong></td><td class="line">Move the key exchange</td><td class="line"><span class="change"><strong>Curve25519 family</strong> <span class="to">to</span> X25519MLKEM768 hybrid key exchange</span><span class="change"><strong>DH 2048</strong> <span class="to">to</span> X25519MLKEM768 hybrid key exchange</span><span class="change"><strong>RSA</strong> <span class="to">to</span> <span class="nb">ML-KEM-768</span></span></td><td class="line" data-th="Why not sooner"></td></tr>
+<tr><td>July <span class="to">to</span> September 2027</td><td class="line"><strong><bdi>payments-api</bdi></strong></td><td class="line">Move the key exchange</td><td class="line"><span class="change"><strong>RSA 2048</strong> <span class="to">to</span> <span class="nb">ML-KEM-768</span></span></td><td class="line" data-th="Why not sooner">waited 3 months for another system</td></tr>
+<tr><td>July <span class="to">to</span> September 2027</td><td class="line"><strong><bdi>customer-portal</bdi></strong></td><td class="line">Strengthen stored data</td><td class="line"><span class="change"><strong><span class="nb">AES-128</span></strong> <span class="to">to</span> <span class="nb">AES-256</span></span></td><td class="line" data-th="Why not sooner"></td></tr>
+<tr><td>October 2027 <span class="to">to</span> February 2028</td><td class="line"><strong><bdi>branch-gateway</bdi></strong></td><td class="line">Strengthen stored data</td><td class="line"><span class="change"><strong><span class="nb">AES-128</span></strong> <span class="to">to</span> <span class="nb">AES-256</span></span></td><td class="line" data-th="Why not sooner">waited 3 months for a free team</td></tr>
+<tr><td>March <span class="to">to</span> May 2028</td><td class="line"><strong><bdi>records-archive</bdi></strong></td><td class="line">Move the key exchange</td><td class="line"><span class="change"><strong>RSA</strong> <span class="to">to</span> <span class="nb">ML-KEM-768</span></span><span class="change"><strong>RSA 3072</strong> <span class="to">to</span> <span class="nb">ML-KEM-768</span></span></td><td class="line" data-th="Why not sooner">waited 14 months for the supplier</td></tr>
+<tr><td>March <span class="to">to</span> August 2028</td><td class="line"><strong><bdi>branch-gateway</bdi></strong></td><td class="line">Move signatures and certificates</td><td class="line"><span class="change"><strong>Curve25519 family</strong> <span class="to">to</span> <span class="nb">ML-DSA-65</span></span></td><td class="line" data-th="Why not sooner"></td></tr>
+<tr><td>September 2028 <span class="to">to</span> April 2029</td><td class="line"><strong><bdi>payments-api</bdi></strong></td><td class="line">Move signatures and certificates</td><td class="line"><span class="change"><strong>RSA 2048</strong> <span class="to">to</span> <span class="nb">ML-DSA-65</span></span></td><td class="line" data-th="Why not sooner">waited 11 months for another system</td></tr></tbody></table></section>
+<section id="how"><h2>How each change is made</h2><h3>Fix what is weak today</h3><div class="recipe"><h4>Convert old keystores</h4><p>keytool asks for both passwords. Point the application at the new file before the old one is deleted.</p><pre dir="ltr"><code>keytool -importkeystore -srckeystore old.jks -destkeystore new.p12 -deststoretype pkcs12</code></pre><p class="check">Check it with</p><pre dir="ltr"><code>keytool -list -keystore new.p12</code></pre></div><div class="recipe"><h4>Turn off what is weak</h4><p>First log which clients still use it, tell their owners the date, then remove it.</p></div><div class="recipe"><h4>Take old algorithms out of SSH</h4><p>Remove <span class="nb">SHA-1</span>, CBC and <span class="nb">ssh-rsa</span> from the lists of the server and of the clients.</p><p class="check">Check it with</p><pre dir="ltr"><code>sshd -T | grep -iE &quot;kexalgorithms|ciphers|macs|hostkeyalgorithms&quot;</code></pre></div><h3>Move the key exchange</h3><div class="recipe"><h4>Hybrid key exchange in TLS</h4><p>nginx needs OpenSSL 3.5 or later. The group after the hybrid one serves clients that do not know it yet, and it stays open in this plan until it goes. TLS 1.2 has no post quantum exchange.</p><pre dir="ltr"><code>ssl_protocols TLSv1.2 TLSv1.3;
+ssl_ecdh_curve X25519MLKEM768:X25519;</code></pre><p class="check">Check it with</p><pre dir="ltr"><code>openssl s_client -connect HOST:443 -tls1_3 -groups X25519MLKEM768 &lt;/dev/null</code></pre></div><div class="recipe"><h4>When the application cannot change</h4><p>Put a server that does the hybrid exchange in front of it and keep the part behind it in a closed network.</p></div><div class="recipe"><h4>Keys that are wrapped with RSA</h4><p>Wrap the data keys again with <span class="nb">ML-KEM</span>. The data itself does not have to be encrypted again when it uses <span class="nb">AES-256</span>.</p></div><div class="recipe"><h4>Hybrid key exchange in SSH</h4><p>OpenSSH has <span class="nb">mlkem768x25519-sha256</span> from version 9.9 and uses it by default from version 10.0.</p><pre dir="ltr"><code>KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com,curve25519-sha256</code></pre><p class="check">Check it with</p><pre dir="ltr"><code>ssh -Q kex | grep mlkem</code></pre></div><div class="recipe"><h4>Hybrid key exchange in Java</h4><p>Java 27 offers X25519MLKEM768 on its own in TLS 1.3. For an older version ask your supplier, or let the server in front do the exchange.</p></div><h3>Strengthen stored data</h3><div class="recipe"><h4>Go to <span class="nb">AES-256</span></h4><p>New data first, then the old data with the longest secrecy. NIST does not ask for this move, and it is for data that has to stay secret for long.</p></div><div class="recipe"><h4>Start where the years are longest</h4><p>Backups and archives usually hold the oldest data and are usually forgotten.</p></div><h3>Move signatures and certificates</h3><div class="recipe"><h4>Shorten and automate certificates</h4><p>Certificates that renew on their own are what makes the next change cheap.</p></div><div class="recipe"><h4>Try <span class="nb">ML-DSA</span> in an internal authority</h4><p>It needs OpenSSL 3.5 or later. Measure the size of the handshake, the load and which devices refuse it.</p><pre dir="ltr"><code>openssl req -x509 -newkey ML-DSA-65 -keyout pilot.key -out pilot.crt -subj &quot;/CN=pilot&quot; -days 365</code></pre><p class="check">Check it with</p><pre dir="ltr"><code>openssl x509 -in pilot.crt -noout -text | grep &quot;Signature Algorithm&quot;</code></pre></div><div class="recipe"><h4>Public certificates</h4><p>Public authorities do not issue <span class="nb">ML-DSA</span> certificates that every browser accepts. Follow your authority, and do not wait for it with the internal ones.</p></div></section>
+<footer><p>The months of each step are a starting point and not a measurement: 1 for the inventory, 2 for what is weak, 3 for the key exchange, 3 for stored data and 6 for signatures, with 1 more where there are over 20 places. Put your own in the estate file. One system does one step at a time, and what is weak today waits for no supplier and no other system.</p></footer>
+</main>
+</body>
+</html>

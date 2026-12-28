@@ -5,6 +5,8 @@
 
 const TEXT = {
   // ------------------------------------------------------------ keystores
+  'Old keystore protection': 'حماية قديمة لمخزن المفاتيح',
+  'PKCS#12 with AES-256 and SHA-256': 'صيغة PKCS#12 مع AES-256 وSHA-256',
   'Convert it to PKCS#12 with keytool -importkeystore -deststoretype pkcs12. The old Java formats protect the private keys with SHA-1 or 3DES.': 'حوله إلى PKCS#12 بالأمر keytool -importkeystore -deststoretype pkcs12، فالصيغ القديمة في Java تحمي المفاتيح الخاصة بخوارزمية SHA-1 أو 3DES.',
   'Export it again with AES-256 and SHA-256, which OpenSSL 3 and keytool from Java 17 use on their own.': 'صدره من جديد بخوارزميتي AES-256 وSHA-256، وهما ما يستخدمه OpenSSL 3 وkeytool في Java 17 دون أي إعداد.',
   'Its certificates are missing from this inventory. Give the password in MIFTAH_STORE_PASSWORD, or list them another way.': 'شهاداته ناقصة من هذا الجرد، فضع كلمة مروره في MIFTAH_STORE_PASSWORD أو اجردها بطريقة أخرى.',

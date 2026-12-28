@@ -10,11 +10,62 @@ import { PALETTE } from './timeline.js';
 import { VERSION } from './version.js';
 import { STRINGS } from './i18n.js';
 import { WAVES, TARGET, targetFor } from './roadmap.js';
-import { THEME, SANS, MONO, severityColour, verdictText, readableOn } from './theme.js';
+import { THEME, SANS, SANS_AR, MONO, severityColour, verdictText, readableOn } from './theme.js';
 
 // The page judges by the Saudi standard with the file the command line uses, so the two
 // cannot say different things.
 const NCS2_SOURCE = fs.readFileSync(new URL('./ncs2.js', import.meta.url), 'utf8').replace(/^export /gm, '');
+
+// What a scan says is in English, and this gives it in Arabic, here as in the reports.
+const ARABIC_SOURCE = fs.readFileSync(new URL('./arabic.js', import.meta.url), 'utf8')
+  .replace(/^export default .*$/gm, '').replace(/^export /gm, '');
+
+// The words of the page itself. A key ending in _html holds markup of our own.
+export const UI = {
+  en: {
+    other: 'العربية', load: 'Load a scan', sample: 'Use the sample', save: 'Save report',
+    h1: 'Your cryptography against a quantum computer', drop: 'Drop a scan result here',
+    dropText_html: 'Run <code dir="ltr">miftah scan . --json scan.json</code> and drop the file on this page. Nothing is uploaded and nothing leaves this tab.',
+    paste: 'Paste a scan result', parse: 'Read the pasted scan', sample2: 'Use the sample instead',
+    demo: 'Demo data: the results shown here are hardcoded samples that only show how the tool works. Every brand, domain and organisation in them is fictional.',
+    shelf: 'Data must stay secret', shelfAfter: 'years', migration: 'Migration takes', migrationAfter: 'years', horizon: 'Quantum computer in', exposure: 'Exposure',
+    internet: 'Reachable from the internet', partner: 'Partner network', internal: 'Internal only', airgapped: 'Air-gapped',
+    tabInventory: 'Inventory', tabFindings: 'Findings', tabRoadmap: 'Roadmap', tabStandard: 'Saudi standard',
+    filter: 'Filter by algorithm, file or rule', filterLabel: 'Filter', levelLabel: 'Level of the standard',
+    noAsset: 'No asset matches the filter.', noFinding: 'No finding matches the filter.', nothing: 'Nothing here.',
+    svg: 'Years of migration and secrecy against the quantum computer', svgMigration: 'Migration', svgSecret: 'Must stay secret', svgExposed: 'Exposed', svgHorizon: 'Quantum computer', svgToday: 'Today',
+    asIs: 'Accepted as they are', aside: 'Named only in tests, comments, documents or lists, so not judged',
+    read_html: 'Each verdict has the section of the standard beside it, so it can be read against <a href="{page}">the text of the authority</a>.',
+    verdict: 'At this level NCS-2:2026 does not accept {refused} of the {total} things found, {open} need a decision or a second look, and {accepted} are accepted.',
+    exposedOne: 'year exposed', exposedMany: 'years exposed', marginOne: 'year of margin', marginMany: 'years of margin',
+    toSettle: 'to settle', notScan: '{name} is not a scan result. {why}', notJson: 'That is not valid JSON. {why}', notLike: 'That does not look like a scan result.'
+  },
+  ar: {
+    other: 'English', load: 'افتح ملف فحص', sample: 'جرب المثال', save: 'احفظ التقرير',
+    h1: 'تشفيرك أمام الحاسوب الكمي', drop: 'ضع نتيجة الفحص هنا',
+    dropText_html: 'شغل الأمر <code dir="ltr">miftah scan . --json scan.json</code> ثم ضع الملف في هذه الصفحة، ولا يرفع شيء ولا يخرج شيء من هذه النافذة.',
+    paste: 'ألصق نتيجة فحص', parse: 'اقرأ ما ألصقته', sample2: 'جرب المثال بدلا من ذلك',
+    demo: 'بيانات للعرض: النتائج هنا مثال ثابت يبين طريقة عمل الأداة، وكل علامة ونطاق وجهة فيه من الخيال.',
+    shelf: 'سنوات سرية البيانات', shelfAfter: '', migration: 'سنوات الانتقال', migrationAfter: '', horizon: 'الحاسوب الكمي في', exposure: 'من يصل إلى النظام',
+    internet: 'متصل بالإنترنت', partner: 'شبكة الشركاء', internal: 'داخلي فقط', airgapped: 'معزول عن الشبكات',
+    tabInventory: 'ما وجد من تشفير', tabFindings: 'المشكلات', tabRoadmap: 'خطة الانتقال', tabStandard: 'المعيار السعودي',
+    filter: 'ابحث باسم خوارزمية أو ملف', filterLabel: 'بحث', levelLabel: 'مستوى المعيار',
+    noAsset: 'لا يوجد ما يطابق البحث.', noFinding: 'لا توجد مشكلة تطابق البحث.', nothing: 'لا شيء هنا.',
+    svg: 'سنوات الانتقال والسرية أمام الحاسوب الكمي', svgMigration: 'الانتقال', svgSecret: 'مدة السرية', svgExposed: 'مكشوف', svgHorizon: 'الحاسوب الكمي', svgToday: 'اليوم',
+    asIs: 'المقبول كما هو', aside: 'ما ورد في الاختبارات أو التعليقات أو الوثائق أو القوائم وحدها ولم يحكم عليه',
+    read_html: 'بجانب كل حكم رقم البند، فيمكنك مراجعته في <a href="{page}">نص الهيئة</a>.',
+    verdict: 'عدد ما وجد {total}، ولا يقبل هذا المستوى من NCS-2:2026 منه {refused}، ويحتاج {open} إلى قرار أو مراجعة، ويقبل {accepted}.',
+    exposedOne: 'سنة تبقى فيها بياناتك مكشوفة', exposedMany: 'سنة تبقى فيها بياناتك مكشوفة', marginOne: 'سنة بقيت قبل أن تنكشف بياناتك', marginMany: 'سنة بقيت قبل أن تنكشف بياناتك',
+    toSettle: 'يحتاج إلى قرار', notScan: 'الملف {name} ليس نتيجة فحص. {why}', notJson: 'ما ألصقته ليس بصيغة JSON صحيحة. {why}', notLike: 'لا يبدو هذا نتيجة فحص.'
+  }
+};
+
+// The tables of the reports that the page uses too, so a column has one name everywhere
+const REPORT_KEYS = ['colAsset', 'colPrimitive', 'colClassical', 'colQuantum', 'colRisk', 'colUses', 'colTarget', 'colSeverity', 'colFinding', 'colLocation', 'colAdvice',
+  'colSection', 'colRequirement', 'colState', 'colFound', 'colVerdict', 'colUse', 'colInstead', 'readiness', 'needsMigration', 'assets', 'criticalHigh', 'peakRisk',
+  'moscaBreached', 'moscaClear', 'noItems', 'wave', 'standardRequirements', 'standardChanges', 'standardMissing', 'standardBegun',
+  'severity', 'quantum', 'classical', 'primitive', 'ncs', 'state', 'level', 'year', 'years'];
+const reportWords = (locale) => Object.fromEntries(REPORT_KEYS.map((key) => [key, STRINGS[locale][key]]));
 
 function escapeHtml(text) {
   return String(text ?? '')
@@ -31,8 +82,10 @@ export function buildConsole(scan = null, options = {}) {
   // The copy on the website links its name back to the home page.
   const brand = options.home ? ['a', ` href="${escapeHtml(options.home)}"`] : ['div', ''];
 
+  const locale = options.locale === 'ar' ? 'ar' : 'en';
+
   return `<!doctype html>
-<html lang="en" dir="ltr">
+<html lang="${locale}" dir="${STRINGS[locale].dir}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -48,53 +101,54 @@ export function buildConsole(scan = null, options = {}) {
       <span class="wordmark-ar" lang="ar" dir="rtl">مفتاح</span>
     </${brand[0]}>
     <div class="bar-actions">
-      <button type="button" id="load">Load a scan</button>
-      <button type="button" id="sample">Use the sample</button>
-      <button type="button" id="download" disabled>Save report</button>
+      <button type="button" id="language"></button>
+      <button type="button" id="load" data-t="load">Load a scan</button>
+      <button type="button" id="sample" data-t="sample">Use the sample</button>
+      <button type="button" id="download" data-t="save" disabled>Save report</button>
       <input type="file" id="file" accept="application/json,.json" hidden>
     </div>
   </header>
 
-  <h1>Your cryptography against a quantum computer</h1>
+  <h1 data-t="h1">Your cryptography against a quantum computer</h1>
 
   <section id="empty" class="dropzone">
-    <h2>Drop a scan result here</h2>
-    <p>Run <code>miftah scan . --json scan.json</code> and drop the file on this page. Nothing is uploaded and nothing leaves this tab.</p>
-    <textarea id="paste" rows="3" placeholder='{"target":"...","findings":[],"assets":[]}' aria-label="Paste a scan result"></textarea>
+    <h2 data-t="drop">Drop a scan result here</h2>
+    <p data-t="dropText_html">Run <code>miftah scan . --json scan.json</code> and drop the file on this page. Nothing is uploaded and nothing leaves this tab.</p>
+    <textarea id="paste" rows="3" placeholder='{"target":"...","findings":[],"assets":[]}' dir="ltr" data-t-label="paste" aria-label="Paste a scan result"></textarea>
     <div class="dropzone-actions">
-      <button type="button" id="parse">Read the pasted scan</button>
-      <button type="button" id="sample2">Use the sample instead</button>
+      <button type="button" id="parse" data-t="parse">Read the pasted scan</button>
+      <button type="button" id="sample2" data-t="sample2">Use the sample instead</button>
     </div>
   </section>
 
   <p id="error" class="error" role="alert" hidden></p>
 
   <div id="readout" hidden>
-    <p class="sample-note" id="sampleNote" role="note" hidden>Demo data: the results shown here are hardcoded samples that only show how the tool works. Every brand, domain and organisation in them is fictional.</p>
+    <p class="sample-note" id="sampleNote" data-t="demo" role="note" hidden>Demo data: the results shown here are hardcoded samples that only show how the tool works. Every brand, domain and organisation in them is fictional.</p>
     <p class="readout-number"><span class="huge" id="deficit">0</span> <span class="huge-unit" id="deficitUnit">years exposed</span></p>
     <p class="verdict" id="verdict"></p>
     <figure id="horizonFigure"></figure>
 
     <div class="controls">
       <label class="control">
-        <span class="control-name">Data must stay secret <b id="shelfOut">10</b> years</span>
+        <span class="control-name"><span data-t="shelf">Data must stay secret</span> <b id="shelfOut">10</b> <span data-t="shelfAfter">years</span></span>
         <input type="range" id="shelf" min="1" max="30" value="10">
       </label>
       <label class="control">
-        <span class="control-name">Migration takes <b id="migrationOut">5</b> years</span>
+        <span class="control-name"><span data-t="migration">Migration takes</span> <b id="migrationOut">5</b> <span data-t="migrationAfter">years</span></span>
         <input type="range" id="migration" min="1" max="15" value="5">
       </label>
       <label class="control">
-        <span class="control-name">Quantum computer in <b id="horizonOut">2033</b></span>
+        <span class="control-name"><span data-t="horizon">Quantum computer in</span> <b id="horizonOut">2033</b></span>
         <input type="range" id="horizon" min="2028" max="2045" value="2033">
       </label>
       <label class="control control-select">
-        <span class="control-name">Exposure</span>
+        <span class="control-name" data-t="exposure">Exposure</span>
         <select id="exposure">
-          <option value="internet" selected>Reachable from the internet</option>
-          <option value="partner">Partner network</option>
-          <option value="internal">Internal only</option>
-          <option value="airgapped">Air-gapped</option>
+          <option value="internet" data-t="internet" selected>Reachable from the internet</option>
+          <option value="partner" data-t="partner">Partner network</option>
+          <option value="internal" data-t="internal">Internal only</option>
+          <option value="airgapped" data-t="airgapped">Air-gapped</option>
         </select>
       </label>
     </div>
@@ -106,18 +160,18 @@ export function buildConsole(scan = null, options = {}) {
     <section class="figures" id="figures"></section>
 
     <nav class="tabs" role="tablist">
-      <button type="button" class="tab active" data-panel="inventory" role="tab" aria-selected="true">Inventory</button>
-      <button type="button" class="tab" data-panel="debt" role="tab" aria-selected="false">Findings</button>
-      <button type="button" class="tab" data-panel="roadmap" role="tab" aria-selected="false">Roadmap</button>
-      <button type="button" class="tab" data-panel="standard" role="tab" aria-selected="false">Saudi standard</button>
-      <input type="search" id="search" placeholder="Filter by algorithm, file or rule" aria-label="Filter">
+      <button type="button" class="tab active" data-panel="inventory" data-t="tabInventory" role="tab" aria-selected="true">Inventory</button>
+      <button type="button" class="tab" data-panel="debt" data-t="tabFindings" role="tab" aria-selected="false">Findings</button>
+      <button type="button" class="tab" data-panel="roadmap" data-t="tabRoadmap" role="tab" aria-selected="false">Roadmap</button>
+      <button type="button" class="tab" data-panel="standard" data-t="tabStandard" role="tab" aria-selected="false">Saudi standard</button>
+      <input type="search" id="search" data-t-placeholder="filter" data-t-label="filterLabel" placeholder="Filter by algorithm, file or rule" aria-label="Filter">
     </nav>
 
     <section id="inventory" class="panel" role="tabpanel"></section>
     <section id="debt" class="panel" role="tabpanel" hidden></section>
     <section id="roadmap" class="panel" role="tabpanel" hidden></section>
     <section id="standard" class="panel" role="tabpanel" hidden>
-      <div class="level" role="group" aria-label="Level of the standard">
+      <div class="level" role="group" data-t-label="levelLabel" aria-label="Level of the standard">
         <button type="button" data-level="moderate" aria-pressed="true">MODERATE</button>
         <button type="button" data-level="advanced" aria-pressed="false">ADVANCED</button>
       </div>
@@ -182,17 +236,34 @@ var VERDICT_COLOUR = ${JSON.stringify({
     resistant: verdictText('resistant'),
     unknown: verdictText('unknown')
   })};
-var PRIMITIVE = ${JSON.stringify(STRINGS.en.primitive)};
+var UI = ${JSON.stringify(UI)};
+var REPORT = ${JSON.stringify({ en: reportWords('en'), ar: reportWords('ar') })};
+var toArabic = (function () {
+${ARABIC_SOURCE}
+return arabic;
+})();
+
+function isArabic() { return state.lang === 'ar'; }
+function put(text, values) {
+  return String(text).replace(/\{(\w+)\}/g, function (all, name) { return values && values[name] !== undefined ? values[name] : all; });
+}
+function T(key, values) { return put(UI[state.lang][key], values); }
+function R(key) { return REPORT[state.lang][key]; }
+function word(table, key) { return R(table)[key] || key; }
+// What a scan or the standard says, in the language of the page
+function say(text) {
+  if (!isArabic() || text === undefined || text === null) return text;
+  var found = toArabic(text);
+  return found === null || found === undefined ? text : found;
+}
 
 var NCS = (function () {
 ${NCS2_SOURCE}
-return { against: against, page: NCS2.page.en };
+return { against: against, page: NCS2.page };
 })();
-var NCS_WORD = ${JSON.stringify(STRINGS.en.ncs)};
-var STATE_WORD = ${JSON.stringify(STRINGS.en.state)};
 var TONE = { unmet: 'broken', refused: 'broken', open: 'weakened', look: 'weakened', beside: 'weakened', case: 'weakened', met: 'resistant', accepted: 'resistant', none: 'unknown' };
 
-var state = { level: 'moderate', scan: null, profile: { shelfLife: 10, migrationYears: 5, crqcYear: 2033, exposure: 'internet' }, filter: '', panel: 'inventory' };
+var state = { lang: 'en', level: 'moderate', scan: null, profile: { shelfLife: 10, migrationYears: 5, crqcYear: 2033, exposure: 'internet' }, filter: '', panel: 'inventory' };
 
 function esc(text) {
   return String(text === undefined || text === null ? '' : text)
@@ -292,17 +363,19 @@ function horizonSvg(mosca) {
   var horizonYears = Math.max(0.1, mosca.yearsToHorizon);
   var span = Math.max(migration + shelf, horizonYears) * 1.08 + 0.8;
   var left = 16, right = width - 16, usable = right - left;
-  function x(years) { return left + (years / span) * usable; }
+  // Time runs from the side where the reading starts.
+  var rtl = isArabic(), edge = rtl ? right : left, side = rtl ? -1 : 1;
+  function x(years) { return rtl ? right - (years / span) * usable : left + (years / span) * usable; }
   function between(a, b) { var p = x(a), q = x(b); return { x: Math.min(p, q), w: Math.abs(q - p) }; }
   var barY = 64, barH = 56, axisY = barY + barH + 34;
   var secrecyEnd = migration + shelf;
   var splitAt = Math.min(Math.max(horizonYears, migration), secrecyEnd);
 
-  var svg = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + width + ' ' + height + '" width="100%" role="img" aria-label="Years of migration and secrecy against the quantum computer">'];
+  var svg = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + width + ' ' + height + '" width="100%" style="direction:ltr" role="img" aria-label="' + esc(T('svg')) + '">'];
   function text(v, tx, ty, size, fill, anchor, weight) {
     return '<text x="' + Number(tx).toFixed(1) + '" y="' + ty + '" font-size="' + size + '"'
       + (weight ? ' font-weight="' + weight + '"' : '') + ' fill="' + fill + '" text-anchor="'
-      + (anchor || 'start') + '" style="font-variant-numeric:tabular-nums">' + esc(v) + '</text>';
+      + (rtl ? { start: 'end', end: 'start', middle: 'middle' }[anchor || 'start'] : anchor || 'start') + '" style="font-variant-numeric:tabular-nums">' + esc(v) + '</text>';
   }
 
   svg.push('<line x1="' + left + '" y1="' + axisY + '" x2="' + right + '" y2="' + axisY + '" stroke="' + C.axis + '"/>');
@@ -314,30 +387,30 @@ function horizonSvg(mosca) {
     var tick = x(year - today);
     svg.push('<line x1="' + tick.toFixed(1) + '" y1="' + axisY + '" x2="' + tick.toFixed(1) + '" y2="' + (axisY + 5) + '" stroke="' + C.axis + '"/>');
     // the first year starts at the edge of the text and not outside it
-    var first = tick - left < 16;
-    svg.push(text(year, first ? left : tick, axisY + 22, 12, C.axisText, first ? 'start' : 'middle'));
+    var first = Math.abs(tick - edge) < 16;
+    svg.push(text(year, first ? edge : tick, axisY + 22, 12, C.axisText, first ? 'start' : 'middle'));
   }
 
   var mig = between(0, migration);
   svg.push('<rect x="' + mig.x.toFixed(1) + '" y="' + barY + '" width="' + mig.w.toFixed(1) + '" height="' + barH + '" fill="' + C.migration + '"/>');
-  if (mig.w > 24) svg.push(text((mig.w > 96 ? 'Migration ' : '') + migration, mig.x + mig.w / 2, barY + barH / 2 + 5, 14, C.onVault, 'middle', 500));
+  if (mig.w > 24) svg.push(text((mig.w > 96 ? T('svgMigration') + ' ' : '') + migration, mig.x + mig.w / 2, barY + barH / 2 + 5, 14, C.onVault, 'middle', 500));
 
   var safe = between(migration, splitAt);
   var labelled = false;
   if (safe.w > 0) {
     svg.push('<rect x="' + safe.x.toFixed(1) + '" y="' + barY + '" width="' + safe.w.toFixed(1) + '" height="' + barH + '" fill="' + C.secrecy + '"/>');
-    if (safe.w > 150) { svg.push(text('Must stay secret ' + shelf, safe.x + safe.w / 2, barY + barH / 2 + 5, 14, C.onVault, 'middle', 500)); labelled = true; }
+    if (safe.w > 150) { svg.push(text(T('svgSecret') + ' ' + shelf, safe.x + safe.w / 2, barY + barH / 2 + 5, 14, C.onVault, 'middle', 500)); labelled = true; }
   }
 
   if (mosca.deficit > 0 && secrecyEnd > splitAt) {
     var hot = between(splitAt, secrecyEnd);
     svg.push('<rect x="' + hot.x.toFixed(1) + '" y="' + barY + '" width="' + hot.w.toFixed(1) + '" height="' + barH + '" fill="' + C.exposed + '"/>');
-    var caption = 'Exposed ' + years(mosca.deficit);
+    var caption = T('svgExposed') + ' ' + years(mosca.deficit);
     if (hot.w > 140) {
       svg.push(text(caption, hot.x + hot.w / 2, barY + barH / 2 + 5, 14, C.vault, 'middle', 600));
       if (!labelled) {
         var whole = between(migration, secrecyEnd);
-        svg.push(text('Must stay secret ' + shelf, whole.x + whole.w / 2, barY + barH + 24, 13, C.axisText, 'middle'));
+        svg.push(text(T('svgSecret') + ' ' + shelf, whole.x + whole.w / 2, barY + barH + 24, 13, C.axisText, 'middle'));
         labelled = true;
       }
     } else {
@@ -347,20 +420,25 @@ function horizonSvg(mosca) {
 
   if (!labelled && shelf > 0) {
     var span2 = between(migration, secrecyEnd);
-    svg.push(text('Must stay secret ' + shelf, span2.x + span2.w / 2, barY + barH + 24, 13, C.axisText, 'middle'));
+    svg.push(text(T('svgSecret') + ' ' + shelf, span2.x + span2.w / 2, barY + barH + 24, 13, C.axisText, 'middle'));
   }
 
   var hx = x(horizonYears);
   svg.push('<line x1="' + hx.toFixed(1) + '" y1="' + (barY - 30) + '" x2="' + hx.toFixed(1) + '" y2="' + axisY + '" stroke="' + C.exposed + '" stroke-width="2"/>');
   svg.push('<circle cx="' + hx.toFixed(1) + '" cy="' + (barY - 30) + '" r="4" fill="' + C.exposed + '"/>');
-  var nearEnd = hx > width - 210;
-  svg.push(text('Quantum computer ' + mosca.crqcYear, hx + (nearEnd ? -10 : 10), barY - 26, 14, C.exposed, nearEnd ? 'end' : 'start', 600));
-  svg.push(text('Today', left, barY - 14, 12, C.axisText, 'start'));
+  var nearEnd = rtl ? hx < 210 : hx > width - 210;
+  svg.push(text(T('svgHorizon') + ' ' + mosca.crqcYear, hx + (nearEnd ? -10 : 10) * side, barY - 26, 14, C.exposed, nearEnd ? 'end' : 'start', 600));
+  svg.push(text(T('svgToday'), edge, barY - 14, 12, C.axisText, 'start'));
   svg.push('</svg>');
   return svg.join('');
 }
 
-function years(n) { return n + (n === 1 ? ' year' : ' years'); }
+function years(n) {
+  if (!isArabic()) return n + (n === 1 ? ' year' : ' years');
+  if (n === 1) return 'سنة واحدة';
+  if (n === 2) return 'سنتين';
+  return n + (n % 1 === 0 && n % 100 >= 3 && n % 100 <= 10 ? ' سنوات' : ' سنة');
+}
 
 // of is what the value is counted out of, for a score
 function figure(value, label, of, headline) {
@@ -373,7 +451,8 @@ function riskColour(score) {
 
 // AES-256-GCM is one word, so it does not break at its hyphens.
 function whole(text) {
-  return esc(text).replace(/[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+/g, '<span class="nb">$&</span>');
+  var html = esc(text).replace(/[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+/g, '<span class="nb">$&</span>');
+  return isArabic() && html && !/[\u0600-\u06ff]/.test(html) ? '<bdi dir="ltr">' + html + '</bdi>' : html;
 }
 
 function matches(text) {
@@ -381,49 +460,52 @@ function matches(text) {
   return String(text).toLowerCase().indexOf(state.filter) !== -1;
 }
 
+// A cell with the name of its column, which a phone shows before the value
+function th(key, name) { return '<td' + (name ? ' class="' + name + '"' : '') + ' data-th="' + esc(R(key)) + '">'; }
+function heads(keys) { return '<thead><tr>' + keys.map(function (key) { return '<th>' + esc(R(key)) + '</th>'; }).join('') + '</tr></thead>'; }
+
 function renderInventory(estate) {
   var scored = {};
   estate.assets.forEach(function (item) { scored[item.id] = item; });
   var rows = (state.scan.assets || []).filter(function (asset) {
-    return matches(asset.name + ' ' + asset.primitive + ' ' + (asset.replacement || ''));
+    return matches(asset.name + ' ' + asset.primitive + ' ' + (asset.replacement || '') + (isArabic() ? ' ' + say(asset.name) + ' ' + word('primitive', asset.primitive) : ''));
   }).map(function (asset) {
     var score = scored[asset.id] || { score: 0 };
     var verdict = VERDICT_COLOUR[asset.quantum] || VERDICT_COLOUR.unknown;
     return '<tr>'
-      + '<td class="line"><span class="asset-name">' + esc(asset.name) + '</span>' + (asset.note ? '<span class="asset-note">' + esc(asset.note) + '</span>' : '') + '</td>'
-      + '<td data-th="Primitive">' + esc(PRIMITIVE[asset.primitive] || asset.primitive) + '</td>'
-      + '<td data-th="Today">' + esc(asset.classical) + '</td>'
-      + '<td class="line" data-th="Against a quantum computer"><strong style="color:' + verdict + '">' + esc(asset.quantum) + '</strong></td>'
-      + '<td data-th="Risk"><span class="risk"><span class="risk-track"><span class="risk-fill" style="width:' + score.score + '%;background:' + riskColour(score.score) + '"></span></span><span class="risk-value">' + score.score + '</span></span></td>'
-      + '<td data-th="Uses">' + (asset.occurrences ? asset.occurrences.length : 0) + '</td>'
-      + '<td class="line" data-th="Replace with">' + whole(asset.replacement) + '</td>'
+      + '<td class="line"><span class="asset-name">' + whole(say(asset.name)) + '</span>' + (asset.note ? '<span class="asset-note">' + esc(say(asset.note)) + '</span>' : '') + '</td>'
+      + th('colPrimitive') + esc(word('primitive', asset.primitive)) + '</td>'
+      + th('colClassical') + esc(word('classical', asset.classical)) + '</td>'
+      + th('colQuantum', 'line') + '<strong style="color:' + verdict + '">' + esc(word('quantum', asset.quantum)) + '</strong></td>'
+      + th('colRisk') + '<span class="risk"><span class="risk-track"><span class="risk-fill" style="width:' + score.score + '%;background:' + riskColour(score.score) + '"></span></span><span class="risk-value">' + score.score + '</span></span></td>'
+      + th('colUses') + (asset.occurrences ? asset.occurrences.length : 0) + '</td>'
+      + th('colTarget', 'line') + whole(say(asset.replacement)) + '</td>'
       + '</tr>';
   });
-  if (!rows.length) return '<p class="empty">No asset matches the filter.</p>';
+  if (!rows.length) return '<p class="empty">' + T('noAsset') + '</p>';
   return '<table>'
     + '<colgroup><col class="c-asset"><col class="c-primitive"><col class="c-classical">'
     + '<col class="c-quantum"><col class="c-risk"><col class="c-uses"><col class="c-target"></colgroup>'
-    + '<thead><tr><th>Asset</th><th>Primitive</th><th>Today</th><th>Against a quantum computer</th>'
-    + '<th>Risk</th><th>Uses</th><th>Replace with</th></tr></thead>'
+    + heads(['colAsset', 'colPrimitive', 'colClassical', 'colQuantum', 'colRisk', 'colUses', 'colTarget'])
     + '<tbody>' + rows.join('') + '</tbody></table>';
 }
 
 function renderDebt() {
   var findings = (state.scan.findings || []).filter(function (finding) {
-    return finding.severity !== 'info' && matches(finding.title + ' ' + finding.file + ' ' + finding.rule);
+    return finding.severity !== 'info' && matches(finding.title + ' ' + finding.file + ' ' + finding.rule + (isArabic() ? ' ' + say(finding.title) : ''));
   }).sort(function (a, b) { return (SEVERITY_WEIGHT[b.severity] || 0) - (SEVERITY_WEIGHT[a.severity] || 0); });
-  if (!findings.length) return '<p class="empty">No finding matches the filter.</p>';
+  if (!findings.length) return '<p class="empty">' + T('noFinding') + '</p>';
   var rows = findings.slice(0, 400).map(function (finding) {
     var where = finding.line ? finding.file + ':' + finding.line : finding.file;
     return '<tr>'
-      + '<td><span class="chip" style="background:' + (SEVERITY_COLOUR[finding.severity] || SEVERITY_FALLBACK.bg) + ';color:' + (SEVERITY_TEXT[finding.severity] || SEVERITY_FALLBACK.fg) + '">' + esc(finding.severity) + '</span></td>'
-      + '<td><strong>' + esc(finding.title) + '</strong>' + (finding.detail ? '<span class="note">' + esc(finding.detail) + '</span>' : '') + '</td>'
-      + '<td class="line"><code>' + esc(where) + '</code></td>'
-      + '<td class="line">' + whole(finding.advice) + '</td>'
+      + '<td><span class="chip" style="background:' + (SEVERITY_COLOUR[finding.severity] || SEVERITY_FALLBACK.bg) + ';color:' + (SEVERITY_TEXT[finding.severity] || SEVERITY_FALLBACK.fg) + '">' + esc(word('severity', finding.severity)) + '</span></td>'
+      + '<td><strong>' + esc(say(finding.title)) + '</strong>' + (finding.detail ? '<span class="note">' + esc(say(finding.detail)) + '</span>' : '') + '</td>'
+      + '<td class="line"><code dir="ltr">' + esc(where) + '</code></td>'
+      + '<td class="line">' + whole(say(finding.advice)) + '</td>'
       + '</tr>';
   });
   return '<table><colgroup><col class="c-sev"><col class="c-what"><col class="c-where"><col class="c-adv"></colgroup>'
-    + '<thead><tr><th>Severity</th><th>Finding</th><th>Location</th><th>Advice</th></tr></thead><tbody>' + rows.join('') + '</tbody></table>';
+    + heads(['colSeverity', 'colFinding', 'colLocation', 'colAdvice']) + '<tbody>' + rows.join('') + '</tbody></table>';
 }
 
 function renderRoadmap(estate) {
@@ -439,14 +521,14 @@ function renderRoadmap(estate) {
     bucket.items.sort(function (a, b) { return b.score - a.score; });
     var body = bucket.items.length
       ? '<table><colgroup><col class="c-from"><col class="c-to"><col class="c-num"><col class="c-num"></colgroup>'
-        + '<thead><tr><th>Asset</th><th>Replace with</th><th>Risk</th><th>Uses</th></tr></thead><tbody>'
+        + heads(['colAsset', 'colTarget', 'colRisk', 'colUses']) + '<tbody>'
         + bucket.items.map(function (item) {
-            return '<tr><td class="line"><strong>' + esc(item.asset.name) + '</strong></td><td class="line" data-th="Replace with">' + whole(targetFor(item.asset)) + '</td><td data-th="Risk">' + item.score + '</td><td data-th="Uses">' + (item.asset.occurrences ? item.asset.occurrences.length : 0) + '</td></tr>';
+            return '<tr><td class="line"><strong>' + whole(say(item.asset.name)) + '</strong></td>' + th('colTarget', 'line') + whole(say(targetFor(item.asset))) + '</td>' + th('colRisk') + item.score + '</td>' + th('colUses') + (item.asset.occurrences ? item.asset.occurrences.length : 0) + '</td></tr>';
           }).join('')
         + '</tbody></table>'
-      : '<p class="empty">Nothing in this wave.</p>';
-    return '<section class="wave"><h3>Wave ' + bucket.wave.id + ': ' + esc(bucket.wave.name) + ' <span class="wave-window">' + esc(bucket.wave.window) + '</span></h3>'
-      + '<p class="wave-goal">' + esc(bucket.wave.goal) + '</p>' + body + '</section>';
+      : '<p class="empty">' + R('noItems') + '</p>';
+    return '<section class="wave"><h3>' + R('wave') + ' ' + bucket.wave.id + ': ' + esc(say(bucket.wave.name)) + ' <span class="wave-window">' + esc(say(bucket.wave.window)) + '</span></h3>'
+      + '<p class="wave-goal">' + esc(say(bucket.wave.goal)) + '</p>' + body + '</section>';
   }).join('');
 }
 
@@ -460,37 +542,36 @@ function renderStandard() {
   var open = counts.look + counts.beside + counts['case'];
   var requirements = result.requirements.map(function (item) {
     var found = item.missing
-      ? ${JSON.stringify(STRINGS.en.standardMissing)}
-      : item.id === 'pq' && item.state === 'open' ? ${JSON.stringify(STRINGS.en.standardBegun)}
-      : [['not accepted', item.refused], ['to settle', item.open], ['accepted', item.accepted]]
+      ? R('standardMissing')
+      : item.id === 'pq' && item.state === 'open' ? R('standardBegun')
+      : [[word('ncs', 'refused'), item.refused], [T('toSettle'), item.open], [word('ncs', 'accepted'), item.accepted]]
         .filter(function (part) { return part[1].length; })
-        .map(function (part) { return part[0] + ' ' + part[1].length; }).join(', ');
-    return '<tr><td data-th="Section">' + esc(item.at) + '</td><td class="line first"><strong>' + esc(item.name) + '</strong></td>'
-      + '<td data-th="State">' + toned(STATE_WORD[item.state], item.state) + '</td><td class="line">' + esc(found) + '</td></tr>';
+        .map(function (part) { return part[0] + ' ' + part[1].length; }).join(isArabic() ? '، ' : ', ');
+    return '<tr>' + th('colSection') + '<bdi dir="ltr">' + esc(item.at) + '</bdi></td><td class="line first"><strong>' + esc(say(item.name)) + '</strong></td>'
+      + th('colState') + toned(word('state', item.state), item.state) + '</td><td class="line">' + esc(found) + '</td></tr>';
   });
   var rows = result.rows.filter(function (row) {
     return row.verdict !== 'accepted' && matches(row.name + ' ' + row.places.join(' ') + ' ' + row.at);
   }).map(function (row) {
-    return '<tr><td>' + toned(NCS_WORD[row.verdict], row.verdict) + '</td>'
-      + '<td class="line first"><strong>' + whole(row.name) + '</strong><span class="note">' + esc(row.why.join(' ')) + '</span></td>'
-      + '<td data-th="Section">' + esc(row.at) + '</td>'
-      + '<td class="line">' + row.places.map(function (place) { return '<code>' + esc(place) + '</code>'; }).join(' ') + '</td>'
-      + '<td class="line" data-th="Accepted in its place">' + whole(row.instead) + '</td></tr>';
+    return '<tr><td>' + toned(word('ncs', row.verdict), row.verdict) + '</td>'
+      + '<td class="line first"><strong>' + whole(say(row.name)) + '</strong><span class="note">' + esc(say(row.why.join(' '))) + '</span></td>'
+      + th('colSection') + '<bdi dir="ltr">' + esc(row.at) + '</bdi></td>'
+      + '<td class="line">' + row.places.map(function (place) { return '<code dir="ltr">' + esc(place) + '</code>'; }).join(' ') + '</td>'
+      + th('colInstead', 'line') + whole(say(row.instead)) + '</td></tr>';
   });
   var accepted = result.rows.filter(function (row) { return row.verdict === 'accepted'; }).map(function (row) { return row.name; });
-  return '<p class="standard-verdict">At this level NCS-2:2026 does not accept ' + counts.refused + ' of the ' + result.total + ' things found, ' + open
-    + ' need a decision or a second look, and ' + counts.accepted + ' are accepted.</p>'
-    + '<h3>Each requirement that a scan can see</h3>'
+  return '<p class="standard-verdict">' + T('verdict', { refused: counts.refused, total: result.total, open: open, accepted: counts.accepted }) + '</p>'
+    + '<h3>' + R('standardRequirements') + '</h3>'
     + '<table class="by-requirement"><colgroup><col class="c-at"><col class="c-name"><col class="c-state"><col class="c-found"></colgroup>'
-    + '<thead><tr><th>Section</th><th>Requirement</th><th>State</th><th>What was found</th></tr></thead><tbody>' + requirements.join('') + '</tbody></table>'
-    + '<h3>What has to change, and what the level accepts in its place</h3>'
+    + heads(['colSection', 'colRequirement', 'colState', 'colFound']) + '<tbody>' + requirements.join('') + '</tbody></table>'
+    + '<h3>' + R('standardChanges') + '</h3>'
     + (rows.length
       ? '<table class="by-use"><colgroup><col class="c-verdict"><col class="c-use"><col class="c-at"><col class="c-where"><col class="c-instead"></colgroup>'
-        + '<thead><tr><th>Verdict</th><th>What was found</th><th>Section</th><th>Location</th><th>Accepted in its place</th></tr></thead><tbody>' + rows.join('') + '</tbody></table>'
-      : '<p class="empty">Nothing here.</p>')
-    + (accepted.length ? '<p>Accepted as they are: ' + whole(accepted.join(', ')) + '.</p>' : '')
-    + (result.aside.length ? '<p>Named only in tests, comments, documents or lists, so not judged: ' + whole(result.aside.join(', ')) + '.</p>' : '')
-    + '<p>Each verdict has the section of the standard beside it, so it can be read against <a href="' + NCS.page + '">the text of the authority</a>.</p>';
+        + heads(['colVerdict', 'colUse', 'colSection', 'colLocation', 'colInstead']) + '<tbody>' + rows.join('') + '</tbody></table>'
+      : '<p class="empty">' + T('nothing') + '</p>')
+    + (accepted.length ? '<p>' + T('asIs') + ': ' + whole(accepted.map(say).join(isArabic() ? '، ' : ', ')) + '.</p>' : '')
+    + (result.aside.length ? '<p>' + T('aside') + ': ' + whole(result.aside.map(say).join(isArabic() ? '، ' : ', ')) + '.</p>' : '')
+    + '<p>' + T('read_html', { page: NCS.page[state.lang] || NCS.page.en }) + '</p>';
 }
 
 function render() {
@@ -500,11 +581,11 @@ function render() {
 
   var severe = (state.scan.findings || []).filter(function (f) { return f.severity === 'critical' || f.severity === 'high'; }).length;
   document.getElementById('figures').innerHTML =
-    figure(estate.readiness, 'Post quantum readiness', 100, true)
-    + figure(estate.counts.needsMigration, 'Assets needing migration')
-    + figure(estate.counts.assets, 'Cryptographic assets')
-    + figure(severe, 'Critical and high findings')
-    + figure(estate.peakRisk, 'Highest asset risk', 100);
+    figure(estate.readiness, R('readiness'), 100, true)
+    + figure(estate.counts.needsMigration, R('needsMigration'))
+    + figure(estate.counts.assets, R('assets'))
+    + figure(severe, R('criticalHigh'))
+    + figure(estate.peakRisk, R('peakRisk'), 100);
 
   var mosca = estate.mosca;
   var deficit = document.getElementById('deficit');
@@ -512,19 +593,19 @@ function render() {
   if (mosca.deficit > 0) {
     deficit.textContent = mosca.deficit;
     deficit.className = 'huge';
-    unit.textContent = mosca.deficit === 1 ? 'year exposed' : 'years exposed';
+    unit.textContent = T(mosca.deficit === 1 ? 'exposedOne' : 'exposedMany');
   } else {
     deficit.textContent = Math.abs(mosca.deficit);
     deficit.className = 'huge clear';
-    unit.textContent = Math.abs(mosca.deficit) === 1 ? 'year of margin' : 'years of margin';
+    unit.textContent = T(Math.abs(mosca.deficit) === 1 ? 'marginOne' : 'marginMany');
   }
 
   document.getElementById('horizonFigure').innerHTML = horizonSvg(mosca);
   var verdict = document.getElementById('verdict');
   verdict.className = 'verdict ' + (estate.mosca.breached ? 'breached' : 'clear');
   verdict.textContent = estate.mosca.breached
-    ? 'Secrecy and migration together run ' + years(estate.mosca.deficit) + ' past the quantum computer, so traffic recorded today can be read while it still matters.'
-    : 'Secrecy and migration together end ' + years(Math.abs(estate.mosca.deficit)) + ' before the quantum computer is assumed to exist, and that margin shrinks every year the migration waits.';
+    ? put(R('moscaBreached'), { deficit: years(estate.mosca.deficit) })
+    : put(R('moscaClear'), { slack: years(Math.abs(estate.mosca.deficit)) });
 
   document.getElementById('inventory').innerHTML = renderInventory(estate);
   document.getElementById('debt').innerHTML = renderDebt();
@@ -532,7 +613,28 @@ function render() {
   document.getElementById('standardBody').innerHTML = renderStandard();
   Array.prototype.forEach.call(document.querySelectorAll('.level button'), function (button) {
     button.setAttribute('aria-pressed', String(button.getAttribute('data-level') === state.level));
+    button.textContent = word('level', button.getAttribute('data-level'));
   });
+}
+
+function speak(lang) {
+  state.lang = lang === 'ar' ? 'ar' : 'en';
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = isArabic() ? 'rtl' : 'ltr';
+  function each(name, act) {
+    Array.prototype.forEach.call(document.querySelectorAll('[' + name + ']'), function (item) { act(item, item.getAttribute(name)); });
+  }
+  each('data-t', function (item, key) {
+    if (/_html$/.test(key)) item.innerHTML = T(key);
+    else item.textContent = T(key);
+  });
+  each('data-t-label', function (item, key) { item.setAttribute('aria-label', T(key)); });
+  each('data-t-placeholder', function (item, key) { item.setAttribute('placeholder', T(key)); });
+  var button = document.getElementById('language');
+  button.textContent = T('other');
+  button.lang = isArabic() ? 'en' : 'ar';
+  document.getElementById('error').hidden = true;
+  render();
 }
 
 function showReport() {
@@ -544,7 +646,7 @@ function showReport() {
 
 function load(data, sample) {
   var scan = typeof data === 'string' ? JSON.parse(data) : data;
-  if (!scan || typeof scan !== 'object') throw new Error('That does not look like a scan result.');
+  if (!scan || typeof scan !== 'object') throw new Error(T('notLike'));
   if (!Array.isArray(scan.assets)) scan.assets = [];
   if (!Array.isArray(scan.findings)) scan.findings = [];
   state.scan = scan;
@@ -582,6 +684,8 @@ function bind() {
   exposure.addEventListener('change', sync);
   window.addEventListener('resize', function () { if (state.estate) document.getElementById('horizonFigure').innerHTML = horizonSvg(state.estate.mosca); });
 
+  document.getElementById('language').addEventListener('click', function () { speak(isArabic() ? 'en' : 'ar'); });
+
   document.getElementById('search').addEventListener('input', function (event) {
     state.filter = event.target.value.trim().toLowerCase();
     render();
@@ -612,7 +716,7 @@ function bind() {
   function read(chosen) {
     var reader = new FileReader();
     reader.onload = function () {
-      try { load(String(reader.result)); } catch (error) { fail(chosen.name + ' is not a scan result. ' + error.message); }
+      try { load(String(reader.result)); } catch (error) { fail(T('notScan', { name: chosen.name, why: error.message })); }
     };
     reader.readAsText(chosen);
   }
@@ -622,7 +726,7 @@ function bind() {
   });
 
   document.getElementById('parse').addEventListener('click', function () {
-    try { load(document.getElementById('paste').value); } catch (error) { fail('That is not valid JSON. ' + error.message); }
+    try { load(document.getElementById('paste').value); } catch (error) { fail(T('notJson', { why: error.message })); }
   });
 
   // One button is in the bar and one in the empty screen.
@@ -679,7 +783,9 @@ window.miftah = {
   moscaDeficit: moscaDeficit,
   sampleScan: sampleScan,
   state: state,
-  ready: function () { bind(); if (state.scan) render(); }
+  speak: speak,
+  // A link can ask for Arabic with #ar at its end.
+  ready: function () { bind(); speak(window.location.hash === '#ar' ? 'ar' : document.documentElement.lang); }
 };
 `;
 }
@@ -721,6 +827,11 @@ body {
   font-variant-ligatures: no-contextual;
   -webkit-font-smoothing: antialiased;
 }
+
+html[lang='ar'] body { font-family: ${SANS_AR}; line-height: 1.75; }
+html[lang='ar'] .vault h1 { line-height: 1.5; }
+html[lang='ar'] svg text { font-family: ${SANS_AR}; }
+html[lang='ar'] .wordmark-ar { order: -1; }
 
 :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
 
@@ -917,7 +1028,7 @@ select {
   cursor: pointer;
 }
 
-.tab:first-child { padding-left: 0; }
+.tab:first-child { padding-inline-start: 0; }
 
 .tab:hover { color: var(--ink); }
 .tab.active { color: var(--ink); border-bottom-color: var(--ink); font-weight: 600; }
@@ -926,7 +1037,7 @@ select {
   font-family: inherit;
   font-size: 15px;
   min-height: 40px;
-  margin-left: auto;
+  margin-inline-start: auto;
   margin-bottom: 8px;
   padding: 6px 12px;
   min-width: 280px;
@@ -939,16 +1050,17 @@ select {
 table { width: 100%; border-collapse: collapse; }
 
 th {
-  text-align: left;
+  text-align: start;
   font-size: 13px;
   font-weight: 600;
   color: var(--slate);
-  padding: 0 14px 10px 0;
+  padding-block: 0 10px;
+  padding-inline: 0 14px;
   vertical-align: bottom;
   border-bottom: 1px solid var(--paper-line);
 }
 
-td { padding: 14px 14px 14px 0; border-bottom: 1px solid var(--paper-line); vertical-align: top; }
+td { padding-block: 14px; padding-inline: 0 14px; border-bottom: 1px solid var(--paper-line); vertical-align: top; }
 
 tbody tr:hover { background: var(--paper-raised); }
 
@@ -963,7 +1075,7 @@ code { overflow-wrap: anywhere; }
 .risk { white-space: nowrap; }
 .risk-track { display: inline-block; vertical-align: middle; width: 56px; height: 6px; background: var(--paper-line); overflow: hidden; }
 .risk-fill { display: block; height: 6px; }
-.risk-value { display: inline-block; vertical-align: middle; margin-left: 8px; font-variant-numeric: tabular-nums; font-size: 13px; color: var(--slate); }
+.risk-value { display: inline-block; vertical-align: middle; margin-inline-start: 8px; font-variant-numeric: tabular-nums; font-size: 13px; color: var(--slate); }
 
 table { table-layout: fixed; }
 #inventory col.c-asset { width: 30%; }
@@ -1003,7 +1115,7 @@ table { table-layout: fixed; }
   border: 1px solid var(--slate);
   cursor: pointer;
 }
-.level button + button { border-left: 0; }
+.level button + button { border-inline-start: 0; }
 .level button[aria-pressed='true'] { background: var(--vault); border-color: var(--vault); color: var(--on-vault); }
 #standard h3 { font-size: 18px; font-weight: 600; margin: 30px 0 10px; }
 #standard p { max-width: 74ch; margin: 16px 0 0; }
@@ -1012,7 +1124,7 @@ table { table-layout: fixed; }
 
 .wave { margin-bottom: 34px; }
 .wave h3 { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
-.wave-window { margin-left: 8px; font-size: 14px; font-weight: 400; color: var(--slate); }
+.wave-window { margin-inline-start: 8px; font-size: 14px; font-weight: 400; color: var(--slate); }
 .wave-goal { color: var(--slate); margin: 0 0 14px; max-width: 68ch; }
 
 .panel h2 { font-size: 21px; font-weight: 600; margin: 0 0 6px; }

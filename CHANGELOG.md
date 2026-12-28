@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.13.0, 28 December 2026
+
+- `miftah plan` makes a dated plan from an estate file or a saved scan, around the number of teams, the months of a freeze, the date a supplier is ready, a system that waits for another and a system that cannot move. It says what is late and why, what one team more would change, and how each change is made and checked. As a page, a table in CSV or JSON.
+- `miftah progress` measures what was closed between two scans or more, by kind of work and by system, gives the date the rest is done at that pace, and names what is behind the plan of the first scan. A system that was not read never counts as done.
+- Arabic everywhere: `--lang ar` or `MIFTAH_LANG=ar` puts the screen in Arabic, the console has a button for it, and there is a guide and a README in Arabic.
+- `--fail-on` with a level it does not know stops the run. It used to pass, so a misspelt level let every build through. `--lang` with another language than `en` or `ar` stops too.
+- A plan is held against the dates of NIST IR 8547, final since October 2026, and of the NCSC in the United Kingdom.
+
 ## 0.12.0, 28 December 2026
 
 - `miftah estate` reads every system of an organisation as one. A file names the systems with their owner, their data, their years of secrecy and the date of the move, and each one is judged by its own numbers. Folders and saved scans can also be joined without a file.

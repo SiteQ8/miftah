@@ -1,0 +1,13 @@
+﻿No.,System,Owner,Supplier,Step,Starts,Ends,Months of work,Date set,What changes,First places,Why not sooner
+1,card-switch,Cards team,Example Cards Co,Complete the inventory,2027-01,2027-01,1,,card-switch.json is not there,,
+2,branch-gateway,,Example Networks,Complete the inventory,2027-01,2027-01,1,,the owner and the data are not named,,
+3,payments-api,Payments team,,Fix what is weak today,2027-02,2027-03,2,2028-06,3DES to AES-256-GCM; Old keystore protection to PKCS#12 with AES-256 and SHA-256,payments-api/Signer.java:13; payments-api/partners.jks:1,waited 1 month for a free team
+4,branch-gateway,,Example Networks,Fix what is weak today,2027-02,2027-03,2,,SSH configuration to rsa-sha2-512 and ssh-ed25519 host keys with sntrup761x25519-sha512 key exchange; SHA-1 to SHA-256 or SHA-384,branch-gateway/sshd_config:1; branch-gateway/sshd_config:3; branch-gateway/sshd_config:1,
+5,customer-portal,Digital channels,,Move the key exchange,2027-04,2027-06,3,2027-12,Curve25519 family to X25519MLKEM768 hybrid key exchange; ECDH to X25519MLKEM768 hybrid key exchange; RSA to ML-KEM-768,customer-portal/nginx.conf:5; customer-portal/nginx.conf:6; customer-portal/nginx.conf:6,waited 3 months for a free team
+6,branch-gateway,,Example Networks,Move the key exchange,2027-04,2027-06,3,,Curve25519 family to X25519MLKEM768 hybrid key exchange; DH 2048 to X25519MLKEM768 hybrid key exchange; RSA to ML-KEM-768,branch-gateway/sshd_config:1; branch-gateway/sshd_config:1; branch-gateway/sshd_config:3,
+7,payments-api,Payments team,,Move the key exchange,2027-07,2027-09,3,2028-06,RSA 2048 to ML-KEM-768,payments-api/Signer.java:10,waited 3 months for another system
+8,customer-portal,Digital channels,,Strengthen stored data,2027-07,2027-09,3,2027-12,AES-128 to AES-256,customer-portal/nginx.conf:6,
+9,branch-gateway,,Example Networks,Strengthen stored data,2027-10,2028-02,3,,AES-128 to AES-256,branch-gateway/sshd_config:2,waited 3 months for a free team
+10,records-archive,Records office,Example Archive Co,Move the key exchange,2028-03,2028-05,3,,RSA to ML-KEM-768; RSA 3072 to ML-KEM-768,records-archive/archive.py:3; records-archive/archive.py:7,waited 14 months for the supplier
+11,branch-gateway,,Example Networks,Move signatures and certificates,2028-03,2028-08,6,,Curve25519 family to ML-DSA-65,branch-gateway/sshd_config:3,
+12,payments-api,Payments team,,Move signatures and certificates,2028-09,2029-04,6,2028-06,RSA 2048 to ML-DSA-65,payments-api/partners.jks:1,waited 11 months for another system

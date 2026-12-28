@@ -2,6 +2,7 @@
 // tool itself, so they show what it really says. The front page, docs/index.html and
 // docs/ar/, is written by hand.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 import { scanTree } from '../src/scan.js';
@@ -10,6 +11,10 @@ import { assemble, toHtml, toMarkdown } from '../src/report.js';
 import { toRegister } from '../src/register.js';
 import { parseEstate, scanEstate, summariseEstate } from '../src/estate.js';
 import { toBrief } from '../src/brief.js';
+import { buildPlan } from '../src/plan.js';
+import { measureProgress } from '../src/progress.js';
+import { planToHtml, planToCsv, progressToHtml } from '../src/pages.js';
+import { guideAr } from './guide-ar.mjs';
 import { buildCbom } from '../src/cbom.js';
 import { VERSION } from '../src/index.js';
 
@@ -38,23 +43,46 @@ for (const locale of ['en', 'ar']) {
 
 const estateFile = path.join(ROOT, 'examples', 'estate', 'estate.json');
 const estate = parseEstate(fs.readFileSync(estateFile, 'utf8'));
-const summary = summariseEstate(await scanEstate(estate, { base: path.dirname(estateFile) }), { ...profile, ...estate.profile });
-for (const locale of ['en', 'ar']) fs.writeFileSync(path.join(DOCS, `sample-brief-${locale}.html`), toBrief(summary, locale));
+const estateProfile = { ...profile, ...estate.profile };
+const estateScan = await scanEstate(estate, { base: path.dirname(estateFile) });
+const summary = summariseEstate(estateScan, estateProfile);
+const plan = buildPlan(estateScan, { profile: estateProfile });
+
+// The same invented bank eight months later: one system is done, one is under way, and
+// nobody could read the archive.
+const later = fs.mkdtempSync(path.join(os.tmpdir(), 'miftah-docs-'));
+fs.cpSync(path.dirname(estateFile), later, { recursive: true });
+fs.writeFileSync(path.join(later, 'branch-gateway', 'sshd_config'), 'KexAlgorithms mlkem768x25519-sha256\nCiphers aes256-gcm@openssh.com\nHostKeyAlgorithms ssh-ed25519\n');
+fs.rmSync(path.join(later, 'payments-api', 'partners.jks'));
+fs.rmSync(path.join(later, 'records-archive'), { recursive: true });
+const laterScan = await scanEstate(estate, { base: later });
+fs.rmSync(later, { recursive: true });
+estateScan.startedAt = '2027-01-10T08:00:00.000Z';
+laterScan.startedAt = '2027-09-12T08:00:00.000Z';
+const progress = measureProgress([estateScan, laterScan], { profile: estateProfile });
+
+for (const locale of ['en', 'ar']) {
+  fs.writeFileSync(path.join(DOCS, `sample-brief-${locale}.html`), toBrief(summary, locale));
+  fs.writeFileSync(path.join(DOCS, `sample-plan-${locale}.html`), planToHtml(plan, locale));
+  fs.writeFileSync(path.join(DOCS, `sample-plan-${locale}.csv`), planToCsv(plan, locale));
+  fs.writeFileSync(path.join(DOCS, `sample-progress-${locale}.html`), progressToHtml(progress, locale));
+}
 
 // ------------------------------------------------------- the frame of a page
 const esc = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 // One command may take a second line on a phone, but not in the middle of an option.
+let copyWord = 'Copy';
 const oneLine = (code) => esc(code).replace(/--[a-z-]+(?: [^\s-]\S*)?/g, '<span class="nb">$&</span>');
-const snippet = (code) => `<div class="snippet${code.includes('\n') ? '' : ' one'}"><pre>${code.includes('\n') ? esc(code) : oneLine(code)}</pre><button class="copy" type="button">Copy</button></div>`;
+const snippet = (code) => `<div class="snippet${code.includes('\n') ? '' : ' one'}"><pre>${code.includes('\n') ? esc(code) : oneLine(code)}</pre><button class="copy" type="button">${copyWord}</button></div>`;
 
 const STYLE = fs.readFileSync(path.join(import.meta.dirname, 'site.css'), 'utf8');
 
-const COPY = `document.querySelectorAll('.copy').forEach(function (button) {
+const COPY = (copy, copied) => `document.querySelectorAll('.copy').forEach(function (button) {
   button.addEventListener('click', function () {
     var code = button.parentNode.querySelector('pre').textContent;
     var done = function () {
-      button.textContent = 'Copied';
-      setTimeout(function () { button.textContent = 'Copy'; }, 1600);
+      button.textContent = '${copied}';
+      setTimeout(function () { button.textContent = '${copy}'; }, 1600);
     };
     if (navigator.clipboard) { navigator.clipboard.writeText(code).then(done); return; }
     var area = document.createElement('textarea');
@@ -65,9 +93,15 @@ const COPY = `document.querySelectorAll('.copy').forEach(function (button) {
   });
 });`;
 
-function write(name, { title, description, heading, lead, main, script = '' }) {
+const FRAME = {
+  en: { dir: 'ltr', up: '', brand: 'Miftah', home: './', how: 'How it works', console: 'Console', hash: '', sample: 'Sample report', other: 'العربية', otherHref: 'ar/start.html', otherLang: 'ar', by: 'by', me: 'Ali AlEnezi', licence: 'MIT licence', copy: ['Copy', 'Copied'] },
+  ar: { dir: 'rtl', up: '../', brand: 'مفتاح', home: './', how: 'شرحها', console: 'لوحة النتائج', hash: '#ar', sample: 'مثال للتقرير', other: 'English', otherHref: '../start.html', otherLang: 'en', by: 'من عمل', me: 'علي العنزي', licence: 'رخصة MIT', copy: ['انسخ', 'نسخ'] }
+};
+
+function write(name, { title, description, heading, lead, main, script = '', locale = 'en' }) {
+  const F = FRAME[locale];
   const html = `<!doctype html>
-<html lang="en">
+<html lang="${locale}" dir="${F.dir}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -75,22 +109,24 @@ function write(name, { title, description, heading, lead, main, script = '' }) {
 <meta name="description" content="${description}">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
-<meta property="og:image" content="https://siteq8.github.io/miftah/share-en.jpg">
+<meta property="og:image" content="https://siteq8.github.io/miftah/share-${locale}.jpg">
+<link rel="alternate" hreflang="${F.otherLang}" href="${F.otherHref}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" type="image/svg+xml" href="mark.svg">
+<link rel="icon" type="image/svg+xml" href="${F.up}mark.svg">
 <style>
-${STYLE}</style>
+${STYLE.replace(/url\('fonts\//g, `url('${F.up}fonts/`)}</style>
 </head>
 <body>
 
 <header class="inner">
   <nav>
-    <a class="brand" href="./">Miftah</a>
-    <a href="./">How it works</a>
-    <a href="console.html">Console</a>
-    <a href="sample-report-en.html">Sample report</a>
+    <a class="brand" href="${F.home}">${F.brand}</a>
+    <a href="${F.home}">${F.how}</a>
+    <a href="${F.up}console.html${F.hash}">${F.console}</a>
+    <a href="${F.up}sample-report-${locale}.html">${F.sample}</a>
     <a href="https://github.com/SiteQ8/miftah">GitHub</a>
+    <a href="${F.otherHref}" lang="${F.otherLang}" hreflang="${F.otherLang}">${F.other}</a>
   </nav>
   <div class="top">
     <h1>${heading}</h1>
@@ -104,13 +140,13 @@ ${main}
 
 <footer>
   <div class="inner">
-    <span>Miftah ${VERSION}, by <a href="https://github.com/SiteQ8">Ali AlEnezi</a></span>
-    <span>MIT licence</span>
+    <span>${F.brand} <bdi>${VERSION}</bdi>${locale === 'ar' ? '،' : ','} ${F.by} <a href="https://github.com/SiteQ8">${F.me}</a></span>
+    <span>${F.licence}</span>
   </div>
 </footer>
 
 <script>
-${COPY}
+${COPY(...F.copy)}
 ${script}</script>
 </body>
 </html>
@@ -130,6 +166,18 @@ const step = (number, title, body) => `<section class="step" id="step-${number}"
 ${body}
   </div>
 </section>`;
+
+const TABS = `
+var tabs = document.querySelectorAll('.tabs button');
+tabs.forEach(function (tab) {
+  tab.addEventListener('click', function () {
+    tabs.forEach(function (other) {
+      other.setAttribute('aria-selected', String(other === tab));
+      document.getElementById(other.getAttribute('aria-controls')).hidden = other !== tab;
+    });
+  });
+});
+`;
 
 const start = write('start.html', {
   title: 'Run Miftah on your repository',
@@ -184,6 +232,22 @@ ${step(4, 'Set your own numbers', `    <p>The defaults are ten years of secrecy,
   <p>Look at <a href="sample-brief-en.html">a sample of the brief</a> or at <a href="https://github.com/SiteQ8/miftah/tree/main/examples/estate">the file behind it</a>.</p>
 </section>
 
+<section id="plan">
+  <h2>Plan the move around what you cannot change</h2>
+  <p>Add to the same file the number of teams, the months when nothing may change, the month a supplier is ready, the system that waits for another and the one that cannot move at all.</p>
+  ${snippet('miftah plan estate.json --html plan.html --csv plan.csv')}
+  <p>The plan says what to start with, each step with its months, what changes in it and why it does not come sooner, what will miss its date, what another team would change, and how each change is made and checked. The table opens in the tool where your team follows its work.</p>
+  <p>Look at <a href="sample-plan-en.html">a sample of the plan</a>.</p>
+</section>
+
+<section id="progress">
+  <h2>Measure what was done</h2>
+  <p>Keep each scan with <code>--json</code>, then give two of them or more.</p>
+  ${snippet('miftah progress january.json june.json --html progress.html')}
+  <p>It says what was closed and what is left in each system, when the rest is done at this pace, and what is behind the plan as it stood at the first scan. A system that nobody read this time does not count as done. <code class="nb">--fail-on behind</code> fails when the work is behind the plan.</p>
+  <p>Look at <a href="sample-progress-en.html">a sample of the progress</a>.</p>
+</section>
+
 <section id="ncs2">
   <h2>Judge it by the Saudi standard</h2>
   <p>The National Cybersecurity Authority of Saudi Arabia published NCS-2:2026 in December 2026, with two levels. An entity picks its level by the nature and the sensitivity of its data.</p>
@@ -218,18 +282,11 @@ ${step(4, 'Set your own numbers', `    <p>The defaults are ten years of secrecy,
     </div>
   </div>
 </section>`,
-  script: `
-var tabs = document.querySelectorAll('.tabs button');
-tabs.forEach(function (tab) {
-  tab.addEventListener('click', function () {
-    tabs.forEach(function (other) {
-      other.setAttribute('aria-selected', String(other === tab));
-      document.getElementById(other.getAttribute('aria-controls')).hidden = other !== tab;
-    });
-  });
+  script: TABS
 });
-`
-});
+
+copyWord = 'انسخ';
+write(path.join('ar', 'start.html'), { ...guideAr({ snippet, step, ci }), locale: 'ar', script: TABS });
 
 fs.writeFileSync(path.join(DOCS, '.nojekyll'), '');
 console.log(`docs written: start ${start}, console ${fs.statSync(path.join(DOCS, 'console.html')).size} bytes`);

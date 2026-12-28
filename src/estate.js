@@ -19,14 +19,19 @@ import { buildRoadmap } from './roadmap.js';
 const EXPOSURES = ['internet', 'partner', 'internal', 'airgapped'];
 const SYSTEM_KEYS = [
   'name', 'path', 'scan', 'certs', 'endpoints', 'ssh', 'exclude',
-  'owner', 'data', 'critical', 'supplier', 'due', 'shelfLife', 'migrationYears', 'exposure'
+  'owner', 'data', 'critical', 'supplier', 'due', 'shelfLife', 'migrationYears', 'exposure',
+  'after', 'vendorReady', 'freeze', 'blocked', 'months'
 ];
-const ESTATE_KEYS = ['_comment', 'organisation', 'profile', 'systems', 'vendors'];
+// The five kinds of work of a plan, in the order they are done in one system
+export const WORK = ['find', 'weak', 'keys', 'rest', 'signatures'];
+const ESTATE_KEYS = ['_comment', 'organisation', 'profile', 'systems', 'vendors', 'plan'];
+const PLAN_KEYS = ['start', 'teams', 'freeze', 'months'];
 const PROFILE_KEYS = ['shelfLife', 'migrationYears', 'crqcYear', 'exposure'];
 
 // Probes at the same time, so a hundred endpoints do not take an hour.
 const AT_ONCE = 8;
 
+const isMonth = (text) => typeof text === 'string' && /^\d{4}-(?:0[1-9]|1[0-2])$/.test(text);
 const isDate = (text) => /^\d{4}-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\d|3[01]))?$/.test(text);
 
 // Reads the estate file and refuses one with a mistake in it. A misspelt key that is
@@ -43,6 +48,7 @@ export function parseEstate(text, source = 'the estate file') {
   for (const key of Object.keys(raw)) if (!ESTATE_KEYS.includes(key)) errors.push(`unknown key ${key}`);
 
   const profile = checkProfile(raw.profile || {}, 'profile', errors);
+  const plan = checkPlan(raw.plan || {}, errors);
   const names = new Set();
   const systems = [];
   if (!Array.isArray(raw.systems) || !raw.systems.length) errors.push('systems has to be a list with at least one system');
@@ -65,11 +71,72 @@ export function parseEstate(text, source = 'the estate file') {
     }
     if (item.critical !== undefined && typeof item.critical !== 'boolean') errors.push(`${label}: critical has to be true or false`);
     if (typeof item.due === 'string' && !isDate(item.due)) errors.push(`${label}: due has to be a month such as 2028-06`);
+    if (item.after !== undefined && !(Array.isArray(item.after) && item.after.every((one) => typeof one === 'string'))) errors.push(`${label}: after has to be a list of system names`);
+    if (item.vendorReady !== undefined && !isMonth(item.vendorReady)) errors.push(`${label}: vendorReady has to be a month such as 2028-06`);
+    if (item.blocked !== undefined && (typeof item.blocked !== 'string' || !item.blocked.trim())) errors.push(`${label}: blocked has to say why, in text`);
+    checkFreeze(item.freeze, label, errors);
+    checkMonths(item.months, label, errors);
     checkProfile(item, label, errors);
     systems.push({ ...item });
   }
+  checkOrder(systems, errors);
   if (errors.length) throw new Error(`${source} needs fixing:\n${errors.map((line) => `  ${line}`).join('\n')}`);
-  return { organisation: raw.organisation || '', profile, systems, vendors: raw.vendors || null };
+  return { organisation: raw.organisation || '', profile, systems, vendors: raw.vendors || null, plan };
+}
+
+function checkFreeze(list, label, errors) {
+  if (list === undefined) return;
+  const right = Array.isArray(list) && list.every((span) => {
+    const [from, to, more] = String(span).split('/');
+    return more === undefined && isMonth(from) && (to === undefined || (isMonth(to) && to >= from));
+  });
+  if (!right) errors.push(`${label}: freeze has to be a list of months such as 2027-11/2028-01`);
+}
+
+function checkMonths(months, label, errors) {
+  if (months === undefined) return;
+  if (!months || typeof months !== 'object' || Array.isArray(months)) {
+    errors.push(`${label}: months has to be an object such as {"keys": 4}`);
+    return;
+  }
+  for (const [kind, n] of Object.entries(months)) {
+    if (!WORK.includes(kind)) errors.push(`${label}: months knows ${WORK.join(', ')} and not ${kind}`);
+    else if (!Number.isInteger(n) || n < 1 || n > 60) errors.push(`${label}: months.${kind} has to be a whole number from 1 to 60`);
+  }
+}
+
+function checkPlan(raw, errors) {
+  if (typeof raw !== 'object' || Array.isArray(raw)) {
+    errors.push('plan has to be an object');
+    return {};
+  }
+  for (const key of Object.keys(raw)) if (!PLAN_KEYS.includes(key)) errors.push(`plan: unknown key ${key}`);
+  if (raw.start !== undefined && !isMonth(raw.start)) errors.push('plan: start has to be a month such as 2027-01');
+  if (raw.teams !== undefined && (!Number.isInteger(raw.teams) || raw.teams < 1 || raw.teams > 100)) errors.push('plan: teams has to be a whole number from 1 to 100');
+  checkFreeze(raw.freeze, 'plan', errors);
+  checkMonths(raw.months, 'plan', errors);
+  return { ...raw };
+}
+
+// A system can wait for another, and two that wait for each other would never start.
+function checkOrder(systems, errors) {
+  const by = new Map(systems.map((system) => [system.name, system]));
+  const list = (system) => (Array.isArray(system.after) ? system.after : []);
+  for (const system of systems) {
+    for (const name of list(system)) if (!by.has(name)) errors.push(`system ${system.name}: after names ${name}, which is not in the file`);
+  }
+  const done = new Set();
+  const walk = (name, path) => {
+    if (path.includes(name)) {
+      errors.push(`these systems wait for each other: ${[...path.slice(path.indexOf(name)), name].join(', ')}`);
+      return true;
+    }
+    if (done.has(name) || !by.has(name)) return false;
+    const found = list(by.get(name)).some((next) => walk(next, [...path, name]));
+    done.add(name);
+    return found;
+  };
+  systems.some((system) => walk(system.name, []));
 }
 
 function checkProfile(raw, label, errors) {
@@ -98,7 +165,7 @@ export function estateFromPaths(paths) {
     names.add(name);
     return /\.json$/i.test(target) ? { name, scan: target } : { name, path: target };
   });
-  return { organisation: '', profile: {}, systems, vendors: null };
+  return { organisation: '', profile: {}, systems, vendors: null, plan: {} };
 }
 
 async function pool(jobs) {
@@ -240,7 +307,7 @@ export function mergeScans(estate, parts, started = Date.now()) {
     // A practice counts for the estate when every system has it.
     signals: Object.fromEntries(['ci', 'ciCryptoInventory', 'baseline', 'codeowners', 'securityPolicy'].map((key) => [key, signals.every((one) => one[key] === true)])),
     assets: inventory(merged.findings),
-    estate: { organisation: estate.organisation, profile: estate.profile, systems }
+    estate: { organisation: estate.organisation, profile: estate.profile, plan: estate.plan || {}, systems }
   };
 }
 
@@ -254,7 +321,7 @@ const KEEPS_SECRET = new Set([...KEY_EXCHANGE, 'pke', 'block-cipher', 'stream-ci
 // Recording today to read later works on what keeps data secret. A broken signature or
 // hash is a problem of its own, and it does not open yesterday's traffic. A certificate
 // proves a name, and a library is not in use for being installed.
-function opensTraffic(finding) {
+export function opensTraffic(finding) {
   if (finding.quantum !== 'broken' || /^MFT-[XD]/.test(finding.rule)) return false;
   if (/^MFT-(?:T012|S010|S014)$/.test(finding.rule)) return true;
   if (/^(?:X|Curve)\d+$/.test(finding.exact || '')) return true;

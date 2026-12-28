@@ -26,6 +26,8 @@ npx github:SiteQ8/miftah <command>
 | Will the next migration be cheap | `miftah checklist <scan.json>` |
 | Give me something to hand over | `miftah scan <path> --html report.html` |
 | Where does the whole organisation stand | `miftah estate estate.json --brief brief.html` |
+| What do we change, in what order and by when | `miftah plan estate.json --html plan.html --csv plan.csv` |
+| Are we making progress | `miftah progress january.json june.json --html progress.html` |
 | What do we show a CORF assessor | the same brief, its last table |
 | Do we meet the Saudi standard | `miftah scan <path> --standard ncs2 --level moderate --html report.html` |
 | A register of our cryptographic assets | `miftah scan <path> --register assets.csv` |
@@ -62,6 +64,10 @@ Medical records, legal archives and state secrets justify a long shelf life. A s
 `miftah estate estate.json` reads many systems as one. `examples/estate/estate.json` shows the file. Ask who owns each system, what data it holds, how long that must stay secret and when the move is due, and leave a key out when nobody knows, since the brief then lists it as a decision. Never fill an owner or a date with a guess.
 
 Say what was not seen before saying how the estate stands. The CORF table lists evidence and never a verdict of compliance.
+
+Before a plan, ask what cannot be changed: how many teams, the months of a freeze, when each supplier is ready, which system waits for which. The months of work are defaults, so say so and ask for theirs. When you report progress, name the systems that were not read.
+
+`--lang ar` for Arabic.
 
 ## The Saudi standard
 
