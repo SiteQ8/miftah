@@ -85,6 +85,8 @@ test('the Arabic README keeps its commands from left to right and its sentences 
   const text = fs.readFileSync(path.join(DOCS, '..', 'README.ar.md'), 'utf8');
   const fences = text.match(/^```\w+$/gm).length;
   assert.equal(text.match(/<div dir="ltr">\n\n```\w+$/gm)?.length, fences, 'a block of commands follows the direction of the page');
+  // GitHub turns a block to the script of its first letter, whatever stands around it.
+  for (const [, inside] of text.matchAll(/^```\w+\n(.*?)^```$/gms)) assert.match(inside.match(/[a-z\u0600-\u06ff]/i)[0], /[a-z]/i, inside.slice(0, 80));
   const prose = text.replace(/^```\w+\n.*?^```$/gms, '').replace(/<code[^>]*>.*?<\/code>|`[^`]*`/g, 'x').replace(/\]\([^)]*\)/g, ']');
   for (const line of prose.split('\n').filter((one) => /[\u0600-\u06ff]/.test(one))) {
     assert.ok(!/[\u0600-\u06ff\]]\.\s+\S/.test(line.replace(/<[^>]+>/g, '')), line);

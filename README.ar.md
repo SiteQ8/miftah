@@ -46,13 +46,21 @@ miftah goals estate.json --lang ar --write goals.json
 
 **أين التشفير عندنا؟** يقرأ مفتاح الشيفرة والإعدادات والمكتبات والشهادات ومخازن المفاتيح والخوادم التي تسميها، ومع كل خوارزمية عدد مواضعها وحالها اليوم وأمام الحاسوب الكمي وما يحل محلها.
 
+هذا الأمر لمشروع واحد:
+
 <div dir="ltr">
 
 ```bash
-# مشروع واحد
 miftah scan . --lang ar
+```
 
-# الجهة كلها
+</div>
+
+وهذا للجهة كلها:
+
+<div dir="ltr">
+
+```bash
 miftah estate estate.json --lang ar
 ```
 
@@ -105,13 +113,21 @@ miftah plan estate.json --lang ar --html plan.html --csv plan.csv
 
 **هل نتقدم، وكيف نمنع عودة الضعيف؟** أمر واحد يفحص كل الأنظمة من جديد، ويضيف النتيجة إلى السجل، ويقيس الأهداف بالمقارنة معه، ويستطيع أن يعمل كل يوم أحد وأن يوقف البناء إذا تأخر هدف أو أضيف شيء ضعيف.
 
+يقيس هذا الأمر الأهداف من جديد، ويفشل إذا فات موعد أحدها:
+
 <div dir="ltr">
 
 ```bash
-# قياس الأهداف من جديد
 miftah govern estate.json --lang ar --fail-on late
+```
 
-# إيقاف البناء عند الجديد وحده، وترك ما كان قبله
+</div>
+
+ويوقف هذا الأمر البناء إذا ظهر ضعف جديد، ويترك ما كان قبله:
+
+<div dir="ltr">
+
+```bash
 miftah scan . --baseline .miftah-baseline.json --fail-on high
 ```
 
@@ -164,16 +180,31 @@ miftah scan . --baseline .miftah-baseline.json --fail-on high
 
 </div>
 
+ويقترح هذا الأمر أهدافا من الفحص، ولكل هدف شهر تستطيع الخطة أن تلتزم به:
+
 <div dir="ltr">
 
 ```bash
-# أهداف يقترحها الفحص، ولكل هدف شهر تستطيع الخطة أن تلتزم به
 miftah goals estate.json --lang ar --write goals.json
+```
 
-# ما تحقق من كل هدف، وما بقي مفتوحا فيه
+</div>
+
+ثم يبين هذا الأمر ما تحقق من كل هدف وما بقي مفتوحا فيه:
+
+<div dir="ltr">
+
+```bash
 miftah goals estate.json --lang ar --goals goals.json --html goals.html
+```
 
-# كل الأهداف والسياسات ومن يطلبها
+</div>
+
+وهذا يسرد كل الأهداف والسياسات ومن يطلبها:
+
+<div dir="ltr">
+
+```bash
 miftah goals list --lang ar
 ```
 
