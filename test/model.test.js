@@ -347,18 +347,19 @@ test('the horizon strip marks the exposed window only when there is one', () => 
   const clear = horizonStrip(moscaDeficit({ shelfLife: 1, migrationYears: 1, crqcYear: 2050 }, NOW));
   assert.ok(breached.includes('Exposed'));
   assert.ok(!clear.includes('Exposed'));
-  // The exposure is part of the bar rather than a wash laid over it, so the
-  // alarm colour must appear as a filled rect and only when there is exposure.
-  assert.ok(new RegExp(`<rect[^>]+fill="${THEME.alarm}"`).test(breached));
-  assert.ok(!clear.includes(THEME.alarm));
+  // The exposure is part of the bar rather than a wash laid over it, so its
+  // colour must appear as a filled rect and only when there is exposure.
+  assert.ok(new RegExp(`<rect[^>]+fill="${THEME.signal}"`).test(breached));
+  assert.ok(!clear.includes(THEME.signal));
 });
 
 test('the horizon strip has a dark variant for the readout band', () => {
   const mosca = moscaDeficit(DEFAULT_PROFILE, NOW);
   const dark = horizonStrip(mosca, { theme: 'dark' });
   const light = horizonStrip(mosca, { theme: 'light' });
-  assert.ok(dark.includes(THEME.signal), 'the dark strip should signal exposure in amber');
-  assert.ok(light.includes(THEME.alarm), 'the light strip should signal exposure in red');
+  // Exposed years are amber everywhere, and what stands around them follows the surface.
+  for (const strip of [dark, light]) assert.ok(strip.includes(THEME.signal), 'the strip should show exposure in amber');
+  assert.ok(light.includes(THEME.ink) && !dark.includes(THEME.ink + '"/>'), 'the light strip draws its horizon in ink');
   assert.notEqual(dark, light);
 });
 

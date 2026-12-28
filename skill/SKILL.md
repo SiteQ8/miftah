@@ -1,6 +1,6 @@
 ---
 name: miftah
-description: Build a cryptographic inventory and judge post quantum readiness. Use when asked to audit cryptography in a codebase, produce a CBOM, check what a quantum computer would break, assess TLS or SSH endpoints, find weak algorithms such as MD5, SHA-1, 3DES, RC4 or short RSA keys, judge cryptography by the Saudi standard NCS-2:2026, build a register of cryptographic assets, read keystores, write a board brief or CORF evidence on post quantum readiness for a whole organisation, or plan a migration to ML-KEM and ML-DSA.
+description: Build a cryptographic inventory and judge post quantum readiness. Use when asked to audit cryptography in a codebase, produce a CBOM, check what a quantum computer would break, assess TLS or SSH endpoints, find weak algorithms such as MD5, SHA-1, 3DES, RC4 or short RSA keys, judge cryptography by the Saudi standard NCS-2:2026, build a register of cryptographic assets, read keystores, write a board brief or CORF evidence on post quantum readiness for a whole organisation, set and measure goals for a post quantum migration, or plan a migration to ML-KEM and ML-DSA.
 ---
 
 # Miftah
@@ -27,7 +27,9 @@ npx github:SiteQ8/miftah <command>
 | Give me something to hand over | `miftah scan <path> --html report.html` |
 | Where does the whole organisation stand | `miftah estate estate.json --brief brief.html` |
 | What do we change, in what order and by when | `miftah plan estate.json --html plan.html --csv plan.csv` |
-| Are we making progress | `miftah progress january.json june.json --html progress.html` |
+| What do we protect first, and by when | `miftah goals estate.json --write goals.json`, then `--goals goals.json --html goals.html` |
+| Are the goals on track | `miftah govern estate.json --history history.json --html goals.html` |
+| What changed between two scans | `miftah progress january.json june.json --html progress.html` |
 | What do we show a CORF assessor | the same brief, its last table |
 | Do we meet the Saudi standard | `miftah scan <path> --standard ncs2 --level moderate --html report.html` |
 | A register of our cryptographic assets | `miftah scan <path> --register assets.csv` |
@@ -68,6 +70,21 @@ Say what was not seen before saying how the estate stands. The CORF table lists 
 Before a plan, ask what cannot be changed: how many teams, the months of a freeze, when each supplier is ready, which system waits for which. The months of work are defaults, so say so and ask for theirs. When you report progress, name the systems that were not read.
 
 `--lang ar` for Arabic.
+
+## Goals
+
+A goal has a template or a list of policies, a scope, a month and an owner. It is done when the scan finds nothing against its policies in the systems it covers, so never report a percentage that did not come from `miftah goals` or `miftah govern`.
+
+1. Ask what the organisation lives on and what each service is worth, `high`, `medium` or `low`, and write it under `services` with the systems that carry it.
+2. Run `miftah goals estate.json --write goals.json`. It suggests goals from what was found, each with a month that the plan can keep.
+3. Show them to the person before anything else. The target, the owner and what is left out are theirs to decide.
+4. Run `miftah govern` on a schedule, and keep its history beside the estate file. `examples/ci/goals.yml` is a workflow to copy.
+
+`miftah goals list` prints the templates and the policies with who asks for each. `examples/strategy` shows a whole estate with services, goals and an exception.
+
+- An exception needs a reason and a month in which it ends. Never write one that nobody asked for.
+- What was not read stays open, so say which systems those are before saying how far a goal is.
+- In its first month a goal has no pace. Say so, and do not call it behind.
 
 ## The Saudi standard
 

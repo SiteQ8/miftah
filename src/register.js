@@ -6,6 +6,7 @@
 
 import { t } from './i18n.js';
 import { arabic } from './arabic.js';
+import { cell } from './csv.js';
 import { lookup } from './catalog.js';
 import { scoreAsset } from './risk.js';
 import { targetFor } from './roadmap.js';
@@ -126,12 +127,6 @@ function settings(protocol, found, verdict, level) {
     instead: (level && insteadOfAsset(asset, level)) || targetFor(asset)
   };
 }
-
-// A cell that starts with one of these signs would run as a formula in a spreadsheet.
-export const cell = (value) => {
-  const text = String(value ?? '').replace(/^(?=[=+\-@\t\r])/, "'");
-  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-};
 
 export function toRegister(model, locale = 'en') {
   const L = (key) => t(locale, key);

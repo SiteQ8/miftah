@@ -1,0 +1,4 @@
+Host settlement.partner.example
+  KexAlgorithms mlkem768x25519-sha256
+  Ciphers aes256-gcm@openssh.com
+  HostKeyAlgorithms rsa-sha2-512

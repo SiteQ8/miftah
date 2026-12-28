@@ -1,49 +1,61 @@
 // Colours and type of the console, the reports and the drawings.
 //
-// Dark is the band that holds the horizon, light is where the tables are read.
+// The green is the lining of a safe and the grey is the metal of a key. What a person can act
+// on is black, so a colour on the page always says something about the state of the work.
 //
 // Literal hex only. These values are read by the SVG drawings as well as by CSS,
 // and an SVG on its own cannot resolve a custom property.
 
 export const THEME = {
-  // The dark band, a petrol blue.
-  vault: '#0B1A24',
-  vaultRaised: '#132C3A',
-  vaultLine: '#1F4256',
+  // The lining: the bar at the side of the console and the band over a report.
+  vault: '#0F3A2D',
+  vaultRaised: '#1B4D3D',
+  vaultLine: '#2F6552',
 
   // The working surface.
-  paper: '#F2F4F5',
+  paper: '#F4F7F4',
   paperRaised: '#FFFFFF',
-  paperLine: '#D5DCE0',
+  paperLine: '#D6DED8',
 
-  ink: '#0B1A24',
-  slate: '#5A727F',
-  slateDim: '#8FA3AD',
-  onVault: '#E8EFF2',
-  onVaultDim: '#8FA9B6',
+  ink: '#101A16',
+  slate: '#52625A',
+  slateDim: '#7F9087',
+  onVault: '#EAF2EC',
+  onVaultDim: '#A3BEB0',
 
-  // Brass is the exposed years, green is what a quantum computer does not break,
-  // red is what is broken. The deep and dim ones are for text on the light side,
-  // and the orange stands between the brass and the red.
-  signal: '#DCB665',
-  signalDim: '#7A5410',
-  live: '#5CB28F',
-  alarm: '#C88A48',
-  alarmDeep: '#9E2A1C',
-  liveDeep: '#1A7A5C',
+  // Amber is the exposed years and what is behind, green is what holds, red is what is
+  // broken or late. The deep and dim ones are for text on the light side, and the orange
+  // stands between the amber and the red.
+  signal: '#E3A92B',
+  signalDim: '#7D5300',
+  live: '#5CB88C',
+  alarm: '#D08348',
+  alarmDeep: '#A32A1B',
+  liveDeep: '#17694C',
 
   // The chart bands read as one material at three depths.
-  steel: '#4E7A92',
-  steelDeep: '#2C5A70',
-  steelDim: '#9DB2BD'
+  steel: '#4F7565',
+  steelDeep: '#2C5C4A',
+  steelDim: '#A3B8AD',
+
+  // The metal of a key that is still being cut, and its edge.
+  nickel: '#C6D0CA',
+  nickelDeep: '#6B7A72',
+
+  // The five steps of a plan. They follow each other, so they are one colour that deepens.
+  phase1: '#D3DCD7',
+  phase2: '#A2BDB0',
+  phase3: '#6B9A87',
+  phase4: '#35705A',
+  phase5: '#0F3A2D'
 };
 
-// The console and the reports are single files that work offline, so they use the
-// fonts of the machine.
+// Every page carries its two fonts inside it, so it looks the same on a machine that has
+// neither of them. The rest of the list is for a page that is written without them.
 export const SANS =
-  "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, 'Helvetica Neue', Arial, sans-serif";
+  "Archivo, 'Noto Sans Arabic', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
 export const SANS_AR =
-  "'Noto Sans Arabic', 'Segoe UI', ui-sans-serif, system-ui, -apple-system, Arial, sans-serif";
+  "'Noto Sans Arabic', Archivo, 'Segoe UI', ui-sans-serif, system-ui, -apple-system, Arial, sans-serif";
 export const MONO = "ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace";
 
 
@@ -73,7 +85,7 @@ export function contrast(foreground, background) {
 }
 
 // Whichever of the two reads better on this background.
-export function readableOn(background, light = '#FFFFFF', dark = THEME.vault) {
+export function readableOn(background, light = '#FFFFFF', dark = THEME.ink) {
   return contrast(dark, background) >= contrast(light, background) ? dark : light;
 }
 
@@ -113,6 +125,10 @@ export function verdictText(verdict) {
     unknown: THEME.slate
   }[verdict] || THEME.slate;
 }
+
+// The palette as custom properties, for the stylesheet of any page
+export const tokens = () => Object.entries(THEME)
+  .map(([name, value]) => `  --${name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}: ${value};`).join('\n');
 
 export function fontFor(locale) {
   return locale === 'ar' ? SANS_AR : SANS;

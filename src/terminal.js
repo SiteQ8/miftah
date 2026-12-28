@@ -1,14 +1,19 @@
-// What the command line prints in Arabic, and what it prints for a plan and its progress
-// in both languages.
+// What the command line prints in Arabic, and what it prints for the goals, a plan and its
+// progress in both languages.
 //
 // The English summaries are tables of aligned columns. Columns do not survive in a
 // terminal that turns lines around, so the Arabic says one thing on each line, and each
 // line starts with a mark that sets its direction.
 
 import { STRINGS, years } from './i18n.js';
+import { tenth } from './risk.js';
 import { arabic } from './arabic.js';
 import { wordsFor } from './words.js';
 import { WORK, DATES, toIndex, toMonth } from './plan.js';
+import { goalWords, goalName, goalStory, goalsHeadline, scopeText, violationText } from './goal-words.js';
+import { POLICIES } from './policies.js';
+import { TEMPLATES } from './goals.js';
+import { together } from './text.js';
 
 const RIGHT = '\u200f';
 const LEFT = '\u200e';
@@ -55,10 +60,10 @@ export function arabicTerminal(paint, version) {
         dim(RULE),
         `الاستعداد للحاسوب الكمي: ${banded(estate.readiness >= 70 ? 'info' : estate.readiness >= 35 ? 'medium' : 'high', `${estate.readiness} من 100`)}`,
         `  ${list([red(`ينكسر ${estate.counts.quantumBroken}`), amber(`يضعف ${estate.counts.quantumWeakened}`), green(`يصمد ${estate.counts.quantumResistant}`)])}`,
-        `مدة السرية ${years('ar', mosca.shelfLife)}، ومدة الانتقال ${years('ar', mosca.migrationYears)}، والباقي ${years('ar', mosca.yearsToHorizon)}`,
+        `مدة السرية ${years('ar', mosca.shelfLife)}، ومدة الانتقال ${years('ar', mosca.migrationYears)}، والباقي ${years('ar', tenth(mosca.yearsToHorizon))}`,
         mosca.breached
-          ? red(`بياناتك مكشوفة ${years('ar', mosca.deficit)}، فما يسجل اليوم يمكن أن يقرأ وهو ما زال مهما.`)
-          : green(`بقي ${years('ar', Math.abs(mosca.deficit))} قبل أن تنكشف بياناتك، وينقص هذا مع كل سنة تأخير.`),
+          ? red(`بياناتك مكشوفة ${years('ar', tenth(mosca.deficit))}، فما يسجل اليوم يمكن أن يقرأ وهو ما زال مهما.`)
+          : green(`بقي ${years('ar', tenth(Math.abs(mosca.deficit)))} قبل أن تنكشف بياناتك، وينقص هذا مع كل سنة تأخير.`),
         estate.assets.length ? dim(RULE) : null,
         estate.assets.length ? bold('الأعلى خطورة') : null,
         ...estate.assets.slice(0, 8).map((asset) => `  ${banded(asset.band, asset.score)}  ${say(asset.name)}${asset.replacement ? dim(`، البديل: ${say(asset.replacement)}`) : ''}`),
@@ -208,6 +213,86 @@ export function arabicTerminal(paint, version) {
   };
 }
 
+// ----------------------------------------------------------------- the goals
+
+const STATE = { done: 'green', 'on-track': 'green', behind: 'amber', late: 'red', started: 'dim', blind: 'amber', empty: 'dim' };
+const FIRST = 10;
+
+export function goalLines(result, locale, paint) {
+  const { bold, dim, amber, red } = paint;
+  const rtl = locale === 'ar';
+  const text = goalWords(locale);
+  const { page, screen } = text;
+  const own2 = rtl ? own : (words) => words;
+  const tell = rtl ? say : (words) => words;
+  const names = (all) => text.list(all.map(own2));
+  const out = [
+    '',
+    bold(goalsHeadline(result, text)),
+    result.readings > 1 ? text.resolved(result.closed, result.total, own2(result.from)) : text.firstReading(result.open)
+  ];
+  if (result.fresh) out.push(amber(screen.fresh(text.count.violations(result.fresh))));
+
+  if (result.goals.length) {
+    out.push('', bold(page.goals));
+    for (const goal of result.goals) {
+      const counted = goal.share === null ? page.notReadCell : text.of(goal.closed, goal.total);
+      const pace = goal.needed ? `${text.rate(goal.needed, goal.pace)}.` : '';
+      out.push(
+        `  ${bold(goal.name ? own2(goal.name) : goalName(goal, text))}${text.comma}${scopeText(goal.scope, text, own2)}`,
+        `    ${(paint[STATE[goal.state]] || dim)(text.state[goal.state])}${text.comma}${counted}${text.comma}${screen.target} ${own2(goal.target)}`,
+        `    ${dim(together([...goalStory(goal, text, { when: own2, names }), pace], locale))}`
+      );
+    }
+  }
+
+  out.push('', bold(page.services));
+  for (const service of result.services) {
+    const years2 = service.unread.length === service.systems.length ? page.notReadCell : `${screen.exposed} ${service.exposed > 0 ? own2(service.exposed) : page.notExposed}`;
+    out.push(`  ${own2(service.name)}: ${text.value[service.value]}${text.comma}${years2}${text.comma}${screen.open} ${service.open}${service.open && !service.covered ? `${text.comma}${amber(page.noGoal)}` : ''}`);
+  }
+  if (result.loose && result.goals.length) out.push(`  ${amber(page.loose(text.count.violations(result.loose)))}`);
+
+  const first = result.violations.slice(0, FIRST);
+  if (first.length) {
+    out.push('', bold(screen.next));
+    for (const one of first) out.push(`  ${one.stuck ? red(page.cannot) : one.month ? own2(one.month) : page.decision}  ${own2(one.system)}  ${violationText(one, text, tell, own2)}${text.comma}${dim(text.policy[one.policy][1])}`);
+    if (result.violations.length > first.length) out.push(`  ${dim(screen.more(result.violations.length - first.length))}`);
+  }
+  if (result.unread.length) out.push('', amber(page.notReadText(names(result.unread))));
+  out.push('');
+  return rtl ? lines(out) : `${out.join('\n')}\n`;
+}
+
+export function suggestionLines(suggested, locale, paint, command) {
+  const { bold, dim } = paint;
+  const rtl = locale === 'ar';
+  const text = goalWords(locale);
+  const own2 = rtl ? own : (words) => words;
+  const out = [bold(text.screen.suggested)];
+  for (const goal of suggested) {
+    out.push(`  ${bold(goalName(goal, text))}${text.comma}${scopeText(goal.scope, text, own2)}`, `    ${text.screen.open} ${goal.violations}${text.comma}${text.screen.target} ${own2(goal.target)}`, `    ${dim(text.template[goal.template][1])}`);
+  }
+  if (command) out.push('', dim(text.screen.write(own2(command))));
+  out.push('');
+  return rtl ? lines(out) : `${out.join('\n')}\n`;
+}
+
+// The goals and the policies that a file can name, with who asks for each policy
+export function choiceLines(locale, paint) {
+  const { bold, dim } = paint;
+  const rtl = locale === 'ar';
+  const text = goalWords(locale);
+  const own2 = rtl ? own : (words) => words;
+  const refs = (policy) => policy.refs.map((ref) => own2(`${ref.name}${ref.at ? ` ${ref.at}` : ''}`)).join(text.comma);
+  const out = ['', bold(text.screen.goals)];
+  for (const { id, policies } of TEMPLATES) out.push(`  ${own2(id)}: ${text.template[id][0]}`, `    ${dim(text.template[id][1])}`, `    ${dim(own2(policies.join(', ')))}`);
+  out.push('', bold(text.screen.policies));
+  for (const policy of POLICIES) out.push(`  ${own2(policy.id)}: ${text.policy[policy.id][0]}`, `    ${dim(refs(policy))}`);
+  out.push('');
+  return rtl ? lines(out) : `${out.join('\n')}\n`;
+}
+
 // ------------------------------------------------- the plan and its progress
 
 export function planLines(plan, locale, paint) {
@@ -301,6 +386,9 @@ export const USAGE_AR = (version, profile) => lines([
   ...[
     ['miftah scan <path>', 'يقرأ الشيفرة والإعدادات والشهادات في مجلد'],
     ['miftah estate <file.json>', 'يقرأ كل الأنظمة المذكورة في ملف واحد'],
+    ['miftah goals <file.json>', 'يقيس أهداف الانتقال، أو يقترحها إذا لم توجد'],
+    ['miftah goals list', 'يعرض الأهداف والسياسات التي تختار منها'],
+    ['miftah govern <file.json>', 'يفحص الأنظمة ويضيف النتيجة إلى السجل ويقيس الأهداف'],
     ['miftah plan <file.json>', 'يكتب خطة انتقال بمواعيدها وفق القيود التي في الملف'],
     ['miftah progress <scan.json> <scan.json>', 'يقيس ما أنجز بين فحصين أو أكثر'],
     ['miftah brief <scan.json>', 'يكتب موجزا لأصحاب القرار'],
@@ -320,8 +408,11 @@ export const USAGE_AR = (version, profile) => lines([
   ...[
     ['--lang ar', 'العربية في الشاشة وفي كل ما يكتب، ومثله MIFTAH_LANG=ar في البيئة'],
     ['--json <file>', 'يحفظ النتيجة لتستخدمها بقية الأوامر'],
-    ['--html <file>', 'يكتب التقرير أو الخطة أو التقدم صفحة'],
-    ['--csv <file>', 'يكتب خطوات الخطة جدولا'],
+    ['--html <file>', 'يكتب التقرير أو الأهداف أو الخطة أو التقدم صفحة'],
+    ['--csv <file>', 'يكتب خطوات الخطة أو المخالفات المفتوحة جدولا'],
+    ['--history <file>', 'سجل الفحوص الذي تقاس به الأهداف'],
+    ['--goals <file>', 'أهداف محفوظة في ملف وحدها'],
+    ['--write <file>', 'يكتب الأهداف المقترحة في ملف'],
     ['--teams <n>', 'عدد الفرق التي تعمل في وقت واحد'],
     ['--register <file>', 'يكتب سجل أصول التشفير'],
     ['--brief <file>', 'يكتب موجز أصحاب القرار'],
@@ -350,6 +441,8 @@ const ERRORS = [
   [/^(\S+) is not valid JSON: (.+)$/, (file, why) => `الملف ${own(file)} ليس بصيغة JSON صحيحة: ${own(why)}`],
   [/^(\S+) needs fixing:\n([\s\S]+)$/, (file, list) => `في الملف ${own(file)} ما يجب تصحيحه:\n${list}`],
   [/^--fail-on does not know (\S+) here\. It takes (.+)\.$/, (level, list) => `لا يعرف الخيار --fail-on القيمة ${own(level)} هنا، والمتاح: ${own(list)}`],
+  [/^Give an estate file\. miftah govern/, () => `اذكر ملف الأنظمة، فالأمر ${own('miftah govern')} يفحصها كلها في كل مرة.`],
+  [/^(\S+) is not a history\./, (file) => `الملف ${own(file)} ليس سجل فحوص، ويكتبه الأمر ${own('miftah govern')} مع الخيار ${own('--history')}`],
   [/^--teams has to/, () => 'يأخذ الخيار --teams عددا صحيحا من 1 إلى 100.'],
   [/^--start has to/, () => `يأخذ الخيار --start شهرا هكذا: ${own('2027-01')}`]
 ];

@@ -1,0 +1,294 @@
+/* Every page that is written to a file: the report, the brief, the plan, the progress and the
+   goals. Its colours come from the theme as custom properties, and nothing here names one of
+   its own. A page of this kind is read once on a screen and once on paper. */
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+html, body { overflow-x: clip; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums lining-nums;
+  /* Some fonts draw the x between two numbers as a multiplication sign. */
+  font-variant-ligatures: no-contextual;
+  -webkit-font-smoothing: antialiased;
+}
+html[lang='ar'] body { font-family: var(--sans-ar); line-height: 1.75; }
+
+::selection { background: var(--phase2); color: var(--ink); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 2px; }
+a { color: inherit; text-decoration-color: var(--slate-dim); text-underline-offset: 3px; }
+bdi { unicode-bidi: isolate; }
+strong { font-weight: 600; }
+.nb { white-space: nowrap; }
+.whole { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+
+/* -------------------------------------------------------------- the opening */
+
+.vault { background: var(--vault); color: var(--on-vault); padding: 0 40px 44px; }
+.vault :focus-visible { outline-color: var(--on-vault); }
+.inner, main > * { max-width: 1120px; margin-inline: auto; }
+.bar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px 32px; padding: 24px 0 34px; }
+.brand { display: flex; align-items: baseline; gap: 10px; }
+.wordmark { font-size: 20px; font-weight: 650; font-stretch: 114%; letter-spacing: -0.01em; }
+.wordmark-ar { font-family: var(--sans-ar); font-size: 18px; font-weight: 500; }
+.day, .kind { color: var(--on-vault-dim); }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 0; font-size: 14px; min-width: 0; max-width: 100%; }
+.meta dt { color: var(--on-vault-dim); }
+.meta dd { margin: 1px 0 0; }
+.meta code { color: var(--on-vault); }
+
+h1, h2, h3 { font-weight: 650; font-stretch: 112%; letter-spacing: -0.012em; text-wrap: balance; }
+html[lang='ar'] h1, html[lang='ar'] h2, html[lang='ar'] h3 { letter-spacing: 0; }
+h1 { font-size: 31px; line-height: 1.22; margin: 0; max-width: 24em; }
+h2 { font-size: 21px; line-height: 1.3; margin: 0 0 6px; }
+h3 { font-size: 17px; line-height: 1.35; margin: 32px 0 6px; }
+h4 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+html[lang='ar'] h1 { line-height: 1.45; }
+html[lang='ar'] h2, html[lang='ar'] h3 { line-height: 1.5; }
+
+.kind { margin: 0 0 6px; }
+.verdict { margin: 16px 0 0; max-width: 64ch; font-size: 17px; text-wrap: pretty; }
+.verdict + .verdict { margin-top: 8px; }
+
+.readout-number { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; margin-top: 26px; }
+.huge { font-size: 76px; line-height: 1; font-weight: 600; font-stretch: 118%; letter-spacing: -0.03em; color: var(--signal); }
+.huge.clear { color: var(--live); }
+.huge-unit { font-size: 18px; color: var(--on-vault-dim); }
+.horizon-figure { margin: 28px 0 0; }
+.horizon-figure svg { display: block; width: calc(100% + 32px); height: auto; margin: 0 -16px; }
+.horizon-figure .narrow { display: none; }
+.horizon-note { margin: 16px 0 0; max-width: 72ch; font-size: 14px; color: var(--on-vault-dim); }
+
+/* -------------------------------------------------------------- the contents */
+
+main { padding: 0 40px 80px; }
+section { margin-bottom: 52px; }
+p { margin: 0 0 14px; max-width: 74ch; text-wrap: pretty; }
+h2 + p { color: var(--slate); }
+ol, ul { margin: 0 0 14px; padding: 0; padding-inline-start: 22px; max-width: 74ch; }
+li { margin-bottom: 11px; }
+li::marker { color: var(--slate); }
+
+.figures { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 28px; margin-bottom: 44px; padding: 28px 0 26px; border-bottom: 1px solid var(--paper-line); }
+.figure-value { display: block; font-size: 32px; line-height: 1.15; font-weight: 640; font-stretch: 112%; letter-spacing: -0.02em; }
+.figure-value strong { font-weight: inherit; }
+.figure-value small { font-size: 15px; font-weight: 400; letter-spacing: 0; color: var(--slate); }
+.figure-label { display: block; margin-top: 4px; font-size: 14px; color: var(--slate); }
+
+.note { display: block; margin-top: 2px; color: var(--slate); font-size: 13.5px; font-weight: 400; max-width: 56ch; }
+.quiet, .to, .muted, .empty, .unset, .score { color: var(--slate); font-weight: 400; }
+.good { color: var(--live-deep); font-weight: 600; }
+.warn { color: var(--signal-dim); font-weight: 600; }
+.bad, .gap, .critical { color: var(--alarm-deep); font-weight: 600; }
+.critical { font-size: 13px; }
+.change, .fault { display: block; }
+.verdict-word, .status { font-weight: 600; }
+.standard-verdict { font-size: 17px; font-weight: 600; }
+.chip { display: inline-block; padding: 1px 9px; border-radius: 3px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.status-pass { color: var(--live-deep); }
+.status-fail { color: var(--alarm-deep); }
+.status-manual { color: var(--slate); font-weight: 400; }
+.state-gives { color: var(--live-deep); font-weight: 600; }
+.state-person { color: var(--slate); }
+
+/* A file path reads from left to right in a page that does not. */
+code { font-family: var(--mono); font-size: 13px; color: var(--slate); direction: ltr; unicode-bidi: isolate; display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+
+table { width: 100%; border-collapse: collapse; margin: 14px 0 0; table-layout: fixed; }
+th { padding: 0 0 9px; padding-inline-end: 16px; text-align: start; vertical-align: bottom; color: var(--slate); font-size: 13px; font-weight: 500; line-height: 1.35; border-bottom: 1px solid var(--ink); }
+td { padding: 12px 0; padding-inline-end: 16px; vertical-align: top; border-bottom: 1px solid var(--paper-line); }
+th, td { overflow-wrap: break-word; }
+table + p { margin-top: 16px; }
+@media (hover: hover) { tbody tr:hover > td { background: var(--paper-raised); } }
+
+/* The lengths. Each one has its number beside it. */
+.risk, .share { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+.risk-track, .share i { flex: 1 1 auto; height: 6px; border-radius: 3px; background: var(--paper-line); overflow: hidden; }
+.risk-track { max-width: 56px; }
+.share i { max-width: 116px; min-width: 32px; }
+.risk-fill, .share b { display: block; height: 6px; border-radius: 3px; background: var(--live-deep); }
+.shares { display: flex; gap: 2px; margin: 18px 0 0; }
+.shares div { flex: var(--n); min-width: 0; }
+.shares b { display: block; padding: 7px 12px; font-weight: 600; }
+.shares div:first-child b { border-start-start-radius: 4px; border-end-start-radius: 4px; }
+.shares div:last-child b { border-start-end-radius: 4px; border-end-end-radius: 4px; }
+.shares span { display: block; padding: 6px 0 0; font-size: 14px; color: var(--slate); }
+
+.wave { margin-bottom: 40px; }
+.wave-window { margin-inline-start: 8px; font-size: 14px; font-weight: 400; font-stretch: 100%; letter-spacing: 0; color: var(--slate); }
+.agility-score strong { font-size: 18px; }
+.agility-score small { font-size: inherit; }
+
+/* ------------------------------------------------------------------ the goals */
+
+.key { display: block; overflow: visible; max-width: 100%; }
+.key-metal { fill: var(--nickel); stroke: var(--nickel-deep); stroke-width: 1.2; stroke-linejoin: round; }
+.key-groove { fill: none; stroke: var(--nickel-deep); stroke-width: 1; opacity: 0.6; }
+.key-done .key-metal { fill: var(--live-deep); stroke: var(--vault); }
+.key-done .key-groove { stroke: var(--paper-raised); opacity: 0.4; }
+.goal { padding-top: 34px; border-top: 1px solid var(--paper-line); }
+.goal > .key { margin: 18px 0 6px; }
+.goal > p { font-size: 16px; color: var(--ink); }
+#goals td { vertical-align: middle; }
+
+/* ------------------------------------------------------- the plan and its progress */
+
+.points .lane { grid-template-columns: 9.5em minmax(0, 1fr) 2.4em; padding: 6px 0; }
+.points em { font-style: normal; font-weight: 600; }
+.stack { display: flex; gap: 2px; height: 24px; }
+.stack i { border-radius: 2px; font-style: normal; font-size: 13px; line-height: 24px; text-align: center; overflow: hidden; }
+.recipe { margin: 0 0 24px; }
+.recipe p { margin: 0 0 8px; }
+.recipe .check { color: var(--slate); font-size: 14px; margin-bottom: 5px; }
+pre { margin: 0 0 10px; padding: 12px 16px; border-radius: 6px; background: var(--vault); overflow-x: auto; text-align: left; }
+pre code { display: block; max-width: none; color: var(--on-vault); line-height: 1.65; white-space: pre; overflow-wrap: normal; }
+
+/* ------------------------------------------------------------------- the brief */
+
+#journey ul { list-style: none; padding: 0; max-width: none; }
+#journey li { display: grid; grid-template-columns: minmax(0, 24em) minmax(60px, 1fr) 5em; align-items: center; gap: 16px; margin: 0; padding: 10px 0; border-bottom: 1px solid var(--paper-line); }
+#journey i { height: 6px; border-radius: 3px; background: var(--paper-line); overflow: hidden; }
+#journey b { display: block; height: 6px; border-radius: 3px; background: var(--live-deep); }
+#journey em { font-style: normal; text-align: end; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 0 48px; margin: 10px 0 0; }
+.facts div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--paper-line); }
+.facts dd { margin: 0; font-weight: 600; }
+
+footer { color: var(--slate); font-size: 14px; }
+
+/* ----------------------------------------------------------------- the columns */
+
+#inventory .c-asset { width: 28%; } #inventory .c-primitive { width: 13%; } #inventory .c-classical { width: 10%; } #inventory .c-quantum { width: 12%; } #inventory .c-risk { width: 10%; } #inventory .c-uses { width: 7%; }
+#dependencies .c-lib { width: 18%; } #dependencies .c-eco { width: 9%; } #dependencies .c-ver { width: 10%; } #dependencies .c-prov { width: 16%; } #dependencies .c-q { width: 12%; }
+#findings .c-sev { width: 10%; } #findings .c-what { width: 27%; } #findings .c-where { width: 22%; }
+#certificates .c-asset { width: 34%; } #certificates .c-signature { width: 24%; } #certificates .c-key { width: 18%; } #certificates .c-days { width: 12%; }
+#agility .c-status { width: 16%; } #agility .c-check { width: 48%; }
+.wave .c-asset { width: 24%; } .wave .c-target { width: 46%; } .wave .c-num { width: 10%; }
+.by-requirement .c-at { width: 13%; } .by-requirement .c-name { width: 37%; } .by-requirement .c-state { width: 14%; }
+.by-use .c-verdict { width: 13%; } .by-use .c-use { width: 33%; } .by-use .c-at { width: 9%; } .by-use .c-where { width: 20%; }
+.by-certificate .c-cert { width: 32%; } .by-certificate .c-role { width: 14%; }
+#circular .c-asks { width: 32%; } #circular .c-due { width: 14%; } #circular .c-gives { width: 27%; }
+
+.brief #systems .c-system { width: 30%; } .brief #systems .c-secret { width: 12%; } .brief #systems .c-gap { width: 12%; } .brief #systems .c-risk { width: 14%; } .brief #systems .c-first { width: 17%; }
+.brief #plan .c-by { width: 22%; } .brief #plan .c-what { width: 48%; } .brief #plan .c-num { width: 15%; }
+#corf .c-id { width: 10%; } #corf .c-asks { width: 34%; } #corf .c-gives { width: 42%; }
+
+.sheet .c-when { width: 17%; } .sheet .c-step { width: 18%; } .sheet .c-change { width: 31%; } .sheet .c-wait { width: 18%; }
+.sheet #systems .c-system { width: 25%; }
+.sheet .c-reason { width: 38%; } .sheet .c-date { width: 18%; } .sheet #dates .c-asks { width: 57%; }
+.sheet .c-num { width: 11%; } .sheet .c-share { width: 22%; }
+#goals .c-key { width: 140px; } #goals .c-share { width: 20%; } #goals .c-num { width: 12%; } #goals .c-due { width: 15%; } #goals .c-state { width: 11%; }
+#services .c-service { width: 36%; } #services .c-value { width: 11%; } #services .c-exposed { width: 13%; } #services .c-num { width: 9%; }
+.goal .c-policy { width: 42%; } .goal .c-num { width: 10%; }
+.goal .c-system { width: 19%; } .goal .c-what { width: 27%; } .goal .c-plan { width: 16%; }
+#exceptions .c-system { width: 18%; } #exceptions .c-policy { width: 16%; } #exceptions .c-due { width: 14%; } #exceptions .c-by { width: 14%; }
+#policies .c-policy { width: 50%; }
+
+/* --------------------------------------------------------------------- narrower */
+
+/* Where a table does not fit, a row is written as a block, under its first cell. */
+@media screen and (max-width: 860px) {
+  .vault { padding-inline: 24px; }
+  main { padding-inline: 24px; }
+  table, tbody { display: block; }
+  thead, colgroup { display: none; }
+  table { border-top: 1px solid var(--ink); }
+  tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 20px; padding: 14px 0; border-bottom: 1px solid var(--paper-line); }
+  td { flex: 0 1 auto; padding: 0; border: 0; }
+  td:empty { display: none; }
+  td.line { flex: 1 0 100%; min-width: 0; }
+  td[data-th]::before { content: attr(data-th) ": "; color: var(--slate); font-weight: 400; }
+  .risk, .share { display: inline-flex; vertical-align: middle; }
+  .risk-track, .share i { flex: none; width: 44px; }
+  .share i { width: 96px; }
+  #findings td:nth-child(2) { flex: 1 1 0; min-width: 60%; }
+  /* The state of a goal stands beside its key. */
+  #goals td { order: 3; }
+  #goals td.line:first-child { order: 1; flex: 0 0 132px; }
+  #goals td:last-child { order: 2; flex: 1 1 0; text-align: end; }
+  #goals td:last-child::before { content: none; }
+  .by-requirement td:nth-child(2) { order: -1; }
+  .by-use td:first-child { order: 1; }
+  .by-use td:nth-child(2) { order: 0; }
+  .by-use td { order: 2; }
+  .note { max-width: none; }
+}
+
+@media screen and (max-width: 620px) {
+  .vault { padding: 0 18px 32px; }
+  .bar { padding: 18px 0 26px; }
+  main { padding: 0 18px 60px; }
+  h1 { font-size: 25px; }
+  h2 { font-size: 20px; }
+  .huge { font-size: 56px; }
+  .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; }
+  .shares { display: block; }
+  .shares div { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .shares b, .shares div:first-child b, .shares div:last-child b { flex: none; width: calc(var(--n) / var(--of) * 80%); min-width: 36px; border-radius: 3px; }
+  .shares span { padding: 0; }
+  .horizon-figure .wide { display: none; }
+  .horizon-figure .narrow { display: block; }
+  .points .lane { grid-template-columns: minmax(0, 1fr) auto; }
+  .points .stack { grid-column: 1 / -1; order: 3; }
+  #journey li { grid-template-columns: 1fr auto; gap: 4px 12px; }
+  #journey i { order: 3; grid-column: 1 / -1; }
+}
+
+/* ---------------------------------------------------------------------- on paper */
+
+/* The columns are narrower there, the drawing is the small one, and a risk is its number. */
+@page { margin: 14mm; }
+@media print {
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  body { background: none; font-size: 9.5pt; line-height: 1.45; orphans: 3; widows: 3; }
+  html[lang='ar'] body { line-height: 1.55; }
+  .vault { background: none; color: var(--ink); padding: 0 0 12pt; border-bottom: 1.5pt solid var(--ink); }
+  .bar { padding: 0 0 12pt; }
+  .day, .kind, .meta dt, .huge-unit, .horizon-note { color: var(--slate); }
+  .meta code { color: var(--ink); }
+  h1 { font-size: 18pt; }
+  h2 { font-size: 13pt; }
+  h3 { font-size: 11pt; margin-top: 14pt; }
+  h4 { font-size: 10pt; }
+  .verdict { font-size: 11pt; margin-top: 8pt; }
+  .readout-number { margin-top: 12pt; }
+  .huge { font-size: 40pt; color: var(--alarm-deep); }
+  .huge.clear { color: var(--live-deep); }
+  .huge-unit { font-size: 11pt; }
+  .horizon-figure .wide { display: none; }
+  .horizon-figure .narrow { display: block; max-width: 420px; }
+  .horizon-figure text { fill: var(--ink); }
+  main { padding: 0; }
+  section { margin-bottom: 16pt; }
+  .figures { padding: 12pt 0 10pt; margin-bottom: 14pt; }
+  .figure-value { font-size: 18pt; }
+  .figure-label { font-size: 8.5pt; }
+  h2, h3, h4, h2 + p, .wave > p, .goal > .key, thead { break-after: avoid; }
+  p, tr, li, .shares, .recipe, .gantt, #journey, .facts { break-inside: avoid; }
+  table { font-size: 9pt; margin-top: 8pt; }
+  th { font-size: 8pt; padding-bottom: 5pt; }
+  th, td { padding-inline-end: 8pt; }
+  td { padding-block: 5.5pt; }
+  .note { font-size: 8.5pt; margin-top: 0; }
+  code { font-size: 8pt; }
+  .chip { padding: 0 6px; font-size: 8pt; }
+  .risk-track { display: none; }
+  li { margin-bottom: 5pt; }
+  #journey li, .facts div { padding: 4pt 0; margin: 0; }
+  .facts { grid-template-columns: repeat(3, 1fr); gap: 0 20pt; }
+  .brief section { margin-bottom: 11pt; }
+  .brief td { padding-block: 4pt; }
+  .brief #corf { break-before: page; }
+  .goal { padding-top: 14pt; }
+  pre { background: none; border: 1px solid var(--paper-line); }
+  pre code { color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+  footer { font-size: 8.5pt; }
+  #inventory .c-asset { width: 31%; } #inventory .c-primitive { width: 14%; } #inventory .c-classical { width: 11%; } #inventory .c-quantum { width: 11%; } #inventory .c-risk { width: 6%; } #inventory .c-uses { width: 7%; }
+  .by-use .c-where { width: 25%; } .by-use .c-use { width: 31%; }
+}

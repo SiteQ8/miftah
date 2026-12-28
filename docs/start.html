@@ -1,153 +1,56 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Run Miftah on your repository</title>
-<meta name="description" content="Four steps to a cryptographic inventory and a pipeline check that fails only when something weak is added.">
+<meta name="description" content="Four steps for one project, then goals, a plan and a weekly scan for a whole organisation.">
+<link rel="canonical" href="https://siteq8.github.io/miftah/start.html">
+<link rel="alternate" hreflang="ar" href="https://siteq8.github.io/miftah/ar/start.html">
 <meta property="og:title" content="Run Miftah on your repository">
-<meta property="og:description" content="Four steps to a cryptographic inventory and a pipeline check that fails only when something weak is added.">
+<meta property="og:description" content="Four steps for one project, then goals, a plan and a weekly scan for a whole organisation.">
+<meta property="og:url" content="https://siteq8.github.io/miftah/start.html">
 <meta property="og:image" content="https://siteq8.github.io/miftah/share-en.jpg">
-<link rel="alternate" hreflang="ar" href="ar/start.html">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0F3A2D">
 <link rel="icon" type="image/svg+xml" href="mark.svg">
-<style>
-/* The guide, in the letters and the colours of the front page (docs/page.css). */
-@font-face { font-family: 'Source Sans 3'; font-weight: 400; font-display: swap; src: url('fonts/source-sans-3-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
-@font-face { font-family: 'Source Sans 3'; font-weight: 600; font-display: swap; src: url('fonts/source-sans-3-latin-600-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
-@font-face { font-family: 'Source Sans 3'; font-weight: 700; font-display: swap; src: url('fonts/source-sans-3-latin-700-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
-@font-face { font-family: 'Source Code Pro'; font-weight: 400; font-display: swap; src: url('fonts/source-code-pro-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
-
-@font-face { font-family: 'Noto Sans Arabic'; font-weight: 400; font-display: swap; src: url('fonts/noto-sans-arabic-arabic-400-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFC; }
-@font-face { font-family: 'Noto Sans Arabic'; font-weight: 700; font-display: swap; src: url('fonts/noto-sans-arabic-arabic-700-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFC; }
-
-:root { --ground: #ffffff; --ink: #10161c; --soft: #47535f; --line: #d7dde3; --fill: #f2f5f7; --panel: #10161d; --on: #e6ecf2; --accent: #80580d; }
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--ground); }
-body { margin: 0; color: var(--ink); font: 400 17.5px/1.6 'Source Sans 3', system-ui, sans-serif; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-
-.inner { max-width: 1080px; margin: 0 auto; padding: 0 32px; }
-h1, h2, h3, p { margin: 0; }
-h1, h2, h3 { font-weight: 700; text-wrap: balance; }
-h1 { font-size: clamp(36px, 5vw, 64px); line-height: 1.04; letter-spacing: -.02em; }
-h2 { font-size: clamp(24px, 2.4vw, 32px); line-height: 1.2; letter-spacing: -.01em; }
-h3 { font-size: 1.1em; line-height: 1.4; }
-p { max-width: 66ch; margin-top: 12px; text-wrap: pretty; }
-a { color: inherit; text-underline-offset: .24em; text-decoration-thickness: 1px; }
-a:hover { color: var(--accent); }
-code, pre { font-family: 'Source Code Pro', ui-monospace, Menlo, Consolas, monospace; font-size: .93em; }
-.nb, p code { white-space: nowrap; }
-
-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; min-height: 62px; border-bottom: 1px solid var(--line); font-size: 15.5px; }
-nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
-nav a:hover { text-decoration: underline; }
-nav .brand { margin-inline-end: auto; font-weight: 600; }
-.lead { margin: 14px 0 0; max-width: 40em; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.5; }
-.top { padding: 48px 0 8px; }
-
-/* a command to copy */
-.snippet { position: relative; margin: 18px 0 0; background: var(--panel); color: var(--on); }
-.snippet pre { margin: 0; padding: 16px 96px 16px 20px; direction: ltr; text-align: left; overflow-x: auto; font-size: 15px; line-height: 1.65; }
-.copy { position: absolute; top: 8px; right: 8px; min-height: 36px; padding: 0 12px; border: 1px solid #5f6b77; background: var(--panel); color: var(--on); font: inherit; font-size: 14px; cursor: pointer; }
-.copy:hover { border-color: var(--on); }
-.copy:focus-visible { outline-color: var(--on); }
-
-/* a step: its number stands in the margin */
-.step { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 0 28px; margin-top: 56px; padding-top: 22px; border-top: 1.5px solid var(--ink); }
-.step > b { color: var(--accent); font-size: clamp(24px, 2.4vw, 32px); line-height: 1.2; font-weight: 700; font-variant-numeric: tabular-nums; }
-table { width: 100%; margin-top: 26px; border-collapse: collapse; }
-th { padding-block: 0 8px; padding-inline: 0 20px; border-bottom: 1px solid var(--ink); font-size: 15px; font-weight: 400; color: var(--soft); text-align: start; }
-td { padding-block: 11px; padding-inline: 0 20px; border-bottom: 1px solid var(--line); vertical-align: top; }
-.tabs { display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: 20px; }
-.tabs button { min-height: 46px; margin: 0; padding: 8px 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--soft); font: inherit; cursor: pointer; }
-.tabs button:hover { color: var(--ink); }
-.tabs button[aria-selected='true'] { border-bottom-color: var(--accent); color: var(--ink); font-weight: 600; }
-.tabs ~ [role='tabpanel'] .snippet { margin-top: 0; }
-
-#wrong { margin-top: 76px; padding: 22px 0 72px; border-top: 1.5px solid var(--ink); }
-.answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 64px; margin-top: 24px; }
-.answers p { margin-top: 4px; }
-
-footer { border-top: 1px solid var(--line); color: var(--soft); font-size: 15.5px; }
-footer .inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; padding-block: 28px 40px; }
-footer a { color: var(--ink); }
-
-@media (max-width: 760px) {
-  .inner { padding: 0 18px; }
-  .top { padding-top: 28px; }
-  nav { gap: 0 20px; padding-block: 6px; }
-  nav .brand { width: 100%; }
-  .answers { grid-template-columns: minmax(0, 1fr); }
-  .step { grid-template-columns: minmax(0, 1fr); gap: 2px; margin-top: 44px; padding-top: 14px; }
-  /* the button stands above the code and not on it */
-  .snippet { padding-top: 50px; }
-  .snippet pre { padding: 2px 18px 16px; }
-  .one pre { white-space: pre-wrap; overflow-wrap: break-word; }
-}
-@media print { nav, .copy { display: none; } .snippet { background: none; color: inherit; border: 1px solid; } }
-
-[lang='ar'] body { font-family: 'Source Sans 3', 'Noto Sans Arabic', system-ui, sans-serif; line-height: 1.85; }
-[lang='ar'] h1, [lang='ar'] h2, [lang='ar'] h3 { letter-spacing: 0; }
-[lang='ar'] h1 { line-height: 1.34; }
-[lang='ar'] h2 { line-height: 1.5; }
-[dir='rtl'] p code, [dir='rtl'] td code { direction: ltr; unicode-bidi: isolate; }
-</style>
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="page.css">
+<script src="copy.js" defer></script>
+<script src="parts.js" defer></script>
+<script src="tabs.js" defer></script>
 </head>
-<body>
-
-<header class="inner">
-  <nav>
-    <a class="brand" href="./">Miftah</a>
-    <a href="./">How it works</a>
-    <a href="console.html">Console</a>
-    <a href="sample-report-en.html">Sample report</a>
-    <a href="https://github.com/SiteQ8/miftah">GitHub</a>
-    <a href="ar/start.html" lang="ar" hreflang="ar">العربية</a>
-  </nav>
-  <div class="top">
-    <h1>Run it on your repository</h1>
-    <p class="lead">Four steps: first an inventory of your cryptography, then a check in the pipeline that fails only when something weak is added.</p>
-  </div>
-</header>
-
-<main class="inner">
-<section class="step" id="step-1">
-  <b>1</b>
-  <div>
-    <h2>Scan</h2>
-    <p>There is nothing to install or configure, and nothing leaves your machine. It needs Node 18 or later.</p>
-    <div class="snippet one"><pre>npx github:SiteQ8/miftah scan .</pre><button class="copy" type="button">Copy</button></div>
-    <p>It prints the number of assets, the years of exposure and the assets with the highest risk. Add <code>--html report.html</code> for a report to hand to someone, or <code>--cbom cbom.json</code> for an inventory in CycloneDX 1.6 that your SBOM tools can read.</p>
-  </div>
+<body class="guide">
+<a class="skip" href="#step-1">Skip to the first step</a>
+<div class="opening">
+  <header class="bar wrap"><a class="who" href="./">Miftah</a><nav><a class="code" href="./">How it works</a><a class="code" href="sample-report-en.html">Sample report</a><a class="code" href="https://github.com/SiteQ8/miftah">Code</a><a href="ar/start.html" lang="ar" hreflang="ar">العربية</a><a class="go" href="console.html">Open the console</a></nav></header>
+  <div class="title wrap"><h1>Run it on your repository</h1><p class="ask">Four steps give one project an inventory of its cryptography, and a check in the pipeline that fails only when something weak is added. The rest is for a whole organisation, with its goals, its plan and a scan every week.</p></div>
+</div>
+<main class="book wrap">
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li class="group">One project</li><li><a href="#step-1"><span class="no">1</span>Scan</a></li><li><a href="#step-2"><span class="no">2</span>Accept what is there today</a></li><li><a href="#step-3"><span class="no">3</span>Put it in the pipeline</a></li><li><a href="#step-4"><span class="no">4</span>Set your own numbers</a></li><li class="group">A whole organisation</li><li><a href="#estate">Read a whole organisation</a></li><li><a href="#goals">Turn the move into goals</a></li><li><a href="#plan">Plan the move around what you cannot change</a></li><li><a href="#govern">Look at it every week</a></li><li><a href="#progress">Measure what was done</a></li><li class="group">More</li><li><a href="#ncs2">Judge it by the Saudi standard</a></li><li><a href="#wrong">When the result looks wrong</a></li></ol></nav>
+<div class="steps">
+<section class="step" id="step-1"><h2><span class="no">1</span>Scan</h2>
+<p>There is nothing to install or configure, and nothing leaves your machine. It needs Node 18 or later.</p>
+<div class="cmd has" data-done="Copied"><pre tabindex="0">npx github:SiteQ8/miftah scan .</pre><button type="button" hidden>Copy</button></div>
+<p>It prints the number of assets, the years of exposure and the assets with the highest risk. Add <code>--html report.html</code> for a report to hand to someone, or <code>--cbom cbom.json</code> for an inventory in CycloneDX 1.6 that your SBOM tools can read.</p>
+<p>Look at <a href="sample-report-en.html">a sample of the report</a>.</p>
 </section>
 
-<section class="step" id="step-2">
-  <b>2</b>
-  <div>
-    <h2>Accept what is there today</h2>
-    <p>On code with some history the check would fail from the first run, and sooner or later someone would remove it. So record what is there today in a baseline.</p>
-    <div class="snippet"><pre>npx github:SiteQ8/miftah baseline .
+<section class="step" id="step-2"><h2><span class="no">2</span>Accept what is there today</h2>
+<p>On code with some history the check would fail from the first run, and sooner or later someone would remove it. So record what is there today in a baseline.</p>
+<div class="cmd has" data-done="Copied"><pre tabindex="0">npx github:SiteQ8/miftah baseline .
 git add .miftah-baseline.json
-git commit -m "Accept current cryptography"</pre><button class="copy" type="button">Copy</button></div>
-    <p>From then on the build fails only on what is added later. Nothing is hidden: the accepted findings stay in the report and the CBOM, and every run says how many the baseline covers and how many of them are fixed.</p>
-    <p>Each entry names its rule, file and title, so a reviewer can see in the pull request what is being accepted. Delete an entry and the build fails on it again.</p>
-    <p>The line number is not part of an entry, so moving code does not disturb the baseline. The file and the key size are, so the same call in another file counts as new. An accepted certificate counts as new again when it has less than 90 days left, less than 30, and when it has expired. <code class="nb">miftah baseline . --prune</code> removes the entries that are fixed.</p>
-  </div>
+git commit -m "Accept current cryptography"</pre><button type="button" hidden>Copy</button></div>
+<p>From then on the build fails only on what is added later. Nothing is hidden: the accepted findings stay in the report and the CBOM, and every run says how many the baseline covers and how many of them are fixed.</p>
+<p>Each entry names its rule, file and title, so a reviewer can see in the pull request what is being accepted. Delete an entry and the build fails on it again.</p>
+<p>The line number is not part of an entry, so moving code does not disturb the baseline. The file and the key size are, so the same call in another file counts as new. An accepted certificate counts as new again when it has less than 90 days left, less than 30, and when it has expired. <code>miftah baseline . --prune</code> removes the entries that are fixed.</p>
 </section>
 
-<section class="step" id="step-3">
-  <b>3</b>
-  <div>
-    <h2>Put it in the pipeline</h2>
-    <p>Copy the one that fits. All three check against the baseline, and the GitHub workflow also sends the findings to code scanning.</p>
-    <div class="tabs" role="tablist" aria-label="Pipeline">
-      <button type="button" role="tab" id="tab-gha" aria-controls="gha" aria-selected="true">GitHub Actions</button>
-      <button type="button" role="tab" id="tab-gl" aria-controls="gl" aria-selected="false">GitLab CI</button>
-      <button type="button" role="tab" id="tab-pc" aria-controls="pc" aria-selected="false">Pre-commit hook</button>
-    </div>
-    <div id="gha" role="tabpanel" aria-labelledby="tab-gha"><div class="snippet"><pre># Miftah in GitHub Actions.
+<section class="step" id="step-3"><h2><span class="no">3</span>Put it in the pipeline</h2>
+<p>Copy the one that fits. All three check against the baseline, and the GitHub workflow also sends the findings to code scanning.</p>
+<div class="tabs" role="tablist" aria-label="Pipeline"><button type="button" role="tab" id="tab-gha" aria-controls="gha" aria-selected="true">GitHub Actions</button><button type="button" role="tab" id="tab-gl" aria-controls="gl" aria-selected="false" tabindex="-1">GitLab CI</button><button type="button" role="tab" id="tab-pc" aria-controls="pc" aria-selected="false" tabindex="-1">Pre-commit hook</button></div>
+<div id="gha" role="tabpanel" aria-labelledby="tab-gha"><div class="cmd has file" data-done="Copied"><pre tabindex="0"># Miftah in GitHub Actions.
 #
 # Copy this to .github/workflows/miftah.yml in your repository.
 #
@@ -206,8 +109,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: cbom
-          path: cbom.json</pre><button class="copy" type="button">Copy</button></div></div>
-    <div id="gl" role="tabpanel" aria-labelledby="tab-gl" hidden><div class="snippet"><pre># Miftah in GitLab CI.
+          path: cbom.json</pre><button type="button" hidden>Copy</button></div></div>
+<div id="gl" role="tabpanel" aria-labelledby="tab-gl" hidden><div class="cmd has file" data-done="Copied"><pre tabindex="0"># Miftah in GitLab CI.
 #
 # Record a baseline first, or the job fails from the first pipeline:
 #
@@ -228,8 +131,8 @@ miftah:
     paths:
       - miftah.sarif
       - cbom.json
-    expire_in: 30 days</pre><button class="copy" type="button">Copy</button></div></div>
-    <div id="pc" role="tabpanel" aria-labelledby="tab-pc" hidden><div class="snippet"><pre>#!/bin/sh
+    expire_in: 30 days</pre><button type="button" hidden>Copy</button></div></div>
+<div id="pc" role="tabpanel" aria-labelledby="tab-pc" hidden><div class="cmd has file" data-done="Copied"><pre tabindex="0">#!/bin/sh
 # A pre-commit hook that stops new weak cryptography.
 #
 # Install with:
@@ -252,129 +155,222 @@ npx --yes github:SiteQ8/miftah scan . \
     echo "        Run 'npx github:SiteQ8/miftah scan . --baseline .miftah-baseline.json' to see it."
     echo "        If it is deliberate, accept it with 'miftah baseline .' and commit the baseline."
     exit 1
-  }</pre><button class="copy" type="button">Copy</button></div></div>
-    <table>
-      <thead><tr><th>Exit code</th><th>Meaning</th></tr></thead>
-      <tbody>
-        <tr><td><code>0</code></td><td>Nothing new at or above the level you set</td></tr>
-        <tr><td><code>1</code></td><td>Something new at or above <code class="nb">--fail-on</code></td></tr>
-        <tr><td><code>2</code></td><td>The scan could not run, for example because the baseline file is missing</td></tr>
-      </tbody>
-    </table>
-  </div>
+  }</pre><button type="button" hidden>Copy</button></div></div>
+<table>
+<thead><tr><th scope="col">Exit code</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>0</code></th><td>Nothing new at or above the level you set</td></tr>
+<tr><th scope="row"><code>1</code></th><td>Something new at or above <code>--fail-on</code></td></tr>
+<tr><th scope="row"><code>2</code></th><td>The scan could not run, for example because the baseline file is missing</td></tr>
+</tbody>
+</table>
 </section>
 
-<section class="step" id="step-4">
-  <b>4</b>
-  <div>
-    <h2>Set your own numbers</h2>
-    <p>The defaults are ten years of secrecy, a migration of five years and a quantum computer in 2033. They are assumptions, so set them to your own case.</p>
-    <div class="snippet one"><pre>miftah scan . <span class="nb">--shelf-life 25</span> <span class="nb">--migration 7</span> <span class="nb">--horizon 2035</span> <span class="nb">--exposure internal</span></pre><button class="copy" type="button">Copy</button></div>
-    <table>
-      <thead><tr><th>Option</th><th>Meaning</th></tr></thead>
-      <tbody>
-        <tr><td><code class="nb">--shelf-life</code></td><td>Years the data must stay secret. Medical records and legal archives need many, a session token almost none.</td></tr>
-        <tr><td><code class="nb">--migration</code></td><td>Years a full migration will take in your organisation.</td></tr>
-        <tr><td><code class="nb">--horizon</code></td><td>The year a quantum computer that breaks RSA is assumed to exist.</td></tr>
-        <tr><td><code class="nb">--exposure</code></td><td><code>internet</code>, <code>partner</code>, <code>internal</code> or <code>airgapped</code>. A closer network lowers the risk, but never to zero.</td></tr>
-      </tbody>
-    </table>
-  </div>
+<section class="step" id="step-4"><h2><span class="no">4</span>Set your own numbers</h2>
+<p>The defaults are ten years of secrecy, a migration of five years and a quantum computer in 2033. They are assumptions, so set them to your own case.</p>
+<div class="cmd has" data-done="Copied"><pre tabindex="0">miftah scan . \
+  --shelf-life 25 \
+  --migration 7 \
+  --horizon 2035 \
+  --exposure internal</pre><button type="button" hidden>Copy</button></div>
+<table>
+<thead><tr><th scope="col">Option</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>--shelf-life</code></th><td>Years the data must stay secret. Medical records and legal archives need many, a session token almost none.</td></tr>
+<tr><th scope="row"><code>--migration</code></th><td>Years a full migration will take in your organisation.</td></tr>
+<tr><th scope="row"><code>--horizon</code></th><td>The year a quantum computer that breaks RSA is assumed to exist.</td></tr>
+<tr><th scope="row"><code>--exposure</code></th><td><code>internet</code>, <code>partner</code>, <code>internal</code> or <code>airgapped</code>. A closer network lowers the risk, but never to zero.</td></tr>
+</tbody>
+</table>
 </section>
 
-<section id="estate">
-  <h2>Read a whole organisation</h2>
-  <p>Name the systems in one file, each with its folder, its endpoints or a saved scan, and say what a scan cannot know: who owns it, what data it holds, how many years that data must stay secret and when the move is due.</p>
-  <div class="snippet one"><pre>miftah estate estate.json <span class="nb">--brief brief.html</span> <span class="nb">--cbom cbom.json</span> <span class="nb">--register assets.csv</span></pre><button class="copy" type="button">Copy</button></div>
-  <p>The brief is for the people who decide. It says which systems are exposed and for how long, what needs a decision, the plan with its dates, what the scan did not see, and what it gives an assessor for the controls on cryptography and quantum computing in CORF, the framework of the Central Bank of Kuwait. <code class="nb">--lang ar</code> writes it in Arabic.</p>
-  <p>Look at <a href="sample-brief-en.html">a sample of the brief</a> or at <a href="https://github.com/SiteQ8/miftah/tree/main/examples/estate">the file behind it</a>.</p>
+<section class="step" id="estate"><h2>Read a whole organisation</h2>
+<p>Name the systems in one file, each with its folder, its endpoints or a saved scan, and say what a scan cannot know: who owns it, what data it holds, how many years that data must stay secret and when the move is due.</p>
+<div class="cmd has" data-done="Copied"><pre tabindex="0">miftah estate estate.json \
+  --brief brief.html \
+  --cbom cbom.json \
+  --register assets.csv</pre><button type="button" hidden>Copy</button></div>
+<p>The brief is for the people who decide. It says which systems are exposed and for how long, what needs a decision, the plan with its dates, what the scan did not see, and what it gives an assessor for the controls on cryptography and quantum computing in CORF, the framework of the Central Bank of Kuwait. <code>--lang ar</code> writes it in Arabic.</p>
+<p>Look at <a href="sample-brief-en.html">a sample of the brief</a> or at <a href="https://github.com/SiteQ8/miftah/tree/main/examples/strategy">the files behind it</a>.</p>
 </section>
 
-<section id="plan">
-  <h2>Plan the move around what you cannot change</h2>
-  <p>Add to the same file the number of teams, the months when nothing may change, the month a supplier is ready, the system that waits for another and the one that cannot move at all.</p>
-  <div class="snippet one"><pre>miftah plan estate.json <span class="nb">--html plan.html</span> <span class="nb">--csv plan.csv</span></pre><button class="copy" type="button">Copy</button></div>
-  <p>The plan says what to start with, each step with its months, what changes in it and why it does not come sooner, what will miss its date, what another team would change, and how each change is made and checked. The table opens in the tool where your team follows its work.</p>
-  <p>Look at <a href="sample-plan-en.html">a sample of the plan</a>.</p>
+<section class="step" id="goals"><h2>Turn the move into goals</h2>
+<p>A goal has a month in which it is due, the services or systems it covers, and the policies behind it. A violation is anything the scan finds against one of those policies, and the goal is done when none is left. So first say in the estate file what the organisation lives on, and what each service is worth.</p>
+<div class="cmd has file" data-done="Copied"><pre tabindex="0">"services": [
+  {
+    "name": "Instant payments",
+    "value": "high",
+    "why": "Money moves at once and cannot be called back",
+    "systems": ["payments-api", "settlement-link"]
+  }
+]</pre><button type="button" hidden>Copy</button></div>
+<p>Then let the scan suggest the first goals. They come from a list of eleven, and each one has a month that the plan can keep.</p>
+<div class="cmd has" data-done="Copied"><pre tabindex="0">miftah goals estate.json \
+  --write goals.json</pre><button type="button" hidden>Copy</button></div>
+<p>Take what fits and change the rest. This is one goal and one exception from such a file:</p>
+<div class="cmd has file" data-done="Copied"><pre tabindex="0">{
+  "goals": [
+    {
+      "template": "traffic",
+      "scope": { "value": "high" },
+      "target": "2028-04",
+      "owner": "Head of digital channels"
+    }
+  ],
+  "exceptions": [
+    {
+      "policy": "tls",
+      "system": "old-terminals",
+      "until": "2027-09",
+      "reason": "The terminals are replaced in September 2027"
+    }
+  ]
+}</pre><button type="button" hidden>Copy</button></div>
+<table>
+<thead><tr><th scope="col">Key</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>template</code></th><td>The goal from the list. <code>miftah goals list</code> prints all eleven, with the policies behind each one and who asks for them.</td></tr>
+<tr><th scope="row"><code>scope</code></th><td>What the goal covers, by one or more of <code>services</code>, <code>systems</code>, <code>value</code>, <code>critical</code>, <code>exposure</code>, <code>shelfLife</code> and <code>supplier</code>. Without it the goal has its usual scope.</td></tr>
+<tr><th scope="row"><code>target</code></th><td>The month in which it is due.</td></tr>
+<tr><th scope="row"><code>exceptions</code></th><td>What has to wait, with a reason and the month in which that ends. After that month it counts again.</td></tr>
+</tbody>
+</table>
+<p>Measure the goals whenever you like. The page shows how far each one is, what is still open in it and who answers for it, and the table opens in the tool where your team follows its work.</p>
+<div class="cmd has" data-done="Copied"><pre tabindex="0">miftah goals estate.json \
+  --goals goals.json \
+  --html goals.html \
+  --csv open.csv</pre><button type="button" hidden>Copy</button></div>
+<p>Look at <a href="sample-goals-en.html">a sample of the goals</a> or at <a href="https://github.com/SiteQ8/miftah/tree/main/examples/strategy">the files behind it</a>.</p>
 </section>
 
-<section id="progress">
-  <h2>Measure what was done</h2>
-  <p>Keep each scan with <code>--json</code>, then give two of them or more.</p>
-  <div class="snippet one"><pre>miftah progress january.json june.json <span class="nb">--html progress.html</span></pre><button class="copy" type="button">Copy</button></div>
-  <p>It says what was closed and what is left in each system, when the rest is done at this pace, and what is behind the plan as it stood at the first scan. A system that nobody read this time does not count as done. <code class="nb">--fail-on behind</code> fails when the work is behind the plan.</p>
-  <p>Look at <a href="sample-progress-en.html">a sample of the progress</a>.</p>
+<section class="step" id="plan"><h2>Plan the move around what you cannot change</h2>
+<p>Add to the same file the number of teams, the months when nothing may change, the month a supplier is ready, the system that waits for another and the one that cannot move at all.</p>
+<div class="cmd has" data-done="Copied"><pre tabindex="0">miftah plan estate.json \
+  --html plan.html \
+  --csv plan.csv</pre><button type="button" hidden>Copy</button></div>
+<p>The plan says what to start with, each step with its months, what changes in it and why it does not come sooner, what will miss its date, what another team would change, and how each change is made and checked. The table opens in the tool where your team follows its work.</p>
+<p>Look at <a href="sample-plan-en.html">a sample of the plan</a>.</p>
 </section>
 
-<section id="ncs2">
-  <h2>Judge it by the Saudi standard</h2>
-  <p>The National Cybersecurity Authority of Saudi Arabia published NCS-2:2026 in December 2026, with two levels. An entity picks its level by the nature and the sensitivity of its data.</p>
-  <div class="snippet one"><pre>miftah scan . <span class="nb">--standard ncs2</span> <span class="nb">--level moderate</span> <span class="nb">--html report.html</span> <span class="nb">--register assets.csv</span></pre><button class="copy" type="button">Copy</button></div>
-  <p>The report says what the level does not accept, with the number of the section and what it accepts in its place, and the replacements in the rest of the report follow the same level. <code class="nb">--fail-on standard</code> fails a build when the standard refuses something, and with a baseline only when that something is new.</p>
-  <p>The register is a spreadsheet of the cryptographic assets. The scan fills what it knows, and the owner, the data, the supplier and the date of the move stay empty for the people who know the systems. If the Saudi Central Bank supervises you, the same report sets out the four measures of its circular on quantum computing and the dates of two of them: the assets identified and classified by 31 December 2026, and the risk assessment by 31 March 2027.</p>
-  <p>Look at <a href="sample-ncs2-en.html">a sample of the report</a> and <a href="sample-register-en.csv">of the register</a>, or read <a href="https://nca.gov.sa/en/regulatory-documents/frameworks-and-standard-list/ncs/">the standard itself</a>.</p>
+<section class="step" id="govern"><h2>Look at it every week</h2>
+<p>One command scans every system again, adds the result to a history beside the estate file, and measures the goals against it.</p>
+<div class="cmd has" data-done="Copied"><pre tabindex="0">miftah govern estate.json \
+  --goals goals.json \
+  --html goals.html \
+  --fail-on late</pre><button type="button" hidden>Copy</button></div>
+<table>
+<thead><tr><th scope="col">With <code>--fail-on</code></th><th scope="col">The run fails when</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>late</code></th><td>The month of a goal has passed and something in it is still open</td></tr>
+<tr><th scope="row"><code>behind</code></th><td>A goal is late, or slower than its month asks for</td></tr>
+<tr><th scope="row"><code>new</code></th><td>The scan finds a violation that was not there before</td></tr>
+</tbody>
+</table>
+<p>Put it on a schedule. This workflow for GitHub runs on Sunday, and keeps the history in the repository so that the next scan has something to compare with.</p>
+<div class="cmd has file" data-done="Copied"><pre tabindex="0"># The goals of the migration, measured every week in GitHub Actions.
+#
+# Copy this to .github/workflows/goals.yml in the repository that holds estate.json.
+# The systems in that file are folders of the repository, saved scans or endpoints.
+#
+# Begin the history by hand, and commit it beside the estate file:
+#
+#   npx github:SiteQ8/miftah govern estate.json --history history.json
+#   git add estate.json history.json &amp;&amp; git commit -m "Begin the history of the goals"
+
+name: Goals of the migration
+
+on:
+  schedule:
+    # Sunday morning, before the week begins
+    - cron: '0 4 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  govern:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Scan every system and measure the goals
+        run: |
+          npx --yes github:SiteQ8/miftah govern estate.json \
+            --history history.json \
+            --html goals.html \
+            --csv open.csv \
+            --fail-on late
+
+      # Kept when a goal is late too, or the history has a gap in the very week
+      # that somebody will ask about.
+      - name: Keep the history
+        if: always()
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add history.json
+          git diff --cached --quiet || git commit -m 'Add the scan of this week'
+          git push
+
+      - name: Keep the page and the table
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: goals
+          path: |
+            goals.html
+            open.csv</pre><button type="button" hidden>Copy</button></div>
+<p>What could not be read counts as still open. The history holds the names of systems and algorithms, and no line of code.</p>
+<p>The console opens the same files. Drop the scan, the goals and the history on it, or write them into a page of their own:</p>
+<div class="cmd has" data-done="Copied"><pre tabindex="0">miftah govern estate.json \
+  --goals goals.json \
+  --json scan.json
+miftah console scan.json \
+  --goals goals.json \
+  --history miftah-history.json \
+  --out console.html</pre><button type="button" hidden>Copy</button></div>
 </section>
 
-<section id="wrong">
-  <h2>When the result looks wrong</h2>
-  <div class="answers">
-    <div>
-      <h3>It found more than a thousand findings</h3>
-      <p>Look at the paths first. Bundled or copied code outside the usual folders is the common cause, and <code>--exclude</code> or a line in <code>.miftahignore</code> leaves it out. Lockfiles are skipped already, because a <code>package-lock.json</code> holds a <code>sha512</code> hash for every package.</p>
-    </div>
-    <div>
-      <h3>It flagged our own list of weak algorithms</h3>
-      <p>Such a list, a test that checks the list, and a file named <code>vulnerable_config.env</code> are recognised and given a lower severity. They are not dropped, because a real key in a test file is still a real key. <code>--strict</code> turns this off.</p>
-    </div>
-    <div>
-      <h3>It flagged a placeholder</h3>
-      <p>Values like <code>your-app-password</code> and <code>${API_KEY}</code> are ignored. If another one gets through, accept it in the baseline and open an issue with the line.</p>
-    </div>
-    <div>
-      <h3>It found nothing at all</h3>
-      <p>Check the number of files in the summary. If it is zero, the code may be in a language or a format that Miftah does not read, and that is worth an issue too.</p>
-    </div>
-    <div>
-      <h3>The build fails and we cannot fix it today</h3>
-      <p>Run <code>miftah baseline .</code> and commit the file. The entry stays visible to whoever reviews it later, which a deleted check does not.</p>
-    </div>
-  </div>
+<section class="step" id="progress"><h2>Measure what was done</h2>
+<p>Keep each scan with <code>--json</code>, then give two of them or more.</p>
+<div class="cmd has" data-done="Copied"><pre tabindex="0">miftah progress january.json june.json \
+  --html progress.html</pre><button type="button" hidden>Copy</button></div>
+<p>It says what was closed and what is left in each system, when the rest is done at this pace, and what is behind the plan as it stood at the first scan. A system that nobody read this time does not count as done. <code>--fail-on behind</code> fails when the work is behind the plan.</p>
+<p>Look at <a href="sample-progress-en.html">a sample of the progress</a>.</p>
 </section>
+
+<section class="step" id="ncs2"><h2>Judge it by the Saudi standard</h2>
+<p>The National Cybersecurity Authority of Saudi Arabia published NCS-2:2026 in December 2026, with two levels. An entity picks its level by the nature and the sensitivity of its data.</p>
+<div class="cmd has" data-done="Copied"><pre tabindex="0">miftah scan . --standard ncs2 \
+  --level moderate \
+  --html report.html \
+  --register assets.csv</pre><button type="button" hidden>Copy</button></div>
+<p>The report says what the level does not accept, with the number of the section and what it accepts in its place, and the replacements in the rest of the report follow the same level. <code>--fail-on standard</code> fails a build when the standard refuses something, and with a baseline only when that something is new.</p>
+<p>The register is a spreadsheet of the cryptographic assets. The scan fills what it knows, and the owner, the data, the supplier and the date of the move stay empty for the people who know the systems. If the Saudi Central Bank supervises you, the same report sets out the four measures of its circular on quantum computing and the dates of two of them: the assets identified and classified by 31 December 2026, and the risk assessment by 31 March 2027.</p>
+<p>Look at <a href="sample-ncs2-en.html">a sample of the report</a> and <a href="sample-register-en.csv">of the register</a>, or read <a href="https://nca.gov.sa/en/regulatory-documents/frameworks-and-standard-list/ncs/">the standard itself</a>.</p>
+</section>
+
+<section class="step" id="wrong"><h2>When the result looks wrong</h2>
+<dl class="answers">
+<div><dt>It found more than a thousand findings</dt>
+<dd>Look at the paths first. Bundled or copied code outside the usual folders is the common cause, and <code>--exclude</code> or a line in <code>.miftahignore</code> leaves it out. Lockfiles are skipped already, because a <code>package-lock.json</code> holds a <code>sha512</code> hash for every package.</dd></div>
+<div><dt>It flagged our own list of weak algorithms</dt>
+<dd>Such a list, a test that checks the list, and a file named <code>vulnerable_config.env</code> are recognised and given a lower severity. They are not dropped, because a real key in a test file is still a real key. <code>--strict</code> turns this off.</dd></div>
+<div><dt>It flagged a placeholder</dt>
+<dd>Values like <code>your-app-password</code> and <code>${API_KEY}</code> are ignored. If another one gets through, accept it in the baseline and open an issue with the line.</dd></div>
+<div><dt>It found nothing at all</dt>
+<dd>Check the number of files in the summary. If it is zero, the code may be in a language or a format that Miftah does not read, and that is worth an issue too.</dd></div>
+<div><dt>The build fails and we cannot fix it today</dt>
+<dd>Run <code>miftah baseline .</code> and commit the file. The entry stays visible to whoever reviews it later, which a deleted check does not.</dd></div>
+</dl>
+</section>
+</div>
 </main>
-
-<footer>
-  <div class="inner">
-    <span>Miftah <bdi>0.13.0</bdi>, by <a href="https://github.com/SiteQ8">Ali AlEnezi</a></span>
-    <span>MIT licence</span>
-  </div>
-</footer>
-
-<script>
-document.querySelectorAll('.copy').forEach(function (button) {
-  button.addEventListener('click', function () {
-    var code = button.parentNode.querySelector('pre').textContent;
-    var done = function () {
-      button.textContent = 'Copied';
-      setTimeout(function () { button.textContent = 'Copy'; }, 1600);
-    };
-    if (navigator.clipboard) { navigator.clipboard.writeText(code).then(done); return; }
-    var area = document.createElement('textarea');
-    area.value = code;
-    document.body.appendChild(area);
-    area.select();
-    try { document.execCommand('copy'); done(); } finally { document.body.removeChild(area); }
-  });
-});
-
-var tabs = document.querySelectorAll('.tabs button');
-tabs.forEach(function (tab) {
-  tab.addEventListener('click', function () {
-    tabs.forEach(function (other) {
-      other.setAttribute('aria-selected', String(other === tab));
-      document.getElementById(other.getAttribute('aria-controls')).hidden = other !== tab;
-    });
-  });
-});
-</script>
+<footer class="foot"><div class="wrap"><div><p>Miftah is the work of <a href="https://3li.info">Ali AlEnezi</a>, a senior security architect in Kuwait. Its results help you sort the work and do not replace a review by a specialist.</p><p>Probe only servers you own or may test.</p></div><ul><li><a href="https://github.com/SiteQ8/miftah">Code on GitHub</a></li><li><a href="https://github.3li.info/">My other tools</a></li></ul></div></footer>
 </body>
 </html>

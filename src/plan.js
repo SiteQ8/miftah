@@ -5,10 +5,8 @@
 // touched, a system that waits for another, and the number of teams. It says what each
 // of them costs in time, and what will be late because of it.
 
-import path from 'node:path';
-
-import { inventory } from './scan.js';
-import { WORK, opensTraffic, summariseEstate } from './estate.js';
+import { inventory } from './inventory.js';
+import { WORK, opensTraffic, summariseEstate } from './summary.js';
 import { DEFAULT_PROFILE } from './risk.js';
 import { targetFor } from './roadmap.js';
 import { lookup } from './catalog.js';
@@ -37,10 +35,14 @@ const LAST = 12 * 60;
 export const toIndex = (text) => Number(text.slice(0, 4)) * 12 + Number(text.slice(5, 7)) - 1;
 export const toMonth = (index) => `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, '0')}`;
 
+// The last folder of a path, on any system. A dot is the folder the scan ran in, which has
+// no name in the result.
+const nameOf = (target) => String(target || '').split(/[\\/]+/).filter((part) => part && !/^\.+$/.test(part)).pop() || 'project';
+
 // A scan of one project is an estate of one system.
 export function asEstate(scan) {
   if (scan.estate) return scan;
-  const name = path.basename(path.resolve(String(scan.target || 'project'))) || 'project';
+  const name = nameOf(scan.target);
   const own = (list) => (list || []).map((item) => ({ ...item, system: name }));
   const gaps = [
     ...(scan.truncated ? [{ kind: 'truncated', detail: '' }] : []),
@@ -80,10 +82,32 @@ function target(asset, kind, level) {
   return targetFor(asset);
 }
 
-const STORE = /^MFT-K01[01]$/;
+// A line that names RSA without a size, such as an import, belongs to the RSA beside it whose
+// size is known. It is one change and not two.
+function joined(assets) {
+  return assets.filter((asset) => {
+    if (asset.bits || !asset.algorithm) return true;
+    const sized = assets.find((other) => other.bits && other.algorithm === asset.algorithm);
+    if (sized) sized.occurrences = sized.occurrences.concat(asset.occurrences);
+    return !sized;
+  });
+}
 
-// Everything that is still open in each system, by kind of work. Progress is measured on
-// the same list, so a plan and its progress cannot disagree on what counts.
+const STORE = /^MFT-K01[01]$/;
+// Versions of TLS, its suites, and code that accepts any certificate
+const TLS_RULE = /^MFT-(?:T0|L00[34]$)/;
+
+// The policy that an open item goes against
+function policyOf(kind, { rule, asset }) {
+  if (kind === 'keys') return 'key-exchange';
+  if (kind === 'signatures') return 'signatures';
+  if (kind === 'rest') return 'stored-data';
+  if (asset && (asset.materialType === 'secret-key' || asset.materialType === 'private-key')) return 'secrets';
+  return (asset && asset.protocol === 'tls') || TLS_RULE.test(rule || '') ? 'tls' : 'weak';
+}
+
+// Everything that is still open in each system, by kind of work. The plan, its progress and
+// the goals are all measured on this list, so they cannot disagree on what counts.
 export function openWork(scan, level = null) {
   const estate = asEstate(scan);
   const systems = new Map(estate.estate.systems.map((system) => [system.name, Object.fromEntries(WORK.map((kind) => [kind, []]))]));
@@ -103,15 +127,16 @@ export function openWork(scan, level = null) {
     const stores = findings.filter((finding) => STORE.test(finding.rule));
     if (stores.length) {
       const where = places(stores);
-      list.push({ id: 'keystore', name: 'Old keystore protection', to: 'PKCS#12 with AES-256 and SHA-256', uses: where.length, places: where.slice(0, 3) });
+      list.push({ id: 'keystore', policy: 'keystores', name: 'Old keystore protection', to: 'PKCS#12 with AES-256 and SHA-256', uses: where.length, places: where.slice(0, 3) });
     }
     const rest = findings.filter((finding) => !STORE.test(finding.rule));
     const named = new Set();
-    for (const asset of inventory(rest)) {
+    for (const asset of joined(inventory(rest))) {
       const uses = asset.occurrences || [];
       for (const use of uses) named.add(use.line ? `${use.file}:${use.line}` : use.file);
       list.push({
         id: asset.id,
+        policy: policyOf(kind, { asset }),
         name: asset.name,
         to: target(asset, kind, level),
         uses: uses.length,
@@ -124,7 +149,7 @@ export function openWork(scan, level = null) {
       const id = `${finding.rule}|${finding.title}`;
       const known = list.find((item) => item.id === id);
       if (known) known.uses += 1;
-      else list.push({ id, name: finding.title, to: finding.advice || '', uses: 1, places: places([finding]) });
+      else list.push({ id, policy: policyOf(kind, { rule: finding.rule }), name: finding.title, to: finding.advice || '', uses: 1, places: places([finding]) });
     }
     list.sort((a, b) => b.uses - a.uses || (a.name < b.name ? -1 : 1));
   }

@@ -5,15 +5,7 @@
 
 import { CLASSICAL, QUANTUM } from './catalog.js';
 
-export const SEVERITY = ['critical', 'high', 'medium', 'low', 'info'];
-
-export const SEVERITY_WEIGHT = {
-  critical: 100,
-  high: 70,
-  medium: 40,
-  low: 15,
-  info: 5
-};
+export { SEVERITY, SEVERITY_WEIGHT } from './severity.js';
 
 // A token surrounded by anything that is not an identifier character. Written
 // out rather than using \b so that names containing digits and dashes behave.
@@ -463,7 +455,9 @@ export const RULES = [
     id: 'MFT-K003',
     title: 'Static or all-zero initialisation vector',
     algorithm: null,
-    pattern: /(?:new\s+IvParameterSpec\s*\(\s*new\s+byte\s*\[\s*\d+\s*\]|iv\s*[:=]\s*(?:b?["'`](?:\\x00|0){8,}["'`]|new\s+Uint8Array\s*\(\s*\d+\s*\)|Buffer\.alloc\s*\(\s*\d+\s*\))|IV\s*=\s*["'`][^"'`]{8,}["'`])/i,
+    // The two letters end other words too, as in http-equiv="..." and div = "...", so they
+    // have to begin a word or stand as its last part, as in aesIv.
+    pattern: /(?:new\s+IvParameterSpec\s*\(\s*new\s+byte\s*\[\s*\d+\s*\]|(?:(?<![A-Za-z])[Ii][Vv]|[a-z]I[Vv])\s*(?:[:=]\s*(?:b?["'`](?:\\x00|0){8,}["'`]|new\s+Uint8Array\s*\(\s*\d+\s*\)|Buffer\.alloc\s*\(\s*\d+\s*\))|=\s*["'`][^"'`]{8,}["'`]))/,
     severity: 'high',
     classical: CLASSICAL.BROKEN,
     quantum: QUANTUM.UNKNOWN,

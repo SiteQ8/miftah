@@ -2,15 +2,22 @@
 // One assembled model, two renderers. Markdown for the pull request and the
 // ticket, HTML for the person who has to present it.
 
+import fs from 'node:fs';
+
 import { t, years, STRINGS } from './i18n.js';
 import { arabic, counted as inArabic } from './arabic.js';
-import { scoreEstate, band } from './risk.js';
+import { scoreEstate, band, tenth } from './risk.js';
 import { buildRoadmap } from './roadmap.js';
 import { runChecklist } from './agility.js';
 import { horizonStrip } from './timeline.js';
-import { THEME, SANS, SANS_AR, MONO, severityColour, shareColour, verdictText, readableOn } from './theme.js';
-import { countBySeverity } from './scan.js';
+import { SANS, SANS_AR, MONO, severityColour, shareColour, tokens, verdictText, readableOn } from './theme.js';
+import { fontFaces } from './fonts.js';
+import { ganttStyles } from './gantt.js';
+import { countBySeverity } from './inventory.js';
 import { NCS2, against, adviceOf, insteadOfAsset } from './ncs2.js';
+import { cased, escapeHtml, asHtml, voice } from './text.js';
+
+export { escapeHtml, asHtml };
 
 // `level` is a level of the Saudi standard. It adds the part on the standard, and the
 // replacements of the whole report become what that level accepts.
@@ -38,29 +45,10 @@ export function levelIn(scan) {
 const replacementOf = (asset, level) => (level && insteadOfAsset(asset, level)) || asset.replacement;
 const adviceFor = (finding, level) => (level && adviceOf(finding, level)) || finding.advice;
 
-export function escapeHtml(text) {
-  return String(text ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
 // The words of the scan in the language of the report. What has no Arabic yet
 // stays in English rather than going missing.
 function speaker(locale) {
   return (text) => (locale === 'ar' ? arabic(text) ?? String(text ?? '') : String(text ?? ''));
-}
-
-// Latin text inside an Arabic page keeps its own direction.
-export function asHtml(text, locale) {
-  const value = String(text ?? '');
-  if (/^miftah /.test(value)) return `<code>${escapeHtml(value)}</code>`;
-  // AES-256-GCM is one word, so it does not break at its hyphens.
-  const html = escapeHtml(value)
-    .replace(/(^|\s)(--[a-z][a-z-]*)/g, '$1<code>$2</code>')
-    .replace(/(?<![\w-])[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+/g, '<span class="nb">$&</span>');
-  return locale === 'ar' && value && !/[\u0600-\u06ff]/.test(value) ? `<bdi dir="ltr">${html}</bdi>` : html;
 }
 
 const counted = (severity, L, locale) => ['critical', 'high', 'medium', 'low', 'info']
@@ -186,14 +174,14 @@ export function toMarkdown(model, locale = 'en') {
   out.push('');
   const mosca = estate.mosca;
   out.push(mosca.breached
-    ? L('moscaBreached', { deficit: years(locale, mosca.deficit) })
-    : L('moscaClear', { slack: years(locale, Math.abs(mosca.deficit)) }));
+    ? L('moscaBreached', { deficit: years(locale, tenth(mosca.deficit)) })
+    : L('moscaClear', { slack: years(locale, tenth(Math.abs(mosca.deficit))) }));
   out.push('');
   out.push(`| | ${L('years')} |`);
   out.push(`| --- | --- |`);
   out.push(`| ${L('shelfLife')} | ${mosca.shelfLife} |`);
   out.push(`| ${L('migrationTime')} | ${mosca.migrationYears} |`);
-  out.push(`| ${L('yearsToHorizon')} | ${mosca.yearsToHorizon} |`);
+  out.push(`| ${L('yearsToHorizon')} | ${tenth(mosca.yearsToHorizon)} |`);
   out.push('');
 
   if (standard) standardMarkdown(standard, locale, out);
@@ -295,13 +283,13 @@ export function toMarkdown(model, locale = 'en') {
 // Severity is a filled label, so it stands out down a long table.
 export function severityChip(label, severity) {
   const background = severityColour(severity);
-  return `<span class="chip" style="background:${background};color:${readableOn(background)}">${escapeHtml(label)}</span>`;
+  return `<span class="chip" style="background:${background};color:${readableOn(background)}">${escapeHtml(cased(label))}</span>`;
 }
 
 // A quantum verdict is a word in its own colour. It is not a severity, so it
 // does not borrow the colours of one.
 function quantumWord(label, verdict) {
-  return `<strong class="verdict-word" style="color:${verdictText(verdict)}">${escapeHtml(label)}</strong>`;
+  return `<strong class="verdict-word" style="color:${verdictText(verdict)}">${escapeHtml(cased(label))}</strong>`;
 }
 
 // A column is [heading, class, what its cell does on a phone]. There a row is
@@ -332,17 +320,17 @@ function standardHtml(standard, locale, put) {
   const line = (key, names) => (names ? `<p>${asHtml(L(key, { names }), locale)}</p>` : '');
 
   const requirements = parts.requirements.map((row) => [
-    put(row.at), `<strong>${put(row.name)}</strong>`, quantumWord(L(`state.${row.state}`), STATE_VERDICT[row.state]), escapeHtml(row.found)
+    put(row.at), `<strong>${put(row.name)}</strong>`, quantumWord(L(`state.${row.state}`), STATE_VERDICT[row.state]), escapeHtml(cased(row.found))
   ]);
   const changes = parts.changes.map((row) => [
     quantumWord(L(`ncs.${row.verdict}`), STATE_VERDICT[row.verdict]),
     `<strong>${put(row.name)}</strong><span class="note">${put(row.why)}</span>`,
     put(row.at),
     `${row.places.map((place) => `<code>${escapeHtml(place)}</code>`).join(' ')}${row.more > 0 ? ` <span class="muted">+${row.more}</span>` : ''}`,
-    put(row.instead)
+    voice(locale).tell(row.instead || '')
   ]);
   const certificates = parts.certificates.map((cert) => [
-    `<strong>${put(cert.subject)}</strong>`, escapeHtml(cert.role),
+    `<strong>${put(cert.subject)}</strong>`, escapeHtml(cased(cert.role)),
     cert.faults.length ? cert.faults.map((fault) => `<span class="fault">${asHtml(fault, locale)}</span>`).join('') : quantumWord(L('ncs.accepted'), 'resistant')
   ]);
 
@@ -393,6 +381,7 @@ export function toHtml(model, locale = 'en') {
   const L = (key, vars) => t(locale, key, vars);
   const say = speaker(locale);
   const put = (text) => asHtml(say(text), locale);
+  const { tell } = voice(locale);
   const dir = STRINGS[locale] ? STRINGS[locale].dir : 'ltr';
   const { scan, estate, roadmap, agility, severity, standard, level } = model;
   const mosca = estate.mosca;
@@ -416,7 +405,7 @@ export function toHtml(model, locale = 'en') {
     .filter(([, count]) => count > 0)
     .map(([verdict, count]) => {
       const fill = shareColour(verdict);
-      return `<div style="--n:${count};--of:${estate.counts.assets}"><b style="background:${fill};color:${readableOn(fill)}">${count}</b><span>${escapeHtml(L(`quantum.${verdict}`))}</span></div>`;
+      return `<div style="--n:${count};--of:${estate.counts.assets}"><b style="background:${fill};color:${readableOn(fill)}">${count}</b><span>${escapeHtml(cased(L(`quantum.${verdict}`)))}</span></div>`;
     })
     .join('\n');
 
@@ -426,12 +415,12 @@ export function toHtml(model, locale = 'en') {
     const score = scored.get(asset.id) || { score: 0, band: 'none' };
     return [
       `<strong>${put(asset.name)}</strong>${asset.note ? `<span class="note">${put(asset.note)}</span>` : ''}`,
-      escapeHtml(L(`primitive.${asset.primitive}`)),
-      escapeHtml(L(`classical.${asset.classical}`)),
+      escapeHtml(cased(L(`primitive.${asset.primitive}`))),
+      escapeHtml(cased(L(`classical.${asset.classical}`))),
       quantumWord(L(`quantum.${asset.quantum}`), asset.quantum),
       `<span class="risk"><span class="risk-track"><span class="risk-fill" style="width:${score.score}%;background:${riskColour(score.score)}"></span></span><span class="risk-value">${score.score}</span></span>`,
       String(asset.occurrences.length),
-      put(replacementOf(asset, level))
+      tell(replacementOf(asset, level) || '')
     ];
   });
 
@@ -446,19 +435,19 @@ export function toHtml(model, locale = 'en') {
     ]);
 
   const agilityRows = agility.results.map((check) => [
-    `<span class="status status-${check.status}">${escapeHtml(L(`status.${check.status}`))}</span>`,
+    `<span class="status status-${check.status}">${escapeHtml(cased(L(`status.${check.status}`)))}</span>`,
     `<strong>${put(check.title)}</strong><span class="note">${put(check.why)}</span>`,
-    put(check.detail)
+    tell(check.detail || '')
   ]);
 
   const waves = roadmap.waves
     .map((wave) => {
       const rows = wave.items.map((item) => [
         `<strong>${put(item.from)}</strong>`,
-        put(item.to),
+        tell(item.to || ''),
         String(item.risk),
         String(item.occurrences),
-        escapeHtml(say(item.effort))
+        escapeHtml(cased(say(item.effort)))
       ]);
       return `<section class="wave">
   <h3>${escapeHtml(L('wave'))} ${wave.id}: ${escapeHtml(say(wave.name))} <span class="wave-window">${escapeHtml(say(wave.window))}</span></h3>
@@ -501,7 +490,7 @@ export function toHtml(model, locale = 'en') {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(L('title'))}</title>
 <style>
-${styles(dir)}
+${styles()}
 </style>
 </head>
 <body>
@@ -513,18 +502,18 @@ ${styles(dir)}
     </div>
     <dl class="meta">
       <div><dt>${escapeHtml(L('target'))}</dt><dd><code>${escapeHtml(scan.target || '')}</code></dd></div>
-      <div><dt>${escapeHtml(L('generated'))}</dt><dd>${escapeHtml(model.generatedAt.slice(0, 10))}</dd></div>
+      <div><dt>${escapeHtml(L('generated'))}</dt><dd>${escapeHtml(voice(locale).day(model.generatedAt))}</dd></div>
     </dl>
   </header>
 
   <h1>${escapeHtml(L('title'))}</h1>
 
   <div class="readout-number">
-    <span class="huge ${mosca.breached ? '' : 'clear'}">${mosca.breached ? mosca.deficit : Math.abs(mosca.deficit)}</span>
+    <span class="huge ${mosca.breached ? '' : 'clear'}">${tenth(Math.abs(mosca.deficit))}</span>
     <span class="huge-unit">${escapeHtml(mosca.breached ? L('exposedYears') : L('marginYears'))}</span>
   </div>
 
-  <p class="verdict">${escapeHtml(mosca.breached ? L('moscaBreached', { deficit: years(locale, mosca.deficit) }) : L('moscaClear', { slack: years(locale, Math.abs(mosca.deficit)) }))}</p>
+  <p class="verdict">${escapeHtml(mosca.breached ? L('moscaBreached', { deficit: years(locale, tenth(mosca.deficit)) }) : L('moscaClear', { slack: years(locale, tenth(Math.abs(mosca.deficit))) }))}</p>
 
   <figure class="horizon-figure">${horizon}</figure>
   <p class="horizon-note">${escapeHtml(L('moscaExplain'))}</p>
@@ -615,272 +604,18 @@ ${styles(dir)}
 </html>`;
 }
 
-export function styles(dir) {
-  const start = dir === 'rtl' ? 'right' : 'left';
-  const end = dir === 'rtl' ? 'left' : 'right';
-  return `
+// The stylesheet of every page that is written to a file, with its fonts and colours in it
+let sheet = '';
+export function styles() {
+  if (!sheet) {
+    sheet = `${fontFaces()}
 :root {
-  --vault: ${THEME.vault};
-  --vault-line: ${THEME.vaultLine};
-  --paper: ${THEME.paper};
-  --paper-raised: ${THEME.paperRaised};
-  --paper-line: ${THEME.paperLine};
-  --ink: ${THEME.ink};
-  --slate: ${THEME.slate};
-  --on-vault: ${THEME.onVault};
-  --on-vault-dim: ${THEME.onVaultDim};
-  --signal: ${THEME.signal};
-  --live: ${THEME.live};
-  --live-deep: ${THEME.liveDeep};
-  --alarm-deep: ${THEME.alarmDeep};
+${tokens()}
+  --sans: ${SANS};
+  --sans-ar: ${SANS_AR};
+  --mono: ${MONO};
 }
-
-* { box-sizing: border-box; }
-
-html, body { overflow-x: clip; }
-
-body {
-  margin: 0;
-  max-width: 100%;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: ${dir === 'rtl' ? SANS_AR : SANS};
-  font-size: 15px;
-  line-height: ${dir === 'rtl' ? 1.8 : 1.6};
-  font-variant-numeric: tabular-nums;
-  -webkit-font-smoothing: antialiased;
-}
-
-.vault { background: var(--vault); color: var(--on-vault); padding: 0 32px 44px; }
-.inner { max-width: 1180px; margin: 0 auto; }
-
-.bar {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px 32px;
-  padding: 22px 0 34px;
-}
-
-.brand { display: flex; align-items: baseline; }
-.wordmark { font-size: 19px; font-weight: 600; margin-${end}: 12px; }
-.wordmark-ar { font-size: 19px; color: var(--signal); }
-
-.meta { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 0; font-size: 14px; min-width: 0; max-width: 100%; }
-.meta dt { color: var(--on-vault-dim); margin: 0 0 2px; }
-.meta dd { margin: 0; color: var(--on-vault); }
-.meta code { font-family: ${MONO}; font-size: 13px; color: var(--on-vault); }
-
-.vault h1 { font-size: 26px; font-weight: 600; line-height: 1.4; color: var(--on-vault); margin: 0 0 22px; }
-
-.readout-number { display: flex; align-items: baseline; flex-wrap: wrap; }
-
-.huge {
-  font-size: 80px;
-  font-size: clamp(48px, 7vw, 80px);
-  font-weight: 400;
-  line-height: 1;
-  color: var(--signal);
-  margin-${end}: 16px;
-}
-
-.huge.clear { color: var(--live); }
-.huge-unit { font-size: 17px; color: var(--on-vault-dim); }
-
-.verdict { margin: 18px 0 0; max-width: 62ch; font-size: 17px; color: var(--on-vault); }
-.horizon-figure { margin: 28px 0 0; }
-.horizon-figure svg { display: block; width: calc(100% + 32px); height: auto; margin: 0 -16px; }
-.horizon-figure .narrow { display: none; }
-.horizon-note { margin: 16px 0 0; max-width: 68ch; font-size: 14px; color: var(--on-vault-dim); }
-
-main { padding: 0 32px 80px; }
-main > * { max-width: 1180px; margin-left: auto; margin-right: auto; }
-
-.figures {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 0 24px;
-  border-bottom: 1px solid var(--paper-line);
-  margin-bottom: 48px;
-}
-
-.figure { padding: 26px 0; }
-.figure-value { display: block; font-size: 30px; font-weight: 600; line-height: 1.2; }
-.figure-value strong { font-weight: inherit; }
-.figure-value small { font-size: 15px; font-weight: 400; color: var(--slate); }
-.figure-label { display: block; font-size: 14px; color: var(--slate); margin-top: 2px; }
-.headline .figure-value { color: var(--alarm-deep); }
-
-section { margin-bottom: 56px; }
-h2 { font-size: 24px; font-weight: 600; line-height: 1.4; margin: 0 0 12px; }
-h3 { font-size: 18px; font-weight: 600; line-height: 1.5; margin: 32px 0 6px; }
-p { margin: 0 0 14px; max-width: 74ch; }
-.shares { display: flex; margin: 20px 0; }
-.shares div { flex: var(--n); }
-.shares b { display: block; padding: 8px 12px; font-weight: 600; }
-.shares span { display: block; padding: 6px 0; padding-${end}: 12px; font-size: 14px; color: var(--slate); }
-
-table { width: 100%; border-collapse: collapse; margin: 14px 0; table-layout: fixed; }
-#inventory col.c-asset { width: 27%; }
-#inventory col.c-primitive { width: 12%; }
-#inventory col.c-classical { width: 9%; }
-#inventory col.c-quantum { width: 12%; }
-#inventory col.c-risk { width: 11%; }
-#inventory col.c-uses { width: 8%; }
-#inventory col.c-target { width: 21%; }
-#dependencies col.c-lib { width: 18%; }
-#dependencies col.c-eco { width: 8%; }
-#dependencies col.c-ver { width: 10%; }
-#dependencies col.c-prov { width: 16%; }
-#dependencies col.c-q { width: 12%; }
-#dependencies col.c-adv { width: 36%; }
-.wave col.c-asset { width: 24%; }
-.wave col.c-target { width: 46%; }
-.wave col.c-num { width: 10%; }
-.wave col.c-effort { width: 10%; }
-#certificates col.c-asset { width: 34%; }
-#certificates col.c-signature { width: 24%; }
-#certificates col.c-key { width: 18%; }
-#certificates col.c-days { width: 12%; }
-#certificates col.c-sev { width: 12%; }
-#agility col.c-status { width: 16%; }
-#agility col.c-check { width: 50%; }
-#agility col.c-advice { width: 34%; }
-.standard-verdict { font-size: 17px; font-weight: 600; }
-.by-requirement col.c-at { width: 13%; }
-.by-requirement col.c-name { width: 37%; }
-.by-requirement col.c-state { width: 14%; }
-.by-requirement col.c-found { width: 36%; }
-.by-use col.c-verdict { width: 13%; }
-.by-use col.c-use { width: 33%; }
-.by-use col.c-at { width: 9%; }
-.by-use col.c-where { width: 20%; }
-.by-use col.c-instead { width: 25%; }
-.by-certificate col.c-cert { width: 32%; }
-.by-certificate col.c-role { width: 14%; }
-.by-certificate col.c-lacks { width: 54%; }
-#circular col.c-asks { width: 32%; }
-#circular col.c-due { width: 14%; }
-#circular col.c-gives { width: 27%; }
-#circular col.c-adds { width: 27%; }
-.fault { display: block; }
-a { color: var(--ink); text-underline-offset: 3px; }
-#findings col.c-sev { width: 9%; }
-#findings col.c-what { width: 26%; }
-#findings col.c-where { width: 22%; }
-#findings col.c-adv { width: 43%; }
-th, td { overflow-wrap: break-word; }
-td .mono, td code { overflow-wrap: anywhere; }
-th { text-align: ${start}; font-size: 13px; font-weight: 600; line-height: 1.4; vertical-align: bottom; color: var(--slate); padding: 0 0 10px; padding-${end}: 16px; border-bottom: 2px solid var(--ink); }
-td { padding: 13px 0; padding-${end}: 16px; border-bottom: 1px solid var(--paper-line); vertical-align: top; }
-.nb { white-space: nowrap; }
-tbody tr:hover { background: var(--paper-raised); }
-
-.note { display: block; font-weight: 400; color: var(--slate); font-size: 14px; margin-top: 3px; max-width: 52ch; }
-.mono, code { font-family: ${MONO}; font-size: 13px; }
-/* A file path reads left to right even inside a right to left document. */
-code, .mono { direction: ltr; unicode-bidi: isolate; display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
-code { color: var(--slate); }
-
-.chip { display: inline-block; padding: 2px 9px; font-size: 13px; font-weight: 600; white-space: nowrap; }
-.verdict-word { font-weight: 600; }
-bdi { unicode-bidi: isolate; }
-/* Some fonts draw the x between two numbers as a multiplication sign. */
-${dir === 'rtl' ? 'bdi, .nb, code' : 'body'} { font-variant-ligatures: no-contextual; }
-.risk { white-space: nowrap; }
-.risk-track { display: inline-block; vertical-align: middle; width: 58px; height: 6px; background: var(--paper-line); overflow: hidden; }
-.risk-fill { display: block; height: 6px; }
-.risk-value { display: inline-block; vertical-align: middle; margin-${start}: 8px; font-variant-numeric: tabular-nums; font-size: 13px; color: var(--slate); }
-
-.wave { margin-bottom: 40px; }
-.wave-window { font-size: 14px; font-weight: 400; color: var(--slate); margin-${start}: 8px; }
-.agility-score strong { font-size: 18px; }
-.agility-score small { font-size: inherit; }
-.status { font-weight: 600; }
-.status-pass { color: var(--live-deep); }
-.status-fail { color: var(--alarm-deep); }
-.status-manual, .muted { color: var(--slate); font-weight: 400; }
-.empty { color: var(--slate); }
-
-ol, ul { margin: 0 0 14px; padding: 0; padding-${start}: 24px; max-width: 74ch; }
-li { margin-bottom: 12px; }
-
-/* Where a table does not fit, a row is written as a block, under its first cell. */
-@media screen and (max-width: 860px) {
-  table, tbody { display: block; }
-  thead, colgroup { display: none; }
-  table { border-top: 2px solid var(--ink); }
-  tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 20px; padding: 14px 0; border-bottom: 1px solid var(--paper-line); }
-  td { flex: 0 1 auto; padding: 0; border: 0; }
-  td:empty { display: none; }
-  td.line { flex: 1 0 100%; min-width: 0; }
-  td[data-th]::before { content: attr(data-th) ": "; color: var(--slate); font-weight: 400; }
-  #findings td:nth-child(2) { flex: 1 1 0; min-width: 60%; }
-  .by-requirement td:nth-child(2) { order: -1; }
-  .by-use td:first-child { order: 1; }
-  .by-use td:nth-child(2) { order: 0; }
-  .by-use td { order: 2; }
-  .note { max-width: none; }
-}
-
-@media (max-width: 620px) {
-  .vault { padding: 0 18px 32px; }
-  main { padding: 0 18px 60px; }
-  .figure { padding: 14px 0; }
-  .shares { display: block; }
-  .shares div { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
-  .shares b { flex: none; width: calc(var(--n) / var(--of) * 80%); min-width: 36px; }
-  .shares span { padding: 0; }
-  .horizon-figure .wide { display: none; }
-  .horizon-figure .narrow { display: block; }
-}
-
-/* On paper the columns are narrower, the drawing is the small one, and a risk is
-   its number without the bar. */
-@page { margin: 14mm; }
-@media print {
-  body { background: #fff; font-size: 10pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .vault { background: #fff; color: var(--ink); padding: 0 0 20pt; border-bottom: 2px solid var(--ink); }
-  .vault h1, .horizon-note, .meta dt, .huge-unit, .wordmark-ar { color: var(--slate); }
-  .verdict, .meta dd, .meta code, .wordmark { color: var(--ink); }
-  .verdict, .huge-unit, h3 { font-size: 11pt; }
-  .huge { font-size: 44pt; color: var(--alarm-deep); }
-  .huge.clear { color: var(--live-deep); }
-  main { padding: 0; }
-  .horizon-figure .wide { display: none; }
-  .horizon-figure .narrow { display: block; max-width: 420px; }
-  .horizon-figure text { fill: var(--ink); }
-  section { margin-bottom: 20pt; }
-  h2, h3, .wave > p, thead { break-after: avoid; }
-  tr, li, .shares { break-inside: avoid; }
-  tbody tr:hover { background: none; }
-  table { font-size: 9pt; }
-  th { font-size: 8pt; }
-  th, td { padding-${end}: 8px; }
-  td { padding-top: 7px; padding-bottom: 7px; }
-  .note { font-size: 8pt; margin-top: 0; }
-  code { font-size: 8pt; }
-  .chip { padding: 0 6px; font-size: 8pt; }
-  .risk-track { display: none; }
-  .risk-value { margin: 0; color: var(--ink); font-size: inherit; }
-  #inventory col.c-asset { width: 31%; }
-  #inventory col.c-primitive { width: 14%; }
-  #inventory col.c-classical { width: 9%; }
-  #inventory col.c-quantum { width: 11%; }
-  #inventory col.c-risk { width: 7%; }
-  #inventory col.c-uses { width: 8%; }
-  #inventory col.c-target { width: 20%; }
-  #findings col.c-sev { width: 10%; }
-  #findings col.c-what { width: 27%; }
-  #findings col.c-where { width: 22%; }
-  #findings col.c-adv { width: 41%; }
-  .by-use col.c-verdict { width: 12%; }
-  .by-use col.c-use { width: 31%; }
-  .by-use col.c-at { width: 9%; }
-  .by-use col.c-where { width: 25%; }
-  .by-use col.c-instead { width: 23%; }
-  #circular > p { break-after: avoid; }
-}
-`;
+${fs.readFileSync(new URL('./report.css', import.meta.url), 'utf8')}${ganttStyles}`;
+  }
+  return sheet;
 }

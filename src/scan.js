@@ -5,12 +5,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { RULES, SCANNABLE, SCANNABLE_NAMES, SKIP_DIRS, SEVERITY_WEIGHT } from './rules.js';
+import { inventory } from './inventory.js';
 import { isManifest, scanDependencies } from './deps.js';
 import { readCertificates, describeCertificate, certificateIdentity, fromDer } from './certs.js';
 import { isKeystore, keystoreFindings, readKeystore } from './keystore.js';
 import { lookup, gradeModulus, CLASSICAL, QUANTUM } from './catalog.js';
 import { asUsed, listGoesOn } from './line.js';
 import { curveOnLine, namesOnLine } from './named.js';
+
+export { inventory, countBySeverity } from './inventory.js';
 
 const MAX_BYTES = 2 * 1024 * 1024;
 const MAX_LINE = 4000;
@@ -355,6 +358,10 @@ const CATALOGUE_FILE_MIN = 10;
 // is the common case: "Remove RC4, 3DES, export and null ciphers".
 const DISCUSSING = /\b(?:remove|removed|disable|disabled|avoid|prefer|deprecat\w*|forbid\w*|reject\w*|block(?:ed|s)?|insecure|unsupported|legacy|obsolete|no longer|should not|must not|do not|don't|weak(?:er|est)?)\b/i;
 
+// A call to a cryptographic interface is a use, whatever stands on the lines around it. A
+// short Java method can prepare RSA, ECDH and a cipher one under the other.
+const CALLS = /\b(?:getInstance|create(?:Hash|Hmac|Cipheriv|Decipheriv|Sign|Verify|ECDH|DiffieHellman)|generateKeyPair(?:Sync)?|generate_private_key|EVP_[A-Za-z0-9_]+|(?:rsa|ecdsa|ecdh|x509|tls)\.[A-Z]\w*)\s*\(/;
+
 // A regex naming algorithms is a detector, not a use of them. The second
 // alternative catches a plain literal being tested, /md5|md2|md4/.test(x),
 // which carries none of the usual regex metacharacters.
@@ -455,7 +462,7 @@ function markCatalogueLines(findings, lines = []) {
       && (REGEX_LITERAL.test(source) || LITERAL_COLLECTION.test(source)
         || saysSomething(source) || PROBE_COMMAND.test(source));
 
-    if (names.size >= CATALOGUE_MIN || DISCUSSING.test(source) || BARE_LITERALS.test(source) || talkingAbout) {
+    if ((names.size >= CATALOGUE_MIN && !CALLS.test(source)) || DISCUSSING.test(source) || BARE_LITERALS.test(source) || talkingAbout) {
       finding.context = 'catalogue';
     }
   }
@@ -505,9 +512,16 @@ function windowAround(lines, index, radius = CONTEXT_LINES) {
   return lines.slice(Math.max(0, index - radius), index + radius + 1).join('\n');
 }
 
+// RSA both signs and seals keys, and only the second kind can be recorded today and opened
+// later. A file that signs with it and never encrypts says which of the two it does.
+const SIGNING = /\bPSS\b|\.sign\s*\(|\bcreateSign\b|\bSignature\.getInstance\b|\bRS(?:256|384|512)\b|SHA-?\d+withRSA|\brsa\.SignP\w+|\bRSA_sign\w*|\bEVP_DigestSign\w*/i;
+const SEALING = /\bOAEP\b|\b(?:public|private)(?:En|De)crypt\b|Cipher\.getInstance\(\s*"RSA|\brsa\.(?:En|De)crypt\w*|\bRSA_(?:public|private)_(?:en|de)crypt\b|\.(?:en|de)crypt\s*\(|wrap_?key/i;
+const signsWithRsa = (text) => SIGNING.test(text) && !SEALING.test(text);
+
 export function scanText(text, file, options = {}) {
   const findings = [];
   const pathContext = classifyPath(file);
+  const signs = signsWithRsa(text);
   const lines = text.split(/\r?\n/);
   const seen = new Set();
   const lastLine = new Map();
@@ -614,6 +628,7 @@ export function scanText(text, file, options = {}) {
         column: match.index + 1,
         bits,
         ...(exact ? { exact } : {}),
+        ...(signs && algorithm === 'RSA' ? { use: 'signature' } : {}),
         ...(curve ? { curve } : {}),
         ...(iterations ? { iterations } : {}),
         detail,
@@ -674,6 +689,8 @@ export function scanTree(root, options = {}) {
   const ignoreRules = options.ignoreFile === false ? [] : loadIgnore(root);
 
   for (const file of files) {
+    const where = path.relative(root, file) || path.basename(file);
+    const leftOut = ignoreRules.length > 0 && isIgnored(where, ignoreRules);
     let stat;
     try {
       stat = fs.statSync(file);
@@ -686,8 +703,7 @@ export function scanTree(root, options = {}) {
       continue;
     }
     if (isKeystore(file)) {
-      const where = path.relative(root, file) || path.basename(file);
-      if (ignoreRules.length && isIgnored(where, ignoreRules)) {
+      if (leftOut) {
         ignored += 1;
         continue;
       }
@@ -708,8 +724,7 @@ export function scanTree(root, options = {}) {
     }
     if (text.includes('\u0000')) {
       // A certificate in DER is binary and still has to be counted.
-      const where = path.relative(root, file) || path.basename(file);
-      if (looksLikeCertificate(file) && !(ignoreRules.length && isIgnored(where, ignoreRules))) {
+      if (looksLikeCertificate(file) && !leftOut) {
         certFiles.push(file);
         scanned += 1;
       } else {
@@ -717,8 +732,9 @@ export function scanTree(root, options = {}) {
       }
       continue;
     }
-    if (isManifest(file)) manifests.push(file);
-    if (looksLikeCertificate(file)) certFiles.push(file);
+    // What is left out is left out as a certificate and as a list of libraries too.
+    if (isManifest(file) && !leftOut) manifests.push(file);
+    if (looksLikeCertificate(file) && !leftOut) certFiles.push(file);
     recordSignal(signals, root, file);
     if (isLockfile(file) && options.lockfiles !== true) {
       skipped += 1;
@@ -728,13 +744,12 @@ export function scanTree(root, options = {}) {
       skipped += 1;
       continue;
     }
-    if (ignoreRules.length && isIgnored(path.relative(root, file), ignoreRules)) {
+    if (leftOut) {
       ignored += 1;
       continue;
     }
     scanned += 1;
-    const relative = path.relative(root, file) || path.basename(file);
-    findings.push(...scanText(text, relative, { ...options, named }));
+    findings.push(...scanText(text, where, { ...options, named }));
   }
 
   // Certificates are parsed rather than pattern matched, so a signature
@@ -791,67 +806,6 @@ export function scanTree(root, options = {}) {
     certificates,
     assets: inventory(allFindings)
   };
-}
-
-// Fold findings into one row per algorithm. This is what the CBOM and the
-// risk model both consume.
-export function inventory(findings) {
-  const assets = new Map();
-
-  for (const finding of findings) {
-    // A finding is only an inventory entry if it names something cryptographic.
-    // Disabled certificate verification is a real problem, but it is not an
-    // asset, and putting it in the CBOM would be a category error.
-    const name = finding.algorithm || finding.mode || finding.materialType || finding.protocol;
-    if (!name) continue;
-
-    const bucket = finding.bits ? `${name}-${finding.bits}` : name;
-    if (!assets.has(bucket)) {
-      const meta = lookup(finding.algorithm) || {};
-      const label = finding.assetLabel || meta.name || name;
-      assets.set(bucket, {
-        id: bucket,
-        name: finding.bits ? `${label} ${finding.bits}` : label,
-        algorithm: finding.algorithm,
-        mode: finding.mode || null,
-        protocol: finding.protocol || null,
-        materialType: finding.materialType || null,
-        primitive: finding.assetPrimitive || meta.primitive || 'unknown',
-        classical: finding.classical || meta.classical || CLASSICAL.ACCEPTABLE,
-        quantum: finding.quantum || meta.quantum || QUANTUM.UNKNOWN,
-        nistLevel: meta.nistLevel || 0,
-        oid: meta.oid || null,
-        replacement: meta.replacement || null,
-        note: meta.note || '',
-        bits: finding.bits || null,
-        functions: meta.functions || [],
-        severity: finding.severity,
-        occurrences: []
-      });
-    }
-    const asset = assets.get(bucket);
-    if (SEVERITY_WEIGHT[finding.severity] > SEVERITY_WEIGHT[asset.severity]) {
-      asset.severity = finding.severity;
-    }
-    // One low count among good ones makes the row of PBKDF2 weak.
-    if (finding.algorithm === 'PBKDF2' && finding.classical === CLASSICAL.WEAK) asset.classical = CLASSICAL.WEAK;
-    asset.occurrences.push({
-      file: finding.file,
-      line: finding.line,
-      rule: finding.rule,
-      detail: finding.detail || undefined
-    });
-  }
-
-  return [...assets.values()].sort(
-    (a, b) => SEVERITY_WEIGHT[b.severity] - SEVERITY_WEIGHT[a.severity] || b.occurrences.length - a.occurrences.length
-  );
-}
-
-export function countBySeverity(findings) {
-  const counts = { critical: 0, high: 0, medium: 0, low: 0, info: 0 };
-  for (const finding of findings) counts[finding.severity] += 1;
-  return counts;
 }
 
 export default scanTree;

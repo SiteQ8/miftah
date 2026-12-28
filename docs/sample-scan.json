@@ -1,8 +1,8 @@
 {
   "generator": "miftah",
   "target": "examples/sample-estate",
-  "startedAt": "2026-12-28T08:56:01.885Z",
-  "durationMs": 22,
+  "startedAt": "2026-12-20T08:00:00.000Z",
+  "durationMs": 0,
   "filesFound": 7,
   "truncated": false,
   "limits": {
@@ -614,6 +614,7 @@
       "line": 5,
       "column": 38,
       "bits": 2048,
+      "use": "signature",
       "detail": "modulus 2048 bits",
       "evidence": "return crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });"
     },
@@ -635,6 +636,7 @@
       "line": 9,
       "column": 38,
       "bits": 1024,
+      "use": "signature",
       "detail": "modulus 1024 bits",
       "evidence": "return crypto.generateKeyPairSync('rsa', { modulusLength: 1024 });"
     },
@@ -765,6 +767,7 @@
       "line": 23,
       "column": 92,
       "bits": null,
+      "use": "signature",
       "detail": "",
       "evidence": "return crypto.createSign('SHA256').update(payload).sign({ key, padding: crypto.constants.RSA_PKCS1_PADDING });"
     },
@@ -786,6 +789,7 @@
       "line": 23,
       "column": 92,
       "bits": null,
+      "use": "signature",
       "detail": "",
       "evidence": "return crypto.createSign('SHA256').update(payload).sign({ key, padding: crypto.constants.RSA_PKCS1_PADDING });"
     },

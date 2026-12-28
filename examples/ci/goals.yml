@@ -1,0 +1,58 @@
+# The goals of the migration, measured every week in GitHub Actions.
+#
+# Copy this to .github/workflows/goals.yml in the repository that holds estate.json.
+# The systems in that file are folders of the repository, saved scans or endpoints.
+#
+# Begin the history by hand, and commit it beside the estate file:
+#
+#   npx github:SiteQ8/miftah govern estate.json --history history.json
+#   git add estate.json history.json && git commit -m "Begin the history of the goals"
+
+name: Goals of the migration
+
+on:
+  schedule:
+    # Sunday morning, before the week begins
+    - cron: '0 4 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  govern:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Scan every system and measure the goals
+        run: |
+          npx --yes github:SiteQ8/miftah govern estate.json \
+            --history history.json \
+            --html goals.html \
+            --csv open.csv \
+            --fail-on late
+
+      # Kept when a goal is late too, or the history has a gap in the very week
+      # that somebody will ask about.
+      - name: Keep the history
+        if: always()
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add history.json
+          git diff --cached --quiet || git commit -m 'Add the scan of this week'
+          git push
+
+      - name: Keep the page and the table
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: goals
+          path: |
+            goals.html
+            open.csv

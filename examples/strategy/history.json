@@ -1,0 +1,91 @@
+{
+  "generator": "miftah",
+  "kind": "history",
+  "version": 1,
+  "names": {
+    "certificates|44FBE8251950F028": "contracts.sample-bank.example",
+    "certificates|E32BF4FE5EE8C39E": "partners.sample-bank.example",
+    "key-exchange|DH-2048": "DH 2048",
+    "key-exchange|ECDH": "ECDH",
+    "key-exchange|ED25519": "Curve25519 family",
+    "key-exchange|RSA": "RSA",
+    "key-exchange|RSA-3072": "RSA 3072",
+    "keystores|keystore": "Old keystore protection",
+    "secrets|secret-key": "Embedded secret key material",
+    "signatures|ECDSA": "ECDSA",
+    "signatures|ED25519": "Curve25519 family",
+    "signatures|RSA": "RSA",
+    "signatures|RSA-2048": "RSA 2048",
+    "signatures|RSA-3072": "RSA 3072",
+    "stored-data|AES-128": "AES-128",
+    "suppliers|Example Archive Co": "Example Archive Co",
+    "suppliers|Example Cards Co": "Example Cards Co",
+    "suppliers|Example Networks": "Example Networks",
+    "tls|tls": "TLS configuration",
+    "weak|3DES": "3DES",
+    "weak|SHA-1": "SHA-1",
+    "weak|ssh": "SSH configuration"
+  },
+  "readings": [
+    { "at": "2026-03-01", "level": null, "systems": {
+      "payments-api": { "full": true, "open": ["certificates|E32BF4FE5EE8C39E", "dates|none", "key-exchange|ECDH", "keystores|keystore", "signatures|RSA-2048", "weak|3DES"] },
+      "settlement-link": { "full": true, "open": ["dates|none", "key-exchange|DH-2048", "key-exchange|ED25519", "owners|data", "owners|owner", "owners|secrecy", "signatures|RSA", "weak|SHA-1", "weak|ssh"] },
+      "customer-portal": { "full": true, "open": ["key-exchange|ECDH", "key-exchange|ED25519", "signatures|RSA", "tls|tls"] },
+      "mobile-api": { "full": true, "open": ["key-exchange|ED25519", "secrets|secret-key", "signatures|ECDSA"] },
+      "card-switch": { "full": false, "open": ["inventory|missing|card-switch.json", "suppliers|Example Cards Co"] },
+      "branch-gateway": { "full": true, "open": ["dates|none", "key-exchange|DH-2048", "key-exchange|ED25519", "owners|data", "owners|owner", "owners|secrecy", "signatures|ED25519", "signatures|RSA", "stored-data|AES-128", "suppliers|Example Networks", "weak|SHA-1", "weak|ssh"] },
+      "document-signing": { "full": true, "open": ["certificates|44FBE8251950F028", "owners|data", "owners|owner", "owners|secrecy", "signatures|RSA-3072", "weak|SHA-1"] },
+      "old-terminals": { "full": true, "open": ["owners|data", "owners|owner", "owners|secrecy", "tls|tls", "weak|3DES"] },
+      "records-archive": { "full": true, "open": ["dates|none", "key-exchange|RSA-3072", "suppliers|Example Archive Co"] },
+      "data-warehouse": { "full": false, "open": ["dates|none", "inventory|nothing|", "owners|data", "owners|owner", "owners|secrecy"] }
+    } },
+    { "at": "2026-05-03", "level": null, "systems": {
+      "payments-api": { "full": true, "open": ["certificates|E32BF4FE5EE8C39E", "dates|none", "key-exchange|ECDH", "keystores|keystore", "signatures|RSA-2048", "weak|3DES"] },
+      "customer-portal": { "full": true, "open": ["key-exchange|ECDH", "key-exchange|ED25519", "signatures|RSA"] },
+      "settlement-link": { "full": true, "open": ["dates|none", "key-exchange|ED25519", "signatures|RSA"] },
+      "mobile-api": { "full": true, "open": ["key-exchange|ED25519", "signatures|ECDSA"] },
+      "card-switch": { "full": false, "open": ["inventory|missing|card-switch.json", "suppliers|Example Cards Co"] },
+      "branch-gateway": { "full": true, "open": ["dates|none", "key-exchange|DH-2048", "key-exchange|ED25519", "owners|data", "owners|owner", "owners|secrecy", "signatures|ED25519", "signatures|RSA", "stored-data|AES-128", "suppliers|Example Networks", "weak|SHA-1", "weak|ssh"] },
+      "document-signing": { "full": true, "open": ["certificates|44FBE8251950F028", "owners|data", "owners|owner", "owners|secrecy", "signatures|RSA-3072", "weak|SHA-1"] },
+      "old-terminals": { "full": true, "open": ["owners|data", "owners|owner", "owners|secrecy", "tls|tls", "weak|3DES"] },
+      "records-archive": { "full": true, "open": ["dates|none", "key-exchange|RSA-3072", "suppliers|Example Archive Co"] },
+      "data-warehouse": { "full": false, "open": ["dates|none", "inventory|nothing|", "owners|data", "owners|owner", "owners|secrecy"] }
+    } },
+    { "at": "2026-07-05", "level": null, "systems": {
+      "payments-api": { "full": true, "open": ["certificates|E32BF4FE5EE8C39E", "key-exchange|ECDH", "keystores|keystore", "signatures|RSA-2048", "weak|3DES"] },
+      "customer-portal": { "full": true, "open": ["key-exchange|ECDH", "key-exchange|ED25519", "signatures|RSA"] },
+      "settlement-link": { "full": true, "open": ["key-exchange|ED25519", "signatures|RSA"] },
+      "mobile-api": { "full": true, "open": ["key-exchange|ED25519", "signatures|ECDSA"] },
+      "card-switch": { "full": false, "open": ["inventory|missing|card-switch.json", "suppliers|Example Cards Co"] },
+      "branch-gateway": { "full": true, "open": ["dates|none", "key-exchange|DH-2048", "key-exchange|ED25519", "owners|data", "owners|owner", "owners|secrecy", "signatures|ED25519", "signatures|RSA", "stored-data|AES-128", "suppliers|Example Networks", "weak|SHA-1", "weak|ssh"] },
+      "old-terminals": { "full": true, "open": ["owners|data", "owners|owner", "owners|secrecy", "tls|tls", "weak|3DES"] },
+      "records-archive": { "full": true, "open": ["dates|none", "key-exchange|RSA-3072", "suppliers|Example Archive Co"] },
+      "data-warehouse": { "full": true, "open": ["dates|none", "key-exchange|RSA", "stored-data|AES-128"] },
+      "document-signing": { "full": true, "open": ["certificates|44FBE8251950F028", "owners|data", "owners|owner", "owners|secrecy", "signatures|RSA-3072"] }
+    } },
+    { "at": "2026-09-06", "level": null, "systems": {
+      "payments-api": { "full": true, "open": ["certificates|E32BF4FE5EE8C39E", "key-exchange|ECDH", "keystores|keystore", "signatures|RSA-2048"] },
+      "customer-portal": { "full": true, "open": ["key-exchange|ECDH", "key-exchange|ED25519", "signatures|RSA"] },
+      "settlement-link": { "full": true, "open": ["key-exchange|ED25519", "signatures|RSA"] },
+      "mobile-api": { "full": true, "open": ["key-exchange|ED25519", "signatures|ECDSA"] },
+      "card-switch": { "full": false, "open": ["inventory|missing|card-switch.json", "suppliers|Example Cards Co"] },
+      "branch-gateway": { "full": true, "open": ["dates|none", "key-exchange|DH-2048", "key-exchange|ED25519", "owners|data", "owners|owner", "owners|secrecy", "signatures|ED25519", "signatures|RSA", "stored-data|AES-128", "suppliers|Example Networks", "weak|SHA-1", "weak|ssh"] },
+      "old-terminals": { "full": true, "open": ["owners|data", "owners|owner", "owners|secrecy", "tls|tls", "weak|3DES"] },
+      "records-archive": { "full": true, "open": ["key-exchange|RSA-3072"] },
+      "document-signing": { "full": true, "open": ["certificates|44FBE8251950F028", "signatures|RSA-3072"] },
+      "data-warehouse": { "full": true, "open": ["key-exchange|RSA", "stored-data|AES-128"] }
+    } },
+    { "at": "2026-11-01", "level": null, "systems": {
+      "customer-portal": { "full": true, "open": ["key-exchange|ECDH", "key-exchange|ED25519", "signatures|RSA"] },
+      "payments-api": { "full": true, "open": ["certificates|E32BF4FE5EE8C39E", "key-exchange|ECDH", "signatures|RSA-2048"] },
+      "settlement-link": { "full": true, "open": ["key-exchange|ED25519", "signatures|RSA"] },
+      "mobile-api": { "full": true, "open": ["key-exchange|ED25519", "signatures|ECDSA"] },
+      "card-switch": { "full": false, "open": ["inventory|missing|card-switch.json", "suppliers|Example Cards Co"] },
+      "branch-gateway": { "full": true, "open": ["key-exchange|DH-2048", "key-exchange|ED25519", "owners|data", "owners|owner", "owners|secrecy", "signatures|ED25519", "signatures|RSA", "stored-data|AES-128", "suppliers|Example Networks", "weak|SHA-1", "weak|ssh"] },
+      "old-terminals": { "full": true, "open": ["tls|tls", "weak|3DES"] },
+      "records-archive": { "full": true, "open": ["key-exchange|RSA-3072"] },
+      "document-signing": { "full": true, "open": ["certificates|44FBE8251950F028", "signatures|RSA-3072"] },
+      "data-warehouse": { "full": true, "open": ["key-exchange|RSA", "stored-data|AES-128"] }
+    } }
+  ]
+}

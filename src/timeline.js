@@ -10,6 +10,7 @@
 
 import { THEME, SANS, SANS_AR, readableOn } from './theme.js';
 import { years as countYears } from './i18n.js';
+import { tenth } from './risk.js';
 
 export const PALETTE = {
   ink: THEME.ink,
@@ -60,10 +61,10 @@ export const SURFACE = {
     migrationText: band(THEME.steelDim).text,
     secrecy: band(THEME.steel).fill,
     secrecyText: band(THEME.steel).text,
-    exposed: band(THEME.alarm).fill,
-    exposedText: band(THEME.alarm).text,
-    horizon: THEME.alarmDeep,
-    horizonText: THEME.alarmDeep,
+    exposed: band(THEME.signal).fill,
+    exposedText: band(THEME.signal).text,
+    horizon: THEME.ink,
+    horizonText: THEME.ink,
     label: THEME.slate
   }
 };
@@ -160,7 +161,7 @@ export function horizonStrip(mosca, options = {}) {
   if (exposed && secrecyEnd > splitAt) {
     const hot = between(splitAt, secrecyEnd);
     parts.push(`<rect x="${hot.x.toFixed(1)}" y="${barY}" width="${hot.width.toFixed(1)}" height="${barH}" fill="${surface.exposed}"/>`);
-    const caption = `${labels.exposed} ${countYears(rtl ? 'ar' : 'en', mosca.deficit)}`;
+    const caption = `${labels.exposed} ${countYears(rtl ? 'ar' : 'en', tenth(mosca.deficit))}`;
     if (hot.width > 140) {
       parts.push(text(caption, hot.x + hot.width / 2, barY + barH / 2 + 5, 14, surface.exposedText, 'middle', 600));
       // The safe sliver was too narrow to name, so name the whole secrecy span

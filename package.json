@@ -1,7 +1,7 @@
 {
   "name": "miftah",
-  "version": "0.13.0",
-  "description": "Cryptographic inventory and post quantum readiness. Scans code, config, certificates, keystores, TLS endpoints and SSH hosts, one project or a whole estate, writes a CycloneDX 1.6 CBOM, scores quantum risk, judges by the Saudi standard NCS-2:2026 and plans the migration to ML-KEM and ML-DSA.",
+  "version": "0.14.0",
+  "description": "Cryptographic inventory, post quantum readiness and goals for the migration. Scans code, config, certificates, keystores, TLS endpoints and SSH hosts, one project or a whole estate, writes a CycloneDX 1.6 CBOM, scores quantum risk, judges by the Saudi standard NCS-2:2026, plans the move to ML-KEM and ML-DSA, and measures goals at every scan.",
   "type": "module",
   "bin": {
     "miftah": "bin/miftah.js"
@@ -38,6 +38,9 @@
     "quantum-risk",
     "mosca",
     "harvest-now-decrypt-later",
+    "crypto-governance",
+    "goals",
+    "migration-plan",
     "tls",
     "x509",
     "security",

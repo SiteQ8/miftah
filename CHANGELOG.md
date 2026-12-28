@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.14.0, 28 December 2026
+
+- Goals. The estate file names the services an organisation lives on and what each one is worth, then goals from a list of eleven, each with the services or systems it covers, the month it is due and who answers for it. Behind every goal stand policies, a violation is anything a scan finds against one of them, and the goal is done when none is left. `miftah goals` measures them as a page, a table in CSV or JSON, and suggests goals with a month that the plan can keep. `miftah goals list` names every goal and every policy with who asks for it: CORF 1.0, NIST IR 8547, NIST SP 800-131A, the NCSC, PCI DSS 4.0.1, RFC 8996 and NCS-2:2026.
+- `miftah govern` scans the estate again, adds the result to a history and measures the goals against it. It is made for a schedule, `examples/ci/goals.yml` runs it every Sunday, and `--fail-on` takes `late`, `behind` or `new` there. What could not be read stays open.
+- What has to wait is set aside with a reason and the month in which that ends. After that month it counts again.
+- A new console, which opens with the goals and goes on to discover, assess, remediate and govern. A goal can be set and measured in it at once, one team more moves the whole plan, and the goals, the history or everything can be saved and opened again. All that the old one did is still in it.
+- A new look for the console, the reports, the brief, the plan, the progress, the website and the guide. Every page carries its two fonts, so it looks the same where there is no network, and on a phone each row of a table becomes a small block.
+- The invented bank of `examples/strategy` has ten systems and was scanned on six days. It stands behind the console on the website and the samples of the goals, the brief, the plan and the progress.
+- A line that calls a cryptographic interface is a use, whatever stands around it. Three algorithms close together were taken for a list, so a short method in Java that prepares RSA, ECDH and a cipher came out with a lower severity.
+- RSA that only signs is no key exchange. A file that signs with it, the host keys of SSH and a suite such as `ECDHE-RSA` counted as traffic that can be recorded today and opened later, so a system could be called exposed for its signatures alone.
+- In a plan, RSA named without a length beside RSA whose length is known is one change and not two.
+- What `.miftahignore` leaves out is left out as a certificate and as a list of libraries too. Only the code in such a folder was.
+- A fixed initialisation vector is found by its name and not by the end of another word. `http-equiv="..."` in a page was reported for it.
+- Years of exposure have one decimal. A second one would claim to know the week.
+- A brief, a plan or a comparison with a scan of 0.13.0 can therefore change, although the code is the same.
+- 374 tests.
+
 ## 0.13.0, 28 December 2026
 
 - `miftah plan` makes a dated plan from an estate file or a saved scan, around the number of teams, the months of a freeze, the date a supplier is ready, a system that waits for another and a system that cannot move. It says what is late and why, what one team more would change, and how each change is made and checked. As a page, a table in CSV or JSON.

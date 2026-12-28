@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أهداف الانتقال</title>
+<style>
+@font-face { font-family: 'Archivo'; src: url(fonts/archivo.woff2) format('woff2'); font-weight: 400 700; font-stretch: 100% 118%; font-display: swap; }
+@font-face { font-family: 'Noto Sans Arabic'; src: url(fonts/noto-sans-arabic.woff2) format('woff2'); font-weight: 400 700;  font-display: swap; }
+:root {
+  --vault: #0F3A2D;
+  --vault-raised: #1B4D3D;
+  --vault-line: #2F6552;
+  --paper: #F4F7F4;
+  --paper-raised: #FFFFFF;
+  --paper-line: #D6DED8;
+  --ink: #101A16;
+  --slate: #52625A;
+  --slate-dim: #7F9087;
+  --on-vault: #EAF2EC;
+  --on-vault-dim: #A3BEB0;
+  --signal: #E3A92B;
+  --signal-dim: #7D5300;
+  --live: #5CB88C;
+  --alarm: #D08348;
+  --alarm-deep: #A32A1B;
+  --live-deep: #17694C;
+  --steel: #4F7565;
+  --steel-deep: #2C5C4A;
+  --steel-dim: #A3B8AD;
+  --nickel: #C6D0CA;
+  --nickel-deep: #6B7A72;
+  --phase1: #D3DCD7;
+  --phase2: #A2BDB0;
+  --phase3: #6B9A87;
+  --phase4: #35705A;
+  --phase5: #0F3A2D;
+  --sans: Archivo, 'Noto Sans Arabic', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --sans-ar: 'Noto Sans Arabic', Archivo, 'Segoe UI', ui-sans-serif, system-ui, -apple-system, Arial, sans-serif;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+}
+/* Every page that is written to a file: the report, the brief, the plan, the progress and the
+   goals. Its colours come from the theme as custom properties, and nothing here names one of
+   its own. A page of this kind is read once on a screen and once on paper. */
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+html, body { overflow-x: clip; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums lining-nums;
+  /* Some fonts draw the x between two numbers as a multiplication sign. */
+  font-variant-ligatures: no-contextual;
+  -webkit-font-smoothing: antialiased;
+}
+html[lang='ar'] body { font-family: var(--sans-ar); line-height: 1.75; }
+
+::selection { background: var(--phase2); color: var(--ink); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 2px; }
+a { color: inherit; text-decoration-color: var(--slate-dim); text-underline-offset: 3px; }
+bdi { unicode-bidi: isolate; }
+strong { font-weight: 600; }
+.nb { white-space: nowrap; }
+.whole { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+
+/* -------------------------------------------------------------- the opening */
+
+.vault { background: var(--vault); color: var(--on-vault); padding: 0 40px 44px; }
+.vault :focus-visible { outline-color: var(--on-vault); }
+.inner, main > * { max-width: 1120px; margin-inline: auto; }
+.bar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px 32px; padding: 24px 0 34px; }
+.brand { display: flex; align-items: baseline; gap: 10px; }
+.wordmark { font-size: 20px; font-weight: 650; font-stretch: 114%; letter-spacing: -0.01em; }
+.wordmark-ar { font-family: var(--sans-ar); font-size: 18px; font-weight: 500; }
+.day, .kind { color: var(--on-vault-dim); }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 0; font-size: 14px; min-width: 0; max-width: 100%; }
+.meta dt { color: var(--on-vault-dim); }
+.meta dd { margin: 1px 0 0; }
+.meta code { color: var(--on-vault); }
+
+h1, h2, h3 { font-weight: 650; font-stretch: 112%; letter-spacing: -0.012em; text-wrap: balance; }
+html[lang='ar'] h1, html[lang='ar'] h2, html[lang='ar'] h3 { letter-spacing: 0; }
+h1 { font-size: 31px; line-height: 1.22; margin: 0; max-width: 24em; }
+h2 { font-size: 21px; line-height: 1.3; margin: 0 0 6px; }
+h3 { font-size: 17px; line-height: 1.35; margin: 32px 0 6px; }
+h4 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+html[lang='ar'] h1 { line-height: 1.45; }
+html[lang='ar'] h2, html[lang='ar'] h3 { line-height: 1.5; }
+
+.kind { margin: 0 0 6px; }
+.verdict { margin: 16px 0 0; max-width: 64ch; font-size: 17px; text-wrap: pretty; }
+.verdict + .verdict { margin-top: 8px; }
+
+.readout-number { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; margin-top: 26px; }
+.huge { font-size: 76px; line-height: 1; font-weight: 600; font-stretch: 118%; letter-spacing: -0.03em; color: var(--signal); }
+.huge.clear { color: var(--live); }
+.huge-unit { font-size: 18px; color: var(--on-vault-dim); }
+.horizon-figure { margin: 28px 0 0; }
+.horizon-figure svg { display: block; width: calc(100% + 32px); height: auto; margin: 0 -16px; }
+.horizon-figure .narrow { display: none; }
+.horizon-note { margin: 16px 0 0; max-width: 72ch; font-size: 14px; color: var(--on-vault-dim); }
+
+/* -------------------------------------------------------------- the contents */
+
+main { padding: 0 40px 80px; }
+section { margin-bottom: 52px; }
+p { margin: 0 0 14px; max-width: 74ch; text-wrap: pretty; }
+h2 + p { color: var(--slate); }
+ol, ul { margin: 0 0 14px; padding: 0; padding-inline-start: 22px; max-width: 74ch; }
+li { margin-bottom: 11px; }
+li::marker { color: var(--slate); }
+
+.figures { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 28px; margin-bottom: 44px; padding: 28px 0 26px; border-bottom: 1px solid var(--paper-line); }
+.figure-value { display: block; font-size: 32px; line-height: 1.15; font-weight: 640; font-stretch: 112%; letter-spacing: -0.02em; }
+.figure-value strong { font-weight: inherit; }
+.figure-value small { font-size: 15px; font-weight: 400; letter-spacing: 0; color: var(--slate); }
+.figure-label { display: block; margin-top: 4px; font-size: 14px; color: var(--slate); }
+
+.note { display: block; margin-top: 2px; color: var(--slate); font-size: 13.5px; font-weight: 400; max-width: 56ch; }
+.quiet, .to, .muted, .empty, .unset, .score { color: var(--slate); font-weight: 400; }
+.good { color: var(--live-deep); font-weight: 600; }
+.warn { color: var(--signal-dim); font-weight: 600; }
+.bad, .gap, .critical { color: var(--alarm-deep); font-weight: 600; }
+.critical { font-size: 13px; }
+.change, .fault { display: block; }
+.verdict-word, .status { font-weight: 600; }
+.standard-verdict { font-size: 17px; font-weight: 600; }
+.chip { display: inline-block; padding: 1px 9px; border-radius: 3px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.status-pass { color: var(--live-deep); }
+.status-fail { color: var(--alarm-deep); }
+.status-manual { color: var(--slate); font-weight: 400; }
+.state-gives { color: var(--live-deep); font-weight: 600; }
+.state-person { color: var(--slate); }
+
+/* A file path reads from left to right in a page that does not. */
+code { font-family: var(--mono); font-size: 13px; color: var(--slate); direction: ltr; unicode-bidi: isolate; display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+
+table { width: 100%; border-collapse: collapse; margin: 14px 0 0; table-layout: fixed; }
+th { padding: 0 0 9px; padding-inline-end: 16px; text-align: start; vertical-align: bottom; color: var(--slate); font-size: 13px; font-weight: 500; line-height: 1.35; border-bottom: 1px solid var(--ink); }
+td { padding: 12px 0; padding-inline-end: 16px; vertical-align: top; border-bottom: 1px solid var(--paper-line); }
+th, td { overflow-wrap: break-word; }
+table + p { margin-top: 16px; }
+@media (hover: hover) { tbody tr:hover > td { background: var(--paper-raised); } }
+
+/* The lengths. Each one has its number beside it. */
+.risk, .share { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+.risk-track, .share i { flex: 1 1 auto; height: 6px; border-radius: 3px; background: var(--paper-line); overflow: hidden; }
+.risk-track { max-width: 56px; }
+.share i { max-width: 116px; min-width: 32px; }
+.risk-fill, .share b { display: block; height: 6px; border-radius: 3px; background: var(--live-deep); }
+.shares { display: flex; gap: 2px; margin: 18px 0 0; }
+.shares div { flex: var(--n); min-width: 0; }
+.shares b { display: block; padding: 7px 12px; font-weight: 600; }
+.shares div:first-child b { border-start-start-radius: 4px; border-end-start-radius: 4px; }
+.shares div:last-child b { border-start-end-radius: 4px; border-end-end-radius: 4px; }
+.shares span { display: block; padding: 6px 0 0; font-size: 14px; color: var(--slate); }
+
+.wave { margin-bottom: 40px; }
+.wave-window { margin-inline-start: 8px; font-size: 14px; font-weight: 400; font-stretch: 100%; letter-spacing: 0; color: var(--slate); }
+.agility-score strong { font-size: 18px; }
+.agility-score small { font-size: inherit; }
+
+/* ------------------------------------------------------------------ the goals */
+
+.key { display: block; overflow: visible; max-width: 100%; }
+.key-metal { fill: var(--nickel); stroke: var(--nickel-deep); stroke-width: 1.2; stroke-linejoin: round; }
+.key-groove { fill: none; stroke: var(--nickel-deep); stroke-width: 1; opacity: 0.6; }
+.key-done .key-metal { fill: var(--live-deep); stroke: var(--vault); }
+.key-done .key-groove { stroke: var(--paper-raised); opacity: 0.4; }
+.goal { padding-top: 34px; border-top: 1px solid var(--paper-line); }
+.goal > .key { margin: 18px 0 6px; }
+.goal > p { font-size: 16px; color: var(--ink); }
+#goals td { vertical-align: middle; }
+
+/* ------------------------------------------------------- the plan and its progress */
+
+.points .lane { grid-template-columns: 9.5em minmax(0, 1fr) 2.4em; padding: 6px 0; }
+.points em { font-style: normal; font-weight: 600; }
+.stack { display: flex; gap: 2px; height: 24px; }
+.stack i { border-radius: 2px; font-style: normal; font-size: 13px; line-height: 24px; text-align: center; overflow: hidden; }
+.recipe { margin: 0 0 24px; }
+.recipe p { margin: 0 0 8px; }
+.recipe .check { color: var(--slate); font-size: 14px; margin-bottom: 5px; }
+pre { margin: 0 0 10px; padding: 12px 16px; border-radius: 6px; background: var(--vault); overflow-x: auto; text-align: left; }
+pre code { display: block; max-width: none; color: var(--on-vault); line-height: 1.65; white-space: pre; overflow-wrap: normal; }
+
+/* ------------------------------------------------------------------- the brief */
+
+#journey ul { list-style: none; padding: 0; max-width: none; }
+#journey li { display: grid; grid-template-columns: minmax(0, 24em) minmax(60px, 1fr) 5em; align-items: center; gap: 16px; margin: 0; padding: 10px 0; border-bottom: 1px solid var(--paper-line); }
+#journey i { height: 6px; border-radius: 3px; background: var(--paper-line); overflow: hidden; }
+#journey b { display: block; height: 6px; border-radius: 3px; background: var(--live-deep); }
+#journey em { font-style: normal; text-align: end; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 0 48px; margin: 10px 0 0; }
+.facts div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--paper-line); }
+.facts dd { margin: 0; font-weight: 600; }
+
+footer { color: var(--slate); font-size: 14px; }
+
+/* ----------------------------------------------------------------- the columns */
+
+#inventory .c-asset { width: 28%; } #inventory .c-primitive { width: 13%; } #inventory .c-classical { width: 10%; } #inventory .c-quantum { width: 12%; } #inventory .c-risk { width: 10%; } #inventory .c-uses { width: 7%; }
+#dependencies .c-lib { width: 18%; } #dependencies .c-eco { width: 9%; } #dependencies .c-ver { width: 10%; } #dependencies .c-prov { width: 16%; } #dependencies .c-q { width: 12%; }
+#findings .c-sev { width: 10%; } #findings .c-what { width: 27%; } #findings .c-where { width: 22%; }
+#certificates .c-asset { width: 34%; } #certificates .c-signature { width: 24%; } #certificates .c-key { width: 18%; } #certificates .c-days { width: 12%; }
+#agility .c-status { width: 16%; } #agility .c-check { width: 48%; }
+.wave .c-asset { width: 24%; } .wave .c-target { width: 46%; } .wave .c-num { width: 10%; }
+.by-requirement .c-at { width: 13%; } .by-requirement .c-name { width: 37%; } .by-requirement .c-state { width: 14%; }
+.by-use .c-verdict { width: 13%; } .by-use .c-use { width: 33%; } .by-use .c-at { width: 9%; } .by-use .c-where { width: 20%; }
+.by-certificate .c-cert { width: 32%; } .by-certificate .c-role { width: 14%; }
+#circular .c-asks { width: 32%; } #circular .c-due { width: 14%; } #circular .c-gives { width: 27%; }
+
+.brief #systems .c-system { width: 30%; } .brief #systems .c-secret { width: 12%; } .brief #systems .c-gap { width: 12%; } .brief #systems .c-risk { width: 14%; } .brief #systems .c-first { width: 17%; }
+.brief #plan .c-by { width: 22%; } .brief #plan .c-what { width: 48%; } .brief #plan .c-num { width: 15%; }
+#corf .c-id { width: 10%; } #corf .c-asks { width: 34%; } #corf .c-gives { width: 42%; }
+
+.sheet .c-when { width: 17%; } .sheet .c-step { width: 18%; } .sheet .c-change { width: 31%; } .sheet .c-wait { width: 18%; }
+.sheet #systems .c-system { width: 25%; }
+.sheet .c-reason { width: 38%; } .sheet .c-date { width: 18%; } .sheet #dates .c-asks { width: 57%; }
+.sheet .c-num { width: 11%; } .sheet .c-share { width: 22%; }
+#goals .c-key { width: 140px; } #goals .c-share { width: 20%; } #goals .c-num { width: 12%; } #goals .c-due { width: 15%; } #goals .c-state { width: 11%; }
+#services .c-service { width: 36%; } #services .c-value { width: 11%; } #services .c-exposed { width: 13%; } #services .c-num { width: 9%; }
+.goal .c-policy { width: 42%; } .goal .c-num { width: 10%; }
+.goal .c-system { width: 19%; } .goal .c-what { width: 27%; } .goal .c-plan { width: 16%; }
+#exceptions .c-system { width: 18%; } #exceptions .c-policy { width: 16%; } #exceptions .c-due { width: 14%; } #exceptions .c-by { width: 14%; }
+#policies .c-policy { width: 50%; }
+
+/* --------------------------------------------------------------------- narrower */
+
+/* Where a table does not fit, a row is written as a block, under its first cell. */
+@media screen and (max-width: 860px) {
+  .vault { padding-inline: 24px; }
+  main { padding-inline: 24px; }
+  table, tbody { display: block; }
+  thead, colgroup { display: none; }
+  table { border-top: 1px solid var(--ink); }
+  tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 20px; padding: 14px 0; border-bottom: 1px solid var(--paper-line); }
+  td { flex: 0 1 auto; padding: 0; border: 0; }
+  td:empty { display: none; }
+  td.line { flex: 1 0 100%; min-width: 0; }
+  td[data-th]::before { content: attr(data-th) ": "; color: var(--slate); font-weight: 400; }
+  .risk, .share { display: inline-flex; vertical-align: middle; }
+  .risk-track, .share i { flex: none; width: 44px; }
+  .share i { width: 96px; }
+  #findings td:nth-child(2) { flex: 1 1 0; min-width: 60%; }
+  /* The state of a goal stands beside its key. */
+  #goals td { order: 3; }
+  #goals td.line:first-child { order: 1; flex: 0 0 132px; }
+  #goals td:last-child { order: 2; flex: 1 1 0; text-align: end; }
+  #goals td:last-child::before { content: none; }
+  .by-requirement td:nth-child(2) { order: -1; }
+  .by-use td:first-child { order: 1; }
+  .by-use td:nth-child(2) { order: 0; }
+  .by-use td { order: 2; }
+  .note { max-width: none; }
+}
+
+@media screen and (max-width: 620px) {
+  .vault { padding: 0 18px 32px; }
+  .bar { padding: 18px 0 26px; }
+  main { padding: 0 18px 60px; }
+  h1 { font-size: 25px; }
+  h2 { font-size: 20px; }
+  .huge { font-size: 56px; }
+  .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; }
+  .shares { display: block; }
+  .shares div { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .shares b, .shares div:first-child b, .shares div:last-child b { flex: none; width: calc(var(--n) / var(--of) * 80%); min-width: 36px; border-radius: 3px; }
+  .shares span { padding: 0; }
+  .horizon-figure .wide { display: none; }
+  .horizon-figure .narrow { display: block; }
+  .points .lane { grid-template-columns: minmax(0, 1fr) auto; }
+  .points .stack { grid-column: 1 / -1; order: 3; }
+  #journey li { grid-template-columns: 1fr auto; gap: 4px 12px; }
+  #journey i { order: 3; grid-column: 1 / -1; }
+}
+
+/* ---------------------------------------------------------------------- on paper */
+
+/* The columns are narrower there, the drawing is the small one, and a risk is its number. */
+@page { margin: 14mm; }
+@media print {
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  body { background: none; font-size: 9.5pt; line-height: 1.45; orphans: 3; widows: 3; }
+  html[lang='ar'] body { line-height: 1.55; }
+  .vault { background: none; color: var(--ink); padding: 0 0 12pt; border-bottom: 1.5pt solid var(--ink); }
+  .bar { padding: 0 0 12pt; }
+  .day, .kind, .meta dt, .huge-unit, .horizon-note { color: var(--slate); }
+  .meta code { color: var(--ink); }
+  h1 { font-size: 18pt; }
+  h2 { font-size: 13pt; }
+  h3 { font-size: 11pt; margin-top: 14pt; }
+  h4 { font-size: 10pt; }
+  .verdict { font-size: 11pt; margin-top: 8pt; }
+  .readout-number { margin-top: 12pt; }
+  .huge { font-size: 40pt; color: var(--alarm-deep); }
+  .huge.clear { color: var(--live-deep); }
+  .huge-unit { font-size: 11pt; }
+  .horizon-figure .wide { display: none; }
+  .horizon-figure .narrow { display: block; max-width: 420px; }
+  .horizon-figure text { fill: var(--ink); }
+  main { padding: 0; }
+  section { margin-bottom: 16pt; }
+  .figures { padding: 12pt 0 10pt; margin-bottom: 14pt; }
+  .figure-value { font-size: 18pt; }
+  .figure-label { font-size: 8.5pt; }
+  h2, h3, h4, h2 + p, .wave > p, .goal > .key, thead { break-after: avoid; }
+  p, tr, li, .shares, .recipe, .gantt, #journey, .facts { break-inside: avoid; }
+  table { font-size: 9pt; margin-top: 8pt; }
+  th { font-size: 8pt; padding-bottom: 5pt; }
+  th, td { padding-inline-end: 8pt; }
+  td { padding-block: 5.5pt; }
+  .note { font-size: 8.5pt; margin-top: 0; }
+  code { font-size: 8pt; }
+  .chip { padding: 0 6px; font-size: 8pt; }
+  .risk-track { display: none; }
+  li { margin-bottom: 5pt; }
+  #journey li, .facts div { padding: 4pt 0; margin: 0; }
+  .facts { grid-template-columns: repeat(3, 1fr); gap: 0 20pt; }
+  .brief section { margin-bottom: 11pt; }
+  .brief td { padding-block: 4pt; }
+  .brief #corf { break-before: page; }
+  .goal { padding-top: 14pt; }
+  pre { background: none; border: 1px solid var(--paper-line); }
+  pre code { color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+  footer { font-size: 8.5pt; }
+  #inventory .c-asset { width: 31%; } #inventory .c-primitive { width: 14%; } #inventory .c-classical { width: 11%; } #inventory .c-quantum { width: 11%; } #inventory .c-risk { width: 6%; } #inventory .c-uses { width: 7%; }
+  .by-use .c-where { width: 25%; } .by-use .c-use { width: 31%; }
+}
+
+.legend { display: flex; flex-wrap: wrap; gap: 4px 20px; list-style: none; padding: 0; margin: 0 0 14px; max-width: none; }
+.legend li { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; }
+.legend i { width: 14px; height: 14px; border-radius: 2px; }
+.lane { display: grid; grid-template-columns: 11em minmax(0, 1fr); gap: 16px; align-items: center; border-bottom: 1px solid var(--paper-line); }
+.lane-name { font-weight: 600; overflow-wrap: anywhere; padding: 10px 0; }
+.track { position: relative; height: 40px; }
+.track s { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--paper-line); }
+/* A word that is longer than its bar falls to a second line, and the bar has room for one. */
+.bar-step { position: absolute; top: 9px; height: 22px; display: flex; flex-wrap: wrap; border-radius: 3px; border-inline-end: 2px solid var(--paper); font-style: normal; font-size: 13px; line-height: 22px; overflow: hidden; }
+.bar-step::before { content: ''; flex: none; width: 7px; height: 22px; }
+.bar-step span { flex: none; padding-inline-end: 5px; white-space: nowrap; }
+.bar-step.aside { opacity: 0.22; }
+.mark { position: absolute; top: 3px; bottom: 3px; width: 2px; background: var(--ink); }
+.mark.over { background: var(--alarm-deep); }
+.lane-stuck { position: absolute; top: 9px; inset-inline-start: 0; font-style: normal; font-size: 14px; color: var(--alarm-deep); }
+.axis { border-bottom: 0; }
+.axis .track { height: 28px; }
+.axis em { position: absolute; top: 6px; font-style: normal; font-size: 13px; color: var(--slate); }
+@media (max-width: 620px) {
+  .lane { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .lane-name { padding: 8px 0 0; }
+}
+
+</style>
+</head>
+<body class="sheet">
+<div class="vault"><div class="inner">
+  <header class="bar">
+    <div class="brand"><span class="wordmark"><bdi>بنك للعرض</bdi></span></div>
+    <span class="day">20 ديسمبر 2026</span>
+  </header>
+  <p class="kind">أهداف الانتقال</p>
+  <h1>تأخر هدفان من أصل 6</h1>
+  <p class="verdict">أغلقت 28 من أصل 56 مخالفة منذ مارس 2026.</p>
+</div></div>
+<main>
+<section class="figures"><div class="figure"><span class="figure-value"><bdi dir="ltr">6</bdi></span><span class="figure-label">الأهداف</span></div><div class="figure"><span class="figure-value"><bdi dir="ltr">1</bdi></span><span class="figure-label">تحقق</span></div><div class="figure"><span class="figure-value"><bdi dir="ltr">2</bdi></span><span class="figure-label">متأخر</span></div><div class="figure"><span class="figure-value"><bdi dir="ltr">28</bdi></span><span class="figure-label">مخالفات أغلقت</span></div><div class="figure"><span class="figure-value"><bdi dir="ltr">28</bdi></span><span class="figure-label">مخالفات مفتوحة</span></div></section>
+<section id="goals"><h2>الأهداف</h2><table><colgroup><col class="c-key"><col class="c-goal"><col class="c-share"><col class="c-num"><col class="c-due"><col class="c-state"></colgroup><thead><tr><th></th><th>الهدف</th><th>المنجز</th><th>السياسات المتحققة</th><th>الموعد</th><th>الحالة</th></tr></thead><tbody><tr><td class="line"><svg class="key" width="124" height="34" viewBox="0 0 124 34" aria-hidden="true"><g transform="matrix(-1 0 0 1 124 0)"><path class="key-metal" d="M30.76 10.2H38.88L45.84 14.42H54.36L61.32 10.2H63.96L70.92 16.95H79.44L86.4 10.2H89.04L96 18.63H104.52L111.48 10.2H116.88L123 17L116.88 23.8H30.76Z"/><path class="key-metal" fill-rule="evenodd" d="M1 17a16 16 0 1 0 32 0a16 16 0 1 0 -32 0ZM7.08 17a5.44 5.44 0 1 0 10.88 0a5.44 5.44 0 1 0 -10.88 0Z"/><path class="key-groove" d="M32.76 19.04H116.2"/></g></svg></td><td class="line"><strong>اعرف ما لديك</strong><span class="note">كل الأنظمة، <bdi>فريق هندسة الأمن</bdi></span></td><td data-th="المنجز"><span class="share"><i><b style="width:81%"></b></i><span>18 من 22</span></span></td><td data-th="السياسات المتحققة">1 من 3</td><td data-th="الموعد">مارس 2027</td><td data-th="الحالة"><strong class="">في موعده</strong></td></tr>
+<tr><td class="line"><svg class="key key-done" width="124" height="34" viewBox="0 0 124 34" aria-hidden="true"><g transform="matrix(-1 0 0 1 124 0)"><path class="key-metal" d="M30.76 10.2H38.56L43.77 18.63H50.17L55.38 10.2H57.37L62.58 18.63H68.98L74.19 10.2H76.18L81.39 18.63H87.79L93 10.2H94.98L100.19 18.63H106.59L111.8 10.2H116.88L123 17L116.88 23.8H30.76Z"/><path class="key-metal" fill-rule="evenodd" d="M1 17a16 16 0 1 0 32 0a16 16 0 1 0 -32 0ZM7.08 17a5.44 5.44 0 1 0 10.88 0a5.44 5.44 0 1 0 -10.88 0Z"/><path class="key-groove" d="M32.76 19.04H116.2"/></g></svg></td><td class="line"><strong>لا ضعف اليوم</strong><span class="note"><bdi>المدفوعات الفورية</bdi> و<bdi>الخدمات عبر الإنترنت والهاتف</bdi>، <bdi>فريق عمليات الأمن</bdi></span></td><td data-th="المنجز"><span class="share"><i><b style="width:100%"></b></i><span>6 من 6</span></span></td><td data-th="السياسات المتحققة">4 من 4</td><td data-th="الموعد">ديسمبر 2026</td><td data-th="الحالة"><strong class="good">تحقق</strong></td></tr>
+<tr><td class="line"><svg class="key" width="124" height="34" viewBox="0 0 124 34" aria-hidden="true"><g transform="matrix(-1 0 0 1 124 0)"><path class="key-metal" d="M30.76 10.2H47.98L66.68 13.01H83.68L102.38 10.2H116.88L123 17L116.88 23.8H30.76Z"/><path class="key-metal" fill-rule="evenodd" d="M1 17a16 16 0 1 0 32 0a16 16 0 1 0 -32 0ZM7.08 17a5.44 5.44 0 1 0 10.88 0a5.44 5.44 0 1 0 -10.88 0Z"/><path class="key-groove" d="M32.76 19.04H116.2"/></g></svg></td><td class="line"><strong>الموردون يعلنون مواعيدهم</strong><span class="note">الأنظمة التي من مورد، <bdi>المشتريات</bdi></span></td><td data-th="المنجز"><span class="share"><i><b style="width:33%"></b></i><span>1 من 3</span></span></td><td data-th="السياسات المتحققة">0 من 1</td><td data-th="الموعد">فبراير 2027</td><td data-th="الحالة"><strong class="warn">متأخر</strong></td></tr>
+<tr><td class="line"><svg class="key" width="124" height="34" viewBox="0 0 124 34" aria-hidden="true"><g transform="matrix(-1 0 0 1 124 0)"><path class="key-metal" d="M30.76 10.2H39.55L49.97 13.01H62.77L73.19 10.2H77.17L87.59 18.63H100.39L110.81 10.2H116.88L123 17L116.88 23.8H30.76Z"/><path class="key-metal" fill-rule="evenodd" d="M1 17a16 16 0 1 0 32 0a16 16 0 1 0 -32 0ZM7.08 17a5.44 5.44 0 1 0 10.88 0a5.44 5.44 0 1 0 -10.88 0Z"/><path class="key-groove" d="M32.76 19.04H116.2"/></g></svg></td><td class="line"><strong>ما يسجل اليوم يبقى مغلقا</strong><span class="note">الخدمات ذات القيمة العالية، <bdi>مدير القنوات الرقمية</bdi></span></td><td data-th="المنجز"><span class="share"><i><b style="width:42%"></b></i><span>3 من 7</span></span></td><td data-th="السياسات المتحققة">0 من 2</td><td data-th="الموعد">أبريل 2028</td><td data-th="الحالة"><strong class="">في موعده</strong></td></tr>
+<tr><td class="line"><svg class="key" width="124" height="34" viewBox="0 0 124 34" aria-hidden="true"><g transform="matrix(-1 0 0 1 124 0)"><path class="key-metal" d="M30.76 10.2H38.88L45.84 12.61H54.36L61.32 10.2H63.96L70.92 10.2H79.44L86.4 10.2H89.04L96 18.63H104.52L111.48 10.2H116.88L123 17L116.88 23.8H30.76Z"/><path class="key-metal" fill-rule="evenodd" d="M1 17a16 16 0 1 0 32 0a16 16 0 1 0 -32 0ZM7.08 17a5.44 5.44 0 1 0 10.88 0a5.44 5.44 0 1 0 -10.88 0Z"/><path class="key-groove" d="M32.76 19.04H116.2"/></g></svg></td><td class="line"><strong>البيانات القديمة تبقى مغلقة</strong><span class="note">البيانات التي تبقى سرية 10 سنوات أو أكثر، <bdi>مدير العمليات</bdi></span></td><td data-th="المنجز"><span class="share"><i><b style="width:30%"></b></i><span>3 من 10</span></span></td><td data-th="السياسات المتحققة">1 من 3</td><td data-th="الموعد">ديسمبر 2028</td><td data-th="الحالة"><strong class="">في موعده</strong></td></tr>
+<tr><td class="line"><svg class="key" width="124" height="34" viewBox="0 0 124 34" aria-hidden="true"><g transform="matrix(-1 0 0 1 124 0)"><path class="key-metal" d="M30.76 10.2H39.55L49.97 11.89H62.77L73.19 10.2H77.17L87.59 10.2H100.39L110.81 10.2H116.88L123 17L116.88 23.8H30.76Z"/><path class="key-metal" fill-rule="evenodd" d="M1 17a16 16 0 1 0 32 0a16 16 0 1 0 -32 0ZM7.08 17a5.44 5.44 0 1 0 10.88 0a5.44 5.44 0 1 0 -10.88 0Z"/><path class="key-groove" d="M32.76 19.04H116.2"/></g></svg></td><td class="line"><strong>الخروج من RSA والمنحنيات الإهليلجية</strong><span class="note">كل الأنظمة، <bdi>فريق هندسة الأمن</bdi></span></td><td data-th="المنجز"><span class="share"><i><b style="width:11%"></b></i><span>2 من 17</span></span></td><td data-th="السياسات المتحققة">0 من 2</td><td data-th="الموعد">ديسمبر 2030</td><td data-th="الحالة"><strong class="warn">متأخر</strong></td></tr></tbody></table></section>
+<section id="services"><h2>ما تحميه الأهداف</h2><p>الأعلى قيمة أولا، ثم الأطول انكشافا، وما ليس في أي هدف بعد: 5 مخالفات.</p><table><colgroup><col class="c-service"><col class="c-value"><col class="c-exposed"><col class="c-num"><col class="c-goals"></colgroup><thead><tr><th>الخدمة</th><th>القيمة</th><th>سنوات الانكشاف</th><th>المفتوح</th><th>الأهداف</th></tr></thead><tbody><tr><td class="line"><strong><bdi>المدفوعات الفورية</bdi></strong><span class="note"><bdi>ينتقل المال فورا ولا يمكن استرجاعه</bdi></span></td><td data-th="القيمة">عالية</td><td data-th="سنوات الانكشاف"><bdi dir="ltr">8.9</bdi></td><td data-th="المفتوح">4</td><td class="line" data-th="الأهداف">اعرف ما لديك، لا ضعف اليوم، ما يسجل اليوم يبقى مغلقا، البيانات القديمة تبقى مغلقة، الخروج من RSA والمنحنيات الإهليلجية</td></tr>
+<tr><td class="line"><strong><bdi>الخدمات عبر الإنترنت والهاتف</bdi></strong><span class="note"><bdi>يدخل منها كل عميل</bdi></span></td><td data-th="القيمة">عالية</td><td data-th="سنوات الانكشاف"><bdi dir="ltr">5.9</bdi></td><td data-th="المفتوح">5</td><td class="line" data-th="الأهداف">اعرف ما لديك، لا ضعف اليوم، ما يسجل اليوم يبقى مغلقا، الخروج من RSA والمنحنيات الإهليلجية</td></tr>
+<tr><td class="line"><strong><bdi>البطاقات</bdi></strong><span class="note"><bdi>تعمل ليلا ونهارا لكل العملاء</bdi></span></td><td data-th="القيمة">عالية</td><td data-th="سنوات الانكشاف"><span class="quiet">لم يقرأ</span></td><td data-th="المفتوح">2</td><td class="line" data-th="الأهداف">اعرف ما لديك، الموردون يعلنون مواعيدهم، ما يسجل اليوم يبقى مغلقا، الخروج من RSA والمنحنيات الإهليلجية</td></tr>
+<tr><td class="line"><strong><bdi>التمويل والعقود</bdi></strong><span class="note"><bdi>فيها وثائق هوية تحفظ 25 سنة</bdi></span></td><td data-th="القيمة">متوسطة</td><td data-th="سنوات الانكشاف"><bdi dir="ltr">21.9</bdi></td><td data-th="المفتوح">5</td><td class="line" data-th="الأهداف">اعرف ما لديك، الموردون يعلنون مواعيدهم، البيانات القديمة تبقى مغلقة، الخروج من RSA والمنحنيات الإهليلجية</td></tr>
+<tr><td class="line"><strong><bdi>الفروع</bdi></strong><span class="note"><bdi>يمكن أن تعمل بالورق يوما</bdi></span></td><td data-th="القيمة">منخفضة</td><td data-th="سنوات الانكشاف"><bdi dir="ltr">8.9</bdi></td><td data-th="المفتوح">12</td><td class="line" data-th="الأهداف">اعرف ما لديك، الموردون يعلنون مواعيدهم، البيانات القديمة تبقى مغلقة، الخروج من RSA والمنحنيات الإهليلجية</td></tr></tbody></table></section>
+<section class="goal" id="goal-know">
+  <h2>اعرف ما لديك</h2>
+  <p><strong class="">في موعده</strong>: إذا استمر العمل بهذه السرعة ينتهي في فبراير 2027، أي في موعده، وتنهيه الخطة في يناير 2027، والمطلوب 1.2 شهريا، والمنجز 1.9.</p>
+  <svg class="key" width="320" height="64" viewBox="0 0 320 64" role="img" aria-label="السياسات المتحققة: 1 من 3"><g transform="matrix(-1 0 0 1 320 0)"><path class="key-metal" d="M58.66 19.2H75.48L96.58 27.14H122.46L143.56 19.2H151.59L172.69 31.9H198.57L219.67 19.2H227.7L248.8 35.07H274.68L295.78 19.2H307.48L319 32L307.48 44.8H58.66Z"/><path class="key-metal" fill-rule="evenodd" d="M1 32a31 31 0 1 0 62 0a31 31 0 1 0 -62 0ZM12.78 32a10.54 10.54 0 1 0 21.08 0a10.54 10.54 0 1 0 -21.08 0Z"/><path class="key-groove" d="M60.66 35.84H306.2"/></g></svg>
+  <table><colgroup><col class="c-policy"><col class="c-share"><col class="c-num"><col class="c-refs"></colgroup><thead><tr><th>السياسة</th><th>المنجز</th><th>المفتوح</th><th>يطلبها</th></tr></thead><tbody><tr><td class="line"><strong>كل نظام مقروء كاملا</strong></td><td data-th="المنجز"><span class="share"><i><b style="width:50%"></b></i><span>1 من 2</span></span></td><td data-th="المفتوح">1</td><td class="line" data-th="يطلبها"><bdi dir="ltr" class="nb"><a href="https://www.cbk.gov.kw/en/images/corf-170113_v10_tcm10-170113.pdf">CORF 1.0</a> 7.1.4.2</bdi>، <bdi dir="ltr" class="nb"><a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines">NCSC</a> 2028</bdi>، <bdi dir="ltr" class="nb"><a href="https://www.pcisecuritystandards.org/document_library/">PCI DSS 4.0.1</a> 12.3.3</bdi></td></tr>
+<tr><td class="line"><strong>لكل نظام مسؤول وبيانات معروفة وسنوات سرية محددة</strong></td><td data-th="المنجز"><span class="share"><i><b style="width:80%"></b></i><span>12 من 15</span></span></td><td data-th="المفتوح">3</td><td class="line" data-th="يطلبها"><bdi dir="ltr" class="nb"><a href="https://www.cbk.gov.kw/en/images/corf-170113_v10_tcm10-170113.pdf">CORF 1.0</a> 7.1.4.3</bdi></td></tr>
+<tr><td class="line"><strong>لكل نظام موعد للانتقال</strong></td><td data-th="المنجز"><span class="share"><i><b style="width:100%"></b></i><span>5 من 5</span></span></td><td data-th="المفتوح">0</td><td class="line" data-th="يطلبها"><bdi dir="ltr" class="nb"><a href="https://www.cbk.gov.kw/en/images/corf-170113_v10_tcm10-170113.pdf">CORF 1.0</a> 7.1.4.3</bdi>، <bdi dir="ltr" class="nb"><a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines">NCSC</a> 2028</bdi></td></tr></tbody></table>
+  <h3>المفتوح</h3><table><colgroup><col class="c-system"><col class="c-what"><col class="c-to"><col class="c-plan"></colgroup><thead><tr><th>النظام</th><th>المفتوح</th><th>البديل</th><th>في الخطة</th></tr></thead><tbody><tr><td class="line"><strong><bdi class="whole">card-switch</bdi></strong></td><td class="line">الملف أو المجلد <bdi>card-switch.json</bdi> غير موجود<span class="note">القراءة الكاملة</span></td><td class="line" data-th="البديل">أعط الفحص المسار أو كلمة المرور أو العنوان الناقص.</td><td data-th="في الخطة">يناير 2027</td></tr>
+<tr><td class="line"><strong><bdi class="whole">branch-gateway</bdi></strong></td><td class="line">لم تسم البيانات<span class="note">المسؤول والبيانات</span></td><td class="line" data-th="البديل">اكتب للنظام في ملف الأنظمة owner وdata وshelfLife.</td><td data-th="في الخطة">يناير 2027</td></tr>
+<tr><td class="line"><strong><bdi class="whole">branch-gateway</bdi></strong></td><td class="line">لم يسم المسؤول<span class="note">المسؤول والبيانات</span></td><td class="line" data-th="البديل">اكتب للنظام في ملف الأنظمة owner وdata وshelfLife.</td><td data-th="في الخطة">يناير 2027</td></tr>
+<tr><td class="line"><strong><bdi class="whole">branch-gateway</bdi></strong></td><td class="line">لم تحدد سنوات السرية<span class="note">المسؤول والبيانات</span></td><td class="line" data-th="البديل">اكتب للنظام في ملف الأنظمة owner وdata وshelfLife.</td><td data-th="في الخطة">يناير 2027</td></tr></tbody></table>
+</section>
+<section class="goal" id="goal-today">
+  <h2>لا ضعف اليوم</h2>
+  <p><strong class="good">تحقق</strong>: لم يعد شيء يخالفه.</p>
+  <svg class="key key-done" width="320" height="64" viewBox="0 0 320 64" role="img" aria-label="السياسات المتحققة: 4 من 4"><g transform="matrix(-1 0 0 1 320 0)"><path class="key-metal" d="M58.66 19.2H74.47L90.3 35.07H109.7L125.53 19.2H131.56L147.39 35.07H166.79L182.62 19.2H188.64L204.47 35.07H223.87L239.7 19.2H245.73L261.56 35.07H280.96L296.79 19.2H307.48L319 32L307.48 44.8H58.66Z"/><path class="key-metal" fill-rule="evenodd" d="M1 32a31 31 0 1 0 62 0a31 31 0 1 0 -62 0ZM12.78 32a10.54 10.54 0 1 0 21.08 0a10.54 10.54 0 1 0 -21.08 0Z"/><path class="key-groove" d="M60.66 35.84H306.2"/></g></svg>
+  <table><colgroup><col class="c-policy"><col class="c-share"><col class="c-num"><col class="c-refs"></colgroup><thead><tr><th>السياسة</th><th>المنجز</th><th>المفتوح</th><th>يطلبها</th></tr></thead><tbody><tr><td class="line"><strong>لا يستخدم شيء مكسور أو ضعيف اليوم</strong></td><td data-th="المنجز"><span class="share"><i><b style="width:100%"></b></i><span>3 من 3</span></span></td><td data-th="المفتوح">0</td><td class="line" data-th="يطلبها"><bdi dir="ltr" class="nb"><a href="https://www.cbk.gov.kw/en/images/corf-170113_v10_tcm10-170113.pdf">CORF 1.0</a> 5.7.1.3</bdi>، <bdi dir="ltr" class="nb"><a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-131Ar2.pdf">NIST SP 800-131A</a></bdi></td></tr>
+<tr><td class="line"><strong>إصدار TLS لا يقل عن 1.2 والشهادات تفحص</strong></td><td data-th="المنجز"><span class="share"><i><b style="width:100%"></b></i><span>1 من 1</span></span></td><td data-th="المفتوح">0</td><td class="line" data-th="يطلبها"><bdi dir="ltr" class="nb"><a href="https://www.rfc-editor.org/rfc/rfc8996">RFC 8996</a></bdi>، <bdi dir="ltr" class="nb"><a href="https://www.cbk.gov.kw/en/images/corf-170113_v10_tcm10-170113.pdf">CORF 1.0</a> 9.1.1.3</bdi>، <bdi dir="ltr" class="nb"><a href="https://www.pcisecuritystandards.org/document_library/">PCI DSS 4.0.1</a> 4.2.1</bdi></td></tr>
+<tr><td class="line"><strong>لا يوجد مفتاح أو كلمة مرور في الملفات</strong></td><td data-th="المنجز"><span class="share"><i><b style="width:100%"></b></i><span>1 من 1</span></span></td><td data-th="المفتوح">0</td><td class="line" data-th="يطلبها"><bdi dir="ltr" class="nb"><a href="https://www.cbk.gov.kw/en/images/corf-170113_v10_tcm10-170113.pdf">CORF 1.0</a> 5.7.1.2</bdi></td></tr>
+<tr><td class="line"><strong>حماية مخازن المفاتيح حديثة</strong></td><td data-th="المنجز"><span class="share"><i><b style="width:100%"></b></i><span>1 من 1</span></span></td><td data-th="المفتوح">0</td><td class="line" data-th="يطلبها"><bdi dir="ltr" class="nb"><a href="https://www.cbk.gov.kw/en/images/corf-170113_v10_tcm10-170113.pdf">CORF 1.0</a> 5.7.1.2</bdi></td></tr></tbody></table>
+  
+</section>
+<section class="goal" id="goal-suppliers">
+  <h2>الموردون يعلنون مواعيدهم</h2>
+  <p><strong class="warn">متأخر</strong>: إذا استمر العمل بهذه السرعة ينتهي في يوليو 2028، والموعد فبراير 2027، والمطلوب 10 سنويا، والمنجز 1.</p>
+  <svg class="key" width="320" height="64" viewBox="0 0 320 64" role="img" aria-label="السياسات المتحققة: 0 من 1"><g transform="matrix(-1 0 0 1 320 0)"><path class="key-metal" d="M58.66 19.2H134.43L169.63 24.49H201.63L236.83 19.2H307.48L319 32L307.48 44.8H58.66Z"/><path class="key-metal" fill-rule="evenodd" d="M1 32a31 31 0 1 0 62 0a31 31 0 1 0 -62 0ZM12.78 32a10.54 10.54 0 1 0 21.08 0a10.54 10.54 0 1 0 -21.08 0Z"/><path class="key-groove" d="M60.66 35.84H306.2"/></g></svg>
+  <table><colgroup><col class="c-policy"><col class="c-share"><col class="c-num"><col class="c-refs"></colgroup><thead><tr><th>السياسة</th><th>المنجز</th><th>المفتوح</th><th>يطلبها</th></tr></thead><tbody><tr><td class="line"><strong>كل مورد أعلن موعده</strong></td><td data-th="المنجز"><span class="share"><i><b style="width:33%"></b></i><span>1 من 3</span></span></td><td data-th="المفتوح">2</td><td class="line" data-th="يطلبها"><bdi dir="ltr" class="nb"><a href="https://www.cbk.gov.kw/en/images/corf-170113_v10_tcm10-170113.pdf">CORF 1.0</a> 7.1.4.3</bdi>، <bdi dir="ltr" class="nb"><a href="https://www.cbk.gov.kw/en/images/corf-170113_v10_tcm10-170113.pdf">CORF 1.0</a> 9.1.1.1</bdi></td></tr></tbody></table>
+  <h3>المفتوح</h3><table><colgroup><col class="c-system"><col class="c-what"><col class="c-to"><col class="c-plan"></colgroup><thead><tr><th>النظام</th><th>المفتوح</th><th>البديل</th><th>في الخطة</th></tr></thead><tbody><tr><td class="line"><strong><bdi class="whole">branch-gateway</bdi></strong></td><td class="line">لم يعلن <bdi>شركة شبكات للعرض</bdi> موعده<span class="note">مواعيد الموردين</span></td><td class="line" data-th="البديل">اسأل المورد متى يدعم <span class="nb">ML-KEM</span> و<span class="nb">ML-DSA</span>، واكتب الشهر في vendorReady.</td><td data-th="في الخطة"><span class="quiet">يحتاج إلى قرار</span></td></tr>
+<tr><td class="line"><strong><bdi class="whole">card-switch</bdi></strong></td><td class="line">لم يعلن <bdi>شركة بطاقات للعرض</bdi> موعده<span class="note">مواعيد الموردين</span></td><td class="line" data-th="البديل">اسأل المورد متى يدعم <span class="nb">ML-KEM</span> و<span class="nb">ML-DSA</span>، واكتب الشهر في vendorReady.</td><td data-th="في الخطة"><span class="quiet">يحتاج إلى قرار</span></td></tr></tbody></table>
+</section>
+<section class="goal" id="goal-traffic">
+  <h2>ما يسجل اليوم يبقى مغلقا</h2>
+  <p><strong class="">في موعده</strong>: إذا استمر العمل بهذه السرعة ينتهي في يناير 2028، أي في موعده، وتنهيه الخطة في يوليو 2027، والمطلوب 3 سنويا، والمنجز 4.</p>
+  <svg class="key" width="320" height="64" viewBox="0 0 320 64" role="img" aria-label="السياسات المتحققة: 0 من 2"><g transform="matrix(-1 0 0 1 320 0)"><path class="key-metal" d="M58.66 19.2H78.04L112.55 24.49H144.55L179.06 19.2H192.21L226.72 35.07H258.72L293.23 19.2H307.48L319 32L307.48 44.8H58.66Z"/><path class="key-metal" fill-rule="evenodd" d="M1 32a31 31 0 1 0 62 0a31 31 0 1 0 -62 0ZM12.78 32a10.54 10.54 0 1 0 21.08 0a10.54 10.54 0 1 0 -21.08 0Z"/><path class="key-groove" d="M60.66 35.84H306.2"/></g></svg>
+  <table><colgroup><col class="c-policy"><col class="c-share"><col class="c-num"><col class="c-refs"></colgroup><thead><tr><th>السياسة</th><th>المنجز</th><th>المفتوح</th><th>يطلبها</th></tr></thead><tbody><tr><td class="line"><strong>تبادل المفاتيح لا يكسره الحاسوب الكمي</strong></td><td data-th="المنجز"><span class="share"><i><b style="width:33%"></b></i><span>2 من 6</span></span></td><td data-th="المفتوح">4</td><td class="line" data-th="يطلبها"><bdi dir="ltr" class="nb"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf">NIST IR 8547</a></bdi>، <bdi dir="ltr" class="nb"><a href="https://www.cbk.gov.kw/en/images/corf-170113_v10_tcm10-170113.pdf">CORF 1.0</a> 7.1.4.1</bdi></td></tr>
+<tr><td class="line"><strong>إصدار TLS لا يقل عن 1.2 والشهادات تفحص</strong></td><td data-th="المنجز"><span class="share"><i><b style="width:100%"></b></i><span>1 من 1</span></span></td><td data-th="المفتوح">0</td><td class="line" data-th="يطلبها"><bdi dir="ltr" class="nb"><a href="https://www.rfc-editor.org/rfc/rfc8996">RFC 8996</a></bdi>، <bdi dir="ltr" class="nb"><a href="https://www.cbk.gov.kw/en/images/corf-170113_v10_tcm10-170113.pdf">CORF 1.0</a> 9.1.1.3</bdi>، <bdi dir="ltr" class="nb"><a href="https://www.pcisecuritystandards.org/document_library/">PCI DSS 4.0.1</a> 4.2.1</bdi></td></tr></tbody></table>
+  <h3>المفتوح</h3><table><colgroup><col class="c-system"><col class="c-what"><col class="c-to"><col class="c-plan"></colgroup><thead><tr><th>النظام</th><th>المفتوح</th><th>البديل</th><th>في الخطة</th></tr></thead><tbody><tr><td class="line"><strong><bdi class="whole">customer-portal</bdi></strong></td><td class="line"><bdi dir="ltr">ECDH</bdi><span class="note">تبادل المفاتيح</span></td><td class="line" data-th="البديل">تبادل مفاتيح هجين X25519MLKEM768</td><td data-th="في الخطة">أبريل 2027</td></tr>
+<tr><td class="line"><strong><bdi class="whole">customer-portal</bdi></strong></td><td class="line">عائلة Curve25519<span class="note">تبادل المفاتيح</span></td><td class="line" data-th="البديل">تبادل مفاتيح هجين X25519MLKEM768</td><td data-th="في الخطة">أبريل 2027</td></tr>
+<tr><td class="line"><strong><bdi class="whole">mobile-api</bdi></strong></td><td class="line">عائلة Curve25519<span class="note">تبادل المفاتيح</span></td><td class="line" data-th="البديل">تبادل مفاتيح هجين X25519MLKEM768</td><td data-th="في الخطة">يونيو 2027</td></tr>
+<tr><td class="line"><strong><bdi class="whole">payments-api</bdi></strong></td><td class="line"><bdi dir="ltr">ECDH</bdi><span class="note">تبادل المفاتيح</span></td><td class="line" data-th="البديل">تبادل مفاتيح هجين X25519MLKEM768</td><td data-th="في الخطة">يوليو 2027</td></tr></tbody></table>
+</section>
+<section class="goal" id="goal-long">
+  <h2>البيانات القديمة تبقى مغلقة</h2>
+  <p><strong class="">في موعده</strong>: إذا استمر العمل بهذه السرعة ينتهي في نوفمبر 2028، أي في موعده، وتنهيه الخطة في يونيو 2028، والمطلوب 3 سنويا، والمنجز 4.</p>
+  <svg class="key" width="320" height="64" viewBox="0 0 320 64" role="img" aria-label="السياسات المتحققة: 1 من 3"><g transform="matrix(-1 0 0 1 320 0)"><path class="key-metal" d="M58.66 19.2H75.48L96.58 23.73H122.46L143.56 19.2H151.59L172.69 19.2H198.57L219.67 19.2H227.7L248.8 35.07H274.68L295.78 19.2H307.48L319 32L307.48 44.8H58.66Z"/><path class="key-metal" fill-rule="evenodd" d="M1 32a31 31 0 1 0 62 0a31 31 0 1 0 -62 0ZM12.78 32a10.54 10.54 0 1 0 21.08 0a10.54 10.54 0 1 0 -21.08 0Z"/><path class="key-groove" d="M60.66 35.84H306.2"/></g></svg>
+  <table><colgroup><col class="c-policy"><col class="c-share"><col class="c-num"><col class="c-refs"></colgroup><thead><tr><th>السياسة</th><th>المنجز</th><th>المفتوح</th><th>يطلبها</th></tr></thead><tbody><tr><td class="line"><strong>تبادل المفاتيح لا يكسره الحاسوب الكمي</strong></td><td data-th="المنجز"><span class="share"><i><b style="width:28%"></b></i><span>2 من 7</span></span></td><td data-th="المفتوح">5</td><td class="line" data-th="يطلبها"><bdi dir="ltr" class="nb"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf">NIST IR 8547</a></bdi>، <bdi dir="ltr" class="nb"><a href="https://www.cbk.gov.kw/en/images/corf-170113_v10_tcm10-170113.pdf">CORF 1.0</a> 7.1.4.1</bdi></td></tr>
+<tr><td class="line"><strong>مفتاح البيانات التي تبقى سرية 10 سنوات أو أكثر طوله 256 بتا</strong></td><td data-th="المنجز"><span class="share"><i><b style="width:0%"></b></i><span>0 من 2</span></span></td><td data-th="المفتوح">2</td><td class="line" data-th="يطلبها"><bdi dir="ltr" class="nb"><a href="https://www.cbk.gov.kw/en/images/corf-170113_v10_tcm10-170113.pdf">CORF 1.0</a> 5.7.1.4</bdi></td></tr>
+<tr><td class="line"><strong>حماية مخازن المفاتيح حديثة</strong></td><td data-th="المنجز"><span class="share"><i><b style="width:100%"></b></i><span>1 من 1</span></span></td><td data-th="المفتوح">0</td><td class="line" data-th="يطلبها"><bdi dir="ltr" class="nb"><a href="https://www.cbk.gov.kw/en/images/corf-170113_v10_tcm10-170113.pdf">CORF 1.0</a> 5.7.1.2</bdi></td></tr></tbody></table>
+  <h3>المفتوح</h3><table><colgroup><col class="c-system"><col class="c-what"><col class="c-to"><col class="c-plan"></colgroup><thead><tr><th>النظام</th><th>المفتوح</th><th>البديل</th><th>في الخطة</th></tr></thead><tbody><tr><td class="line"><strong><bdi class="whole">payments-api</bdi></strong></td><td class="line"><bdi dir="ltr">ECDH</bdi><span class="note">تبادل المفاتيح</span></td><td class="line" data-th="البديل">تبادل مفاتيح هجين X25519MLKEM768</td><td data-th="في الخطة">يوليو 2027</td></tr>
+<tr><td class="line"><strong><bdi class="whole">data-warehouse</bdi></strong></td><td class="line"><bdi dir="ltr">RSA</bdi><span class="note">تبادل المفاتيح</span></td><td class="line" data-th="البديل"><bdi dir="ltr"><span class="nb">ML-KEM-768</span></bdi></td><td data-th="في الخطة">سبتمبر 2027</td></tr>
+<tr><td class="line"><strong><bdi class="whole">branch-gateway</bdi></strong></td><td class="line"><bdi dir="ltr">DH 2048</bdi><span class="note">تبادل المفاتيح</span></td><td class="line" data-th="البديل">تبادل مفاتيح هجين X25519MLKEM768</td><td data-th="في الخطة">أكتوبر 2027</td></tr>
+<tr><td class="line"><strong><bdi class="whole">branch-gateway</bdi></strong></td><td class="line">عائلة Curve25519<span class="note">تبادل المفاتيح</span></td><td class="line" data-th="البديل">تبادل مفاتيح هجين X25519MLKEM768</td><td data-th="في الخطة">أكتوبر 2027</td></tr>
+<tr><td class="line"><strong><bdi class="whole">data-warehouse</bdi></strong></td><td class="line"><bdi dir="ltr"><span class="nb">AES-128</span></bdi><span class="note">البيانات المحفوظة</span></td><td class="line" data-th="البديل"><bdi dir="ltr"><span class="nb">AES-256</span></bdi></td><td data-th="في الخطة">مارس 2028</td></tr>
+<tr><td class="line"><strong><bdi class="whole">records-archive</bdi></strong></td><td class="line"><bdi dir="ltr">RSA 3072</bdi><span class="note">تبادل المفاتيح</span></td><td class="line" data-th="البديل"><bdi dir="ltr"><span class="nb">ML-KEM-768</span></bdi></td><td data-th="في الخطة">مايو 2028</td></tr>
+<tr><td class="line"><strong><bdi class="whole">branch-gateway</bdi></strong></td><td class="line"><bdi dir="ltr"><span class="nb">AES-128</span></bdi><span class="note">البيانات المحفوظة</span></td><td class="line" data-th="البديل"><bdi dir="ltr"><span class="nb">AES-256</span></bdi></td><td data-th="في الخطة">يونيو 2028</td></tr></tbody></table>
+</section>
+<section class="goal" id="goal-nist">
+  <h2>الخروج من RSA والمنحنيات الإهليلجية</h2>
+  <p><strong class="warn">متأخر</strong>: إذا استمر العمل بهذه السرعة ينتهي في يناير 2033، والموعد ديسمبر 2030، وتنهيه الخطة في فبراير 2030، والمطلوب 4 سنويا، والمنجز 2.</p>
+  <svg class="key" width="320" height="64" viewBox="0 0 320 64" role="img" aria-label="السياسات المتحققة: 0 من 2"><g transform="matrix(-1 0 0 1 320 0)"><path class="key-metal" d="M58.66 19.2H78.04L112.55 22.37H144.55L179.06 19.2H192.21L226.72 19.2H258.72L293.23 19.2H307.48L319 32L307.48 44.8H58.66Z"/><path class="key-metal" fill-rule="evenodd" d="M1 32a31 31 0 1 0 62 0a31 31 0 1 0 -62 0ZM12.78 32a10.54 10.54 0 1 0 21.08 0a10.54 10.54 0 1 0 -21.08 0Z"/><path class="key-groove" d="M60.66 35.84H306.2"/></g></svg>
+  <table><colgroup><col class="c-policy"><col class="c-share"><col class="c-num"><col class="c-refs"></colgroup><thead><tr><th>السياسة</th><th>المنجز</th><th>المفتوح</th><th>يطلبها</th></tr></thead><tbody><tr><td class="line"><strong>تبادل المفاتيح لا يكسره الحاسوب الكمي</strong></td><td data-th="المنجز"><span class="share"><i><b style="width:20%"></b></i><span>2 من 10</span></span></td><td data-th="المفتوح">8</td><td class="line" data-th="يطلبها"><bdi dir="ltr" class="nb"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf">NIST IR 8547</a></bdi>، <bdi dir="ltr" class="nb"><a href="https://www.cbk.gov.kw/en/images/corf-170113_v10_tcm10-170113.pdf">CORF 1.0</a> 7.1.4.1</bdi></td></tr>
+<tr><td class="line"><strong>التوقيعات من نوع لا يزوره الحاسوب الكمي</strong></td><td data-th="المنجز"><span class="share"><i><b style="width:0%"></b></i><span>0 من 7</span></span></td><td data-th="المفتوح">7</td><td class="line" data-th="يطلبها"><bdi dir="ltr" class="nb"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf">NIST IR 8547</a></bdi>، <bdi dir="ltr" class="nb"><a href="https://www.cbk.gov.kw/en/images/corf-170113_v10_tcm10-170113.pdf">CORF 1.0</a> 7.1.4.1</bdi></td></tr></tbody></table>
+  <h3>المفتوح</h3><table><colgroup><col class="c-system"><col class="c-what"><col class="c-to"><col class="c-plan"></colgroup><thead><tr><th>النظام</th><th>المفتوح</th><th>البديل</th><th>في الخطة</th></tr></thead><tbody><tr><td class="line"><strong><bdi class="whole">customer-portal</bdi></strong></td><td class="line"><bdi dir="ltr">ECDH</bdi><span class="note">تبادل المفاتيح</span></td><td class="line" data-th="البديل">تبادل مفاتيح هجين X25519MLKEM768</td><td data-th="في الخطة">أبريل 2027</td></tr>
+<tr><td class="line"><strong><bdi class="whole">customer-portal</bdi></strong></td><td class="line">عائلة Curve25519<span class="note">تبادل المفاتيح</span></td><td class="line" data-th="البديل">تبادل مفاتيح هجين X25519MLKEM768</td><td data-th="في الخطة">أبريل 2027</td></tr>
+<tr><td class="line"><strong><bdi class="whole">mobile-api</bdi></strong></td><td class="line">عائلة Curve25519<span class="note">تبادل المفاتيح</span></td><td class="line" data-th="البديل">تبادل مفاتيح هجين X25519MLKEM768</td><td data-th="في الخطة">يونيو 2027</td></tr>
+<tr><td class="line"><strong><bdi class="whole">payments-api</bdi></strong></td><td class="line"><bdi dir="ltr">ECDH</bdi><span class="note">تبادل المفاتيح</span></td><td class="line" data-th="البديل">تبادل مفاتيح هجين X25519MLKEM768</td><td data-th="في الخطة">يوليو 2027</td></tr>
+<tr><td class="line"><strong><bdi class="whole">data-warehouse</bdi></strong></td><td class="line"><bdi dir="ltr">RSA</bdi><span class="note">تبادل المفاتيح</span></td><td class="line" data-th="البديل"><bdi dir="ltr"><span class="nb">ML-KEM-768</span></bdi></td><td data-th="في الخطة">سبتمبر 2027</td></tr>
+<tr><td class="line"><strong><bdi class="whole">branch-gateway</bdi></strong></td><td class="line"><bdi dir="ltr">DH 2048</bdi><span class="note">تبادل المفاتيح</span></td><td class="line" data-th="البديل">تبادل مفاتيح هجين X25519MLKEM768</td><td data-th="في الخطة">أكتوبر 2027</td></tr>
+<tr><td class="line"><strong><bdi class="whole">branch-gateway</bdi></strong></td><td class="line">عائلة Curve25519<span class="note">تبادل المفاتيح</span></td><td class="line" data-th="البديل">تبادل مفاتيح هجين X25519MLKEM768</td><td data-th="في الخطة">أكتوبر 2027</td></tr>
+<tr><td class="line"><strong><bdi class="whole">records-archive</bdi></strong></td><td class="line"><bdi dir="ltr">RSA 3072</bdi><span class="note">تبادل المفاتيح</span></td><td class="line" data-th="البديل"><bdi dir="ltr"><span class="nb">ML-KEM-768</span></bdi></td><td data-th="في الخطة">مايو 2028</td></tr>
+<tr><td class="line"><strong><bdi class="whole">customer-portal</bdi></strong></td><td class="line"><bdi dir="ltr">RSA</bdi><span class="note">التوقيعات</span></td><td class="line" data-th="البديل"><bdi dir="ltr"><span class="nb">ML-DSA-65</span></bdi></td><td data-th="في الخطة">نوفمبر 2028</td></tr>
+<tr><td class="line"><strong><bdi class="whole">mobile-api</bdi></strong></td><td class="line"><bdi dir="ltr">ECDSA</bdi><span class="note">التوقيعات</span></td><td class="line" data-th="البديل"><bdi dir="ltr"><span class="nb">ML-DSA-65</span></bdi></td><td data-th="في الخطة">فبراير 2029</td></tr>
+<tr><td class="line"><strong><bdi class="whole">settlement-link</bdi></strong></td><td class="line"><bdi dir="ltr">RSA</bdi><span class="note">التوقيعات</span></td><td class="line" data-th="البديل"><bdi dir="ltr"><span class="nb">ML-DSA-65</span></bdi></td><td data-th="في الخطة">يوليو 2029</td></tr>
+<tr><td class="line"><strong><bdi class="whole">branch-gateway</bdi></strong></td><td class="line">عائلة Curve25519<span class="note">التوقيعات</span></td><td class="line" data-th="البديل"><bdi dir="ltr"><span class="nb">ML-DSA-65</span></bdi></td><td data-th="في الخطة">أغسطس 2029</td></tr>
+<tr><td class="line"><strong><bdi class="whole">branch-gateway</bdi></strong></td><td class="line"><bdi dir="ltr">RSA</bdi><span class="note">التوقيعات</span></td><td class="line" data-th="البديل"><bdi dir="ltr"><span class="nb">ML-DSA-65</span></bdi></td><td data-th="في الخطة">أغسطس 2029</td></tr>
+<tr><td class="line"><strong><bdi class="whole">payments-api</bdi></strong></td><td class="line"><bdi dir="ltr">RSA 2048</bdi><span class="note">التوقيعات</span></td><td class="line" data-th="البديل"><bdi dir="ltr"><span class="nb">ML-DSA-65</span></bdi></td><td data-th="في الخطة">يناير 2030</td></tr></tbody></table><p class="quiet">+1</p>
+</section>
+<section id="exceptions"><h2>الاستثناءات</h2><p>ما ترك حتى الشهر المذكور هنا، ويعود إلى الحساب بعده.</p><table><colgroup><col class="c-system"><col class="c-policy"><col class="c-reason"><col class="c-due"><col class="c-by"></colgroup><thead><tr><th>النظام</th><th>السياسة</th><th>السبب</th><th>حتى</th><th>اعتمده</th></tr></thead><tbody><tr><td class="line"><strong><bdi class="whole">old-terminals</bdi></strong></td><td class="line"><bdi dir="ltr">TLS</bdi></td><td class="line" data-th="السبب"><bdi>تستبدل الأجهزة في سبتمبر 2027 ولا يمكن تحديثها قبل ذلك</bdi></td><td data-th="حتى">سبتمبر 2027</td><td data-th="اعتمده"><bdi>مدير الفروع</bdi></td></tr></tbody></table></section>
+<section id="unread"><h2>لم يقرأ كاملا</h2><p>لم يقرأ كاملا، فما كان مفتوحا فيه ما زال محسوبا: <bdi class="nb">card-switch</bdi>.</p></section>
+<section id="policies"><h2>السياسات</h2><p>ما يقاس به كل هدف، وكل سياسة تقول ما يستطيع الفحص أن يراه، فهي دليل للمدقق وليست التدقيق نفسه.</p><table><colgroup><col class="c-policy"><col class="c-num"><col class="c-num"><col class="c-refs"></colgroup><thead><tr><th>السياسة</th><th>المفتوح</th><th>الأنظمة</th><th>يطلبها</th></tr></thead><tbody><tr><td class="line"><strong>كل نظام مقروء كاملا</strong></td><td data-th="المفتوح">1</td><td data-th="الأنظمة">1</td><td class="line" data-th="يطلبها"><bdi dir="ltr" class="nb"><a href="https://www.cbk.gov.kw/en/images/corf-170113_v10_tcm10-170113.pdf">CORF 1.0</a> 7.1.4.2</bdi>، <bdi dir="ltr" class="nb"><a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines">NCSC</a> 2028</bdi>، <bdi dir="ltr" class="nb"><a href="https://www.pcisecuritystandards.org/document_library/">PCI DSS 4.0.1</a> 12.3.3</bdi></td></tr>
+<tr><td class="line"><strong>لكل نظام مسؤول وبيانات معروفة وسنوات سرية محددة</strong></td><td data-th="المفتوح">3</td><td data-th="الأنظمة">1</td><td class="line" data-th="يطلبها"><bdi dir="ltr" class="nb"><a href="https://www.cbk.gov.kw/en/images/corf-170113_v10_tcm10-170113.pdf">CORF 1.0</a> 7.1.4.3</bdi></td></tr>
+<tr><td class="line"><strong>لكل نظام موعد للانتقال</strong></td><td data-th="المفتوح">0</td><td data-th="الأنظمة">0</td><td class="line" data-th="يطلبها"><bdi dir="ltr" class="nb"><a href="https://www.cbk.gov.kw/en/images/corf-170113_v10_tcm10-170113.pdf">CORF 1.0</a> 7.1.4.3</bdi>، <bdi dir="ltr" class="nb"><a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines">NCSC</a> 2028</bdi></td></tr>
+<tr><td class="line"><strong>كل مورد أعلن موعده</strong></td><td data-th="المفتوح">2</td><td data-th="الأنظمة">2</td><td class="line" data-th="يطلبها"><bdi dir="ltr" class="nb"><a href="https://www.cbk.gov.kw/en/images/corf-170113_v10_tcm10-170113.pdf">CORF 1.0</a> 7.1.4.3</bdi>، <bdi dir="ltr" class="nb"><a href="https://www.cbk.gov.kw/en/images/corf-170113_v10_tcm10-170113.pdf">CORF 1.0</a> 9.1.1.1</bdi></td></tr>
+<tr><td class="line"><strong>لا يستخدم شيء مكسور أو ضعيف اليوم</strong></td><td data-th="المفتوح">3</td><td data-th="الأنظمة">2</td><td class="line" data-th="يطلبها"><bdi dir="ltr" class="nb"><a href="https://www.cbk.gov.kw/en/images/corf-170113_v10_tcm10-170113.pdf">CORF 1.0</a> 5.7.1.3</bdi>، <bdi dir="ltr" class="nb"><a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-131Ar2.pdf">NIST SP 800-131A</a></bdi></td></tr>
+<tr><td class="line"><strong>إصدار TLS لا يقل عن 1.2 والشهادات تفحص</strong></td><td data-th="المفتوح">0</td><td data-th="الأنظمة">0</td><td class="line" data-th="يطلبها"><bdi dir="ltr" class="nb"><a href="https://www.rfc-editor.org/rfc/rfc8996">RFC 8996</a></bdi>، <bdi dir="ltr" class="nb"><a href="https://www.cbk.gov.kw/en/images/corf-170113_v10_tcm10-170113.pdf">CORF 1.0</a> 9.1.1.3</bdi>، <bdi dir="ltr" class="nb"><a href="https://www.pcisecuritystandards.org/document_library/">PCI DSS 4.0.1</a> 4.2.1</bdi></td></tr>
+<tr><td class="line"><strong>لا يوجد مفتاح أو كلمة مرور في الملفات</strong></td><td data-th="المفتوح">0</td><td data-th="الأنظمة">0</td><td class="line" data-th="يطلبها"><bdi dir="ltr" class="nb"><a href="https://www.cbk.gov.kw/en/images/corf-170113_v10_tcm10-170113.pdf">CORF 1.0</a> 5.7.1.2</bdi></td></tr>
+<tr><td class="line"><strong>حماية مخازن المفاتيح حديثة</strong></td><td data-th="المفتوح">0</td><td data-th="الأنظمة">0</td><td class="line" data-th="يطلبها"><bdi dir="ltr" class="nb"><a href="https://www.cbk.gov.kw/en/images/corf-170113_v10_tcm10-170113.pdf">CORF 1.0</a> 5.7.1.2</bdi></td></tr>
+<tr><td class="line"><strong>لا تنتهي أي شهادة خلال 30 يوما</strong></td><td data-th="المفتوح">0</td><td data-th="الأنظمة">0</td><td class="line" data-th="يطلبها"><bdi dir="ltr" class="nb"><a href="https://www.pcisecuritystandards.org/document_library/">PCI DSS 4.0.1</a> 4.2.1</bdi></td></tr>
+<tr><td class="line"><strong>تبادل المفاتيح لا يكسره الحاسوب الكمي</strong></td><td data-th="المفتوح">8</td><td data-th="الأنظمة">6</td><td class="line" data-th="يطلبها"><bdi dir="ltr" class="nb"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf">NIST IR 8547</a></bdi>، <bdi dir="ltr" class="nb"><a href="https://www.cbk.gov.kw/en/images/corf-170113_v10_tcm10-170113.pdf">CORF 1.0</a> 7.1.4.1</bdi></td></tr>
+<tr><td class="line"><strong>مفتاح البيانات التي تبقى سرية 10 سنوات أو أكثر طوله 256 بتا</strong></td><td data-th="المفتوح">2</td><td data-th="الأنظمة">2</td><td class="line" data-th="يطلبها"><bdi dir="ltr" class="nb"><a href="https://www.cbk.gov.kw/en/images/corf-170113_v10_tcm10-170113.pdf">CORF 1.0</a> 5.7.1.4</bdi></td></tr>
+<tr><td class="line"><strong>التوقيعات من نوع لا يزوره الحاسوب الكمي</strong></td><td data-th="المفتوح">7</td><td data-th="الأنظمة">6</td><td class="line" data-th="يطلبها"><bdi dir="ltr" class="nb"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf">NIST IR 8547</a></bdi>، <bdi dir="ltr" class="nb"><a href="https://www.cbk.gov.kw/en/images/corf-170113_v10_tcm10-170113.pdf">CORF 1.0</a> 7.1.4.1</bdi></td></tr>
+<tr><td class="line"><strong>لا تبقى شهادة يمكن تزويرها صالحة سنوات طويلة</strong></td><td data-th="المفتوح">2</td><td data-th="الأنظمة">2</td><td class="line" data-th="يطلبها"><bdi dir="ltr" class="nb"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf">NIST IR 8547</a></bdi>، <bdi dir="ltr" class="nb"><a href="https://www.pcisecuritystandards.org/document_library/">PCI DSS 4.0.1</a> 4.2.1.1</bdi></td></tr></tbody></table></section>
+<footer><p>المخالفة الواحدة شيء واحد يخالف سياسة واحدة في نظام واحد، مثل خوارزمية واحدة مهما كان عدد مواضعها، وتعد مغلقة حين لا يجدها فحص كامل، وما يظهر لاحقا يضاف إلى المجموع، ويعد الهدف متأخرا إذا كانت سرعته حتى الآن تنتهي بعد موعده.</p></footer>
+</main>
+</body>
+</html>

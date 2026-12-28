@@ -1,20 +1,20 @@
 # <img src="docs/mark.svg" width="36" height="36" alt="" align="center"> Miftah
 
 <!-- film -->
-![Ten seconds of Miftah: the year of the quantum computer, the migration and the secrecy change, the exposed years follow, and the findings open](docs/flow.gif)
+![Fourteen seconds of the console: a goal is chosen from a list, given the service it covers and a month, and measured at once, then one more team brings the end of the plan forward](docs/flow.gif)
 
-Which of your encryption a quantum computer would break, and what to replace it with.
+Which of your encryption a quantum computer would break, what replaces it, and goals that every scan measures.
 
-**[How it works](https://siteq8.github.io/miftah/)** | [بالعربية](README.ar.md)
+**[How it works](https://siteq8.github.io/miftah/)** | [The guide](https://siteq8.github.io/miftah/start.html) | [The console](https://siteq8.github.io/miftah/console.html) | [بالعربية](README.ar.md)
 <!-- /film -->
 
-Miftah (**مفتاح**, Arabic for key) reads your code, certificates and live endpoints, lists the cryptography in them and puts the work that follows in order.
+Miftah (**مفتاح**, Arabic for key) reads your code, certificates and live endpoints, lists the cryptography in them, puts the work that follows in order, and turns it into goals with a date.
 
 ```
 npx github:SiteQ8/miftah scan .
 ```
 
-It needs Node 18 or later and no other package, and nothing leaves your machine. There is [a guide in four steps](https://siteq8.github.io/miftah/start.html), [a sample report](https://siteq8.github.io/miftah/sample-report-en.html) and [the console of the film](https://siteq8.github.io/miftah/console.html) with the same sample in it.
+It needs Node 18 or later and no other package, and nothing leaves your machine. There is [a sample report](https://siteq8.github.io/miftah/sample-report-en.html), and [the console of the film](https://siteq8.github.io/miftah/console.html) opens with the same invented bank in it.
 
 ## The sum behind it
 
@@ -24,21 +24,22 @@ Nobody knows in which year a quantum computer will break RSA. Mosca's inequality
 
 Traffic recorded today can be kept and decrypted later, so waiting for an announcement does not help.
 
-## From the inventory to the end of the move
+## From the first goal to the end of the move
 
-| The question | The command |
-|---|---|
-| Where do we use cryptography | `miftah scan .`, or `miftah estate estate.json` for a whole organisation |
-| Which systems and data are at risk | `miftah estate estate.json --brief brief.html` |
-| What do we change, in what order and by when | `miftah plan estate.json --html plan.html --csv plan.csv` |
-| Are we getting anywhere | `miftah progress january.json june.json --html progress.html` |
-| How do we keep the weak from coming back | `miftah scan . --baseline .miftah-baseline.json --fail-on high` |
+| Part | The question | The command |
+|---|---|---|
+| Goals | What do we protect first, and by when | `miftah goals estate.json --write goals.json` |
+| Discover | Where do we use cryptography | `miftah scan .`, or `miftah estate estate.json` for a whole organisation |
+| Assess | Which systems and data are at risk | `miftah estate estate.json --brief brief.html` |
+| Remediate | What do we change, in what order and by when | `miftah plan estate.json --html plan.html --csv plan.csv` |
+| Govern | Are we getting anywhere | `miftah govern estate.json --fail-on late`, or `miftah progress january.json june.json` |
+| Govern | How do we keep the weak from coming back | `miftah scan . --baseline .miftah-baseline.json --fail-on high` |
 
 `--lang ar` puts the screen and all that is written in Arabic, and `MIFTAH_LANG=ar` in the environment does it for every command.
 
 ## The film
 
-The film begins with data that must stay secret for ten years, a migration that takes five and a quantum computer in 2033. The yellow part of the strip is the years in which traffic recorded today can be read and still matters. All three numbers are yours to set.
+The film is the console with an invented bank in it. A goal is taken from the list, that signatures cannot be forged, and given the service it covers. The scan already knows what is open there and when the plan can close it. Then a third team joins, and the end of the whole move comes forward from February 2030 to April 2029.
 
 ## What it reads
 
@@ -159,7 +160,60 @@ The result is one scan, so the CBOM, the register, the report and the console wo
 
 The brief ends with a table for a [CORF](https://www.cbk.gov.kw/en/images/corf-170113_v10_tcm10-170113.pdf) assessor. The framework of the Central Bank of Kuwait asks for a quantum readiness strategy in control 7.1.4.3 and for a periodic assessment in 7.1.4.2, and the table says for these and eight more what the scan gives and what has to come from a person. It never says that a control is met.
 
-Samples: [the brief](https://siteq8.github.io/miftah/sample-brief-en.html), [the brief in Arabic](https://siteq8.github.io/miftah/sample-brief-ar.html) and [the estate behind them](examples/estate).
+Samples: [the brief](https://siteq8.github.io/miftah/sample-brief-en.html), [the brief in Arabic](https://siteq8.github.io/miftah/sample-brief-ar.html) and [the bank behind them](examples/strategy). [A smaller estate](examples/estate) of four systems is there to start from.
+
+### Set goals
+
+A goal says what has to be true, in which systems and by which month. Behind it stand policies, and a violation is anything the scan finds against one of them. The goal is done when none is left, so nobody types in a percentage.
+
+The same file says what the organisation lives on and what each service is worth, and a system takes the value of the best service it carries:
+
+```json
+{
+  "services": [
+    {
+      "name": "Instant payments",
+      "value": "high",
+      "why": "Money moves at once and cannot be called back",
+      "owner": "Head of payments",
+      "systems": ["payments-api", "settlement-link"]
+    }
+  ],
+  "goals": [
+    { "template": "today", "scope": { "services": ["Instant payments"] }, "target": "2027-03", "owner": "Security operations" },
+    { "template": "traffic", "scope": { "value": "high" }, "target": "2028-04", "owner": "Head of digital channels" }
+  ],
+  "exceptions": [
+    { "policy": "tls", "system": "old-terminals", "until": "2027-09", "reason": "The terminals are replaced in September 2027" }
+  ]
+}
+```
+
+```bash
+miftah goals estate.json --write goals.json                    # goals that the scan suggests, each with a month the plan can keep
+miftah goals estate.json --goals goals.json --html goals.html  # how far each one is, and what is open in it
+miftah goals list                                              # every goal and every policy, and who asks for it
+```
+
+| Goal | What has to be true |
+|---|---|
+| `know` | Every system is read, has an owner and has a date |
+| `suppliers` | You know when each product you bought can move |
+| `today` | Broken algorithms, old TLS, keys in files and old keystores are gone |
+| `certificates` | Certificates renew in time, and none that can be forged stays valid for years |
+| `traffic` | Keys are exchanged with ML-KEM, so what is recorded from then on cannot be opened later |
+| `long` | Data with many years of secrecy has a safe key exchange and 256 bit keys |
+| `signatures` | Code, documents and certificates are signed with ML-DSA or another post quantum algorithm |
+| `critical` | Nothing is open in the critical systems |
+| `nist` | RSA and elliptic curves are out of use, which NIST deprecates after 2030 and disallows after 2035 |
+| `corf` | The evidence that a scan can give for the cryptography controls of CORF is complete |
+| `ncs2` | Nothing in use is refused by NCS-2:2026 at the level you chose |
+
+`scope` takes one or more of `services`, `systems`, `value`, `critical`, `exposure`, `shelfLife` and `supplier`, and a goal without it has its usual scope. In place of a `template` a goal can have a `name` and `policies` of its own.
+
+A goal is on track, behind or late by what was resolved so far, held against a straight line from the month it was set to its target. In its first month there is no pace to go by yet. What a later scan finds is added to the total, and what could not be read stays open. An exception needs a reason and a month in which it ends, and after that month the violation counts again.
+
+Samples: [the goals](https://siteq8.github.io/miftah/sample-goals-en.html), [the goals in Arabic](https://siteq8.github.io/miftah/sample-goals-ar.html) and [the bank behind them](examples/strategy).
 
 ### Plan the move
 
@@ -206,6 +260,23 @@ miftah progress january.json june.json --html progress.html
 It counts one change for each algorithm, protocol or certificate type in a system, and a change is closed when a full scan no longer finds it. What is found later is added to the total. The rest is held against the plan as it stood at the first scan, so nobody moves the goal afterwards.
 
 A number can also go down because nobody looked. What was open in a system stays open when the last scan could not read it, and a system that left the estate file is named. `--fail-on behind` fails when a step that should be finished is open.
+
+### Look at it every week
+
+```bash
+miftah govern estate.json --history history.json --html goals.html --fail-on late
+```
+
+One command scans every system again, adds the result to the history and measures the goals against it. The history holds the names of systems and algorithms and no line of code, so it can live in the repository. It keeps every scan of the last three months and one for each month before that.
+
+`--fail-on` takes `late`, when the month of a goal has passed and something in it is open, `behind`, when a goal is late or slower than its month asks for, or `new`, when a scan finds a violation that was not there before.
+
+[This workflow](examples/ci/goals.yml) does it every Sunday in GitHub Actions and keeps the history. The console opens the same files:
+
+```bash
+miftah govern estate.json --json scan.json
+miftah console scan.json --history miftah-history.json --out console.html
+```
 
 ### Judge by the Saudi standard
 
@@ -278,7 +349,7 @@ The accepted findings stay in the JSON, the CBOM and the report, and every run s
 miftah baseline . --prune     # remove the entries that are fixed
 ```
 
-Files to copy: [GitHub Actions](examples/ci/github-actions.yml), [GitLab CI](examples/ci/gitlab-ci.yml) and [a pre-commit hook](examples/ci/pre-commit.sh). [The guide](https://siteq8.github.io/miftah/start.html) goes through the same steps and says what to do when a result looks wrong.
+Files to copy: [GitHub Actions](examples/ci/github-actions.yml), [GitLab CI](examples/ci/gitlab-ci.yml), [a pre-commit hook](examples/ci/pre-commit.sh) and [the goals every week](examples/ci/goals.yml). [The guide](https://siteq8.github.io/miftah/start.html) goes through the same steps and says what to do when a result looks wrong.
 
 ### Compare two scans
 
@@ -306,11 +377,11 @@ curl -sO https://raw.githubusercontent.com/CycloneDX/specification/master/schema
 
 **A brief** of an estate for the people who decide, in HTML, in English or Arabic.
 
-**A plan** in HTML and as a table in CSV, and **the progress** between scans in HTML, in English or Arabic.
+**The goals** in HTML, each with what is open in it, and as a table in CSV. **A plan** in HTML and as a table in CSV, and **the progress** between scans in HTML, all in English or Arabic.
 
-**A console**, one HTML file that works without a server or a network. Drop a scan on it and move the three numbers to see what changes. A button switches it between English and Arabic.
+**A console**, one HTML file that works without a server or a network. Drop a scan on it, with its goals and its history if you have them. Set a goal and see at once what it covers, change the three numbers or the number of teams and see what moves, set something aside with a reason, then save the goals for the command line, the tasks as a table, or everything, to open there again. A button switches it between English and Arabic.
 
-The console on the website opens with a scan of `examples/sample-estate`, and the files under `docs/sample-*` come from the same scan. The mistakes in it are there on purpose, and every brand, domain and organisation is fictional.
+The console on the website opens with the invented bank of `examples/strategy`. Among the samples the goals, the brief, the plan and the progress come from the same bank, and the report, the register and the CBOM from the project in `examples/sample-estate`. The mistakes in both are there on purpose, and every brand, domain and organisation is fictional.
 
 ## The order of the work
 
@@ -353,7 +424,14 @@ cd miftah
 npm test
 ```
 
-The endpoint tests start TLS and SSH servers on your machine and make their certificates with openssl. The tests of the console page need jsdom and are skipped without it. `node scripts/build-docs.mjs` writes the guide, the console and the samples under `docs/` again. The front page is written by hand.
+The endpoint tests start TLS and SSH servers on your machine and make their certificates with openssl. The tests of the console page need jsdom and are skipped without it.
+
+```bash
+node scripts/build-sample.mjs   # scans the invented bank as it was on six days, for its history
+node scripts/build-docs.mjs     # writes the guide, the console and the samples under docs/ again
+```
+
+The words of the front page are written by hand, and its tables come from the tool.
 
 <!-- about -->
 ## In my textbook

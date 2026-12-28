@@ -11,7 +11,7 @@
 // adversary can record the traffic now and decrypt it later.
 
 import { QUANTUM, CLASSICAL } from './catalog.js';
-import { SEVERITY_WEIGHT } from './rules.js';
+import { SEVERITY_WEIGHT } from './severity.js';
 
 export const DEFAULT_PROFILE = {
   // Years the protected data must stay confidential.
@@ -69,6 +69,9 @@ export function moscaDeficit(profile, now = new Date()) {
     breached: merged.shelfLife + merged.migrationYears > yearsToHorizon
   };
 }
+
+// Years are told with one decimal. A second one would claim to know the week.
+export const tenth = (years) => Math.round(years * 10) / 10;
 
 export function band(score) {
   if (score >= 75) return 'critical';

@@ -25,12 +25,12 @@ export const CONTROLS = [
   { id: '9.1.1.3', page: 370, key: 'thirdTransit', state: (s) => (s.suppliers.length ? 'part' : 'person') }
 ];
 
-export function corfRows(summary) {
+export function corfRows(summary, day = (date) => date.slice(0, 10)) {
   const { systems, steps, keystores, certificates, suppliers, weakToday } = summary;
   const numbers = {
     systems: systems.length, planned: steps.planned, owned: steps.owned, keys: steps.keys, signatures: steps.signatures,
     stores: keystores.total, old: keystores.old, weak: weakToday, certs: certificates.total, short: certificates.shortKey,
-    critical: summary.critical, suppliers: suppliers.length, date: summary.generatedAt.slice(0, 10)
+    critical: summary.critical, suppliers: suppliers.length, date: day(summary.generatedAt)
   };
   return CONTROLS.map(({ id, page, key, state }) => ({ id, page, key, state: state(summary), numbers }));
 }

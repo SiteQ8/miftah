@@ -1,0 +1,29 @@
+﻿No.,System,Policy,What is open,Change to,In the plan,Goals,First place
+1,card-switch,Read in full,card-switch.json is not there,"Give the scan the path, the password or the address that was missing.",2027-01,Know what you have,
+2,branch-gateway,Owner and data,Its data is not named,"Write owner, data and shelfLife for the system in the estate file.",2027-01,Know what you have,
+3,branch-gateway,Owner and data,No owner is named,"Write owner, data and shelfLife for the system in the estate file.",2027-01,Know what you have,
+4,branch-gateway,Owner and data,Its years of secrecy are not set,"Write owner, data and shelfLife for the system in the estate file.",2027-01,Know what you have,
+5,branch-gateway,Weak today,SSH configuration,rsa-sha2-512 and ssh-ed25519 host keys with sntrup761x25519-sha512 key exchange,2027-03,,branch-gateway/sshd_config:1; branch-gateway/sshd_config:3
+6,branch-gateway,Weak today,SHA-1,SHA-256 or SHA-384,2027-03,,branch-gateway/sshd_config:1
+7,customer-portal,Key exchange,ECDH,X25519MLKEM768 hybrid key exchange,2027-04,Traffic recorded today stays closed; Out of RSA and elliptic curves,customer-portal/nginx.conf:6
+8,customer-portal,Key exchange,Curve25519 family,X25519MLKEM768 hybrid key exchange,2027-04,Traffic recorded today stays closed; Out of RSA and elliptic curves,customer-portal/nginx.conf:5
+9,mobile-api,Key exchange,Curve25519 family,X25519MLKEM768 hybrid key exchange,2027-06,Traffic recorded today stays closed; Out of RSA and elliptic curves,mobile-api/server.go:9
+10,payments-api,Key exchange,ECDH,X25519MLKEM768 hybrid key exchange,2027-07,Traffic recorded today stays closed; Old data stays closed; Out of RSA and elliptic curves,payments-api/Signer.java:14
+11,data-warehouse,Key exchange,RSA,ML-KEM-768,2027-09,Old data stays closed; Out of RSA and elliptic curves,data-warehouse/warehouse.yaml:4
+12,branch-gateway,Key exchange,DH 2048,X25519MLKEM768 hybrid key exchange,2027-10,Old data stays closed; Out of RSA and elliptic curves,branch-gateway/sshd_config:1
+13,branch-gateway,Key exchange,Curve25519 family,X25519MLKEM768 hybrid key exchange,2027-10,Old data stays closed; Out of RSA and elliptic curves,branch-gateway/sshd_config:1
+14,data-warehouse,Stored data,AES-128,AES-256,2028-03,Old data stays closed,data-warehouse/warehouse.yaml:2; data-warehouse/warehouse.yaml:3
+15,records-archive,Key exchange,RSA 3072,ML-KEM-768,2028-05,Old data stays closed; Out of RSA and elliptic curves,records-archive/archive.py:7; records-archive/archive.py:3
+16,branch-gateway,Stored data,AES-128,AES-256,2028-06,Old data stays closed,branch-gateway/sshd_config:2
+17,customer-portal,Signatures,RSA,ML-DSA-65,2028-11,Out of RSA and elliptic curves,customer-portal/nginx.conf:6
+18,mobile-api,Signatures,ECDSA,ML-DSA-65,2029-02,Out of RSA and elliptic curves,mobile-api/tokens.go:9; mobile-api/tokens.go:10
+19,settlement-link,Signatures,RSA,ML-DSA-65,2029-07,Out of RSA and elliptic curves,settlement-link/ssh_config:4
+20,branch-gateway,Signatures,Curve25519 family,ML-DSA-65,2029-08,Out of RSA and elliptic curves,branch-gateway/sshd_config:3
+21,branch-gateway,Signatures,RSA,ML-DSA-65,2029-08,Out of RSA and elliptic curves,branch-gateway/sshd_config:3
+22,payments-api,Signatures,RSA 2048,ML-DSA-65,2030-01,Out of RSA and elliptic curves,payments-api/Signer.java:10; payments-api/partners.crt:1
+23,document-signing,Signatures,RSA 3072,ML-DSA-65,2030-02,Out of RSA and elliptic curves,document-signing/sign.py:7; document-signing/contracts.crt:1; document-signing/sign.py:3
+24,branch-gateway,Supplier dates,Example Networks has given no date,"Ask when the product supports ML-KEM and ML-DSA, and write the month as vendorReady.",needs a decision,Suppliers give their dates,
+25,card-switch,Supplier dates,Example Cards Co has given no date,"Ask when the product supports ML-KEM and ML-DSA, and write the month as vendorReady.",needs a decision,Suppliers give their dates,
+26,old-terminals,Weak today,3DES,AES-256-GCM,cannot move yet,,old-terminals/terminal.conf:3
+27,document-signing,Long certificates,contracts.sample-bank.example is valid until 2034-12-26,Replace it with one that ends before the year assumed for a quantum computer.,needs a decision,,document-signing/contracts.crt
+28,payments-api,Long certificates,partners.sample-bank.example is valid until 2036-11-28,Replace it with one that ends before the year assumed for a quantum computer.,needs a decision,,payments-api/partners.crt

@@ -10,7 +10,7 @@ import { inspectPath, certificateIdentity } from '../src/certs.js';
 import { probe as probeTls } from '../src/tls.js';
 import { probeSsh } from '../src/ssh.js';
 import { buildCbom, validateCbom } from '../src/cbom.js';
-import { scoreEstate, DEFAULT_PROFILE } from '../src/risk.js';
+import { scoreEstate, tenth, DEFAULT_PROFILE } from '../src/risk.js';
 import { buildRoadmap } from '../src/roadmap.js';
 import { runChecklist } from '../src/agility.js';
 import { assemble, levelIn, toMarkdown, toHtml } from '../src/report.js';
@@ -27,10 +27,13 @@ import { readVendors } from '../src/deps.js';
 import { diffScans, summariseDiff } from '../src/diff.js';
 import { parseEstate, estateFromPaths, scanEstate, summariseEstate } from '../src/estate.js';
 import { toBrief } from '../src/brief.js';
-import { buildPlan } from '../src/plan.js';
+import { asEstate, buildPlan } from '../src/plan.js';
 import { measureProgress } from '../src/progress.js';
-import { planToHtml, planToCsv, progressToHtml } from '../src/pages.js';
-import { arabicTerminal, makePainter, planLines, progressLines, errorInArabic, USAGE_AR } from '../src/terminal.js';
+import { measureGoals, suggestGoals, readGoals, goalToFile, policiesOf, GOAL_FILE_KEYS } from '../src/goals.js';
+import { emptyHistory, historyText, readHistory, record } from '../src/history.js';
+import { isBehind, goalWords } from '../src/goal-words.js';
+import { goalsToHtml, goalsToCsv, planToHtml, planToCsv, progressToHtml } from '../src/pages.js';
+import { arabicTerminal, choiceLines, goalLines, makePainter, planLines, progressLines, suggestionLines, errorInArabic, USAGE_AR } from '../src/terminal.js';
 import { loadConfig, resolveProfile, describeProfile, STANDARDS, LEVELS } from '../src/config.js';
 
 // `miftah scan . | head` closes the pipe before the summary is written. The rest of
@@ -65,6 +68,11 @@ Usage
   miftah estate <file.json>       Read every system named in an estate file as one
   miftah estate <path> <path>     The same for folders or saved scans, with no file
   miftah brief <scan.json>        Write the executive brief from a saved estate scan
+  miftah goals <file.json>        Measure the goals of the migration, from an estate file
+                                  or a saved scan, or suggest some where there are none
+  miftah goals list               The goals and the policies to choose from
+  miftah govern <file.json>       Scan the estate, add the result to its history, measure
+                                  the goals and fail when one is late. Made for a schedule
   miftah plan <file.json>         Plan the migration with its dates, from an estate file
                                   or a saved scan, around the constraints in the file
   miftah progress <scan> <scan>   Measure what was done between two saved scans or more
@@ -90,7 +98,11 @@ Options
   --out <file>         Output path for cbom, report, brief and console
   --lang <en|ar>       Language of the screen and of all that is written, default en,
                        or MIFTAH_LANG in the environment
-  --csv <file>         Write the steps of a plan as a table
+  --csv <file>         Write the steps of a plan, or the open violations, as a table
+  --history <file>     The history that goals are measured against. miftah govern adds to
+                       it, and makes it when it is not there
+  --goals <file>       Goals, services and exceptions in a file of their own
+  --write <file>       Write the goals that are suggested to a file
   --teams <n>          Teams that work at the same time, for a plan
   --start <yyyy-mm>    The month a plan starts, default the next one
   --standard ncs2      Judge the scan by the Saudi standard NCS-2:2026
@@ -103,7 +115,8 @@ Options
   --endpoint <h:p>     Fold a live TLS probe into a scan, repeatable
   --fail-on <level>    Exit non zero at or above this severity, with the word standard
                        when the standard refuses something, with late when a plan
-                       misses a date, or with behind when progress is behind the plan
+                       or a goal misses its date, with behind when progress or a goal
+                       is behind, or with new when a scan finds a new violation
   --baseline <file>    Only fail on findings absent from this baseline
   --sarif <file>       Write SARIF 2.1.0 for code scanning
   --vendors <file>     A supplier list, so bought cryptography is tracked too
@@ -120,6 +133,8 @@ Options
 Examples
   miftah scan . --cbom cbom.json --md CRYPTO.md --fail-on high
   miftah estate estate.json --brief brief.html --cbom cbom.json --register assets.csv
+  miftah goals estate.json --write goals.json
+  miftah govern estate.json --history history.json --html goals.html --fail-on late
   miftah plan estate.json --html plan.html --csv plan.csv
   miftah progress january.json june.json --html progress.html
   miftah baseline .                       accept what is there today
@@ -285,14 +300,14 @@ function printSummary(scan, profile) {
   process.stdout.write(`  Readiness  ${readinessPaint(bar(estate.readiness))} ${readinessPaint(`${estate.readiness}/100`)}\n`);
   process.stdout.write(`  Quantum    ${red(`broken ${estate.counts.quantumBroken}`)}  ${amber(`weakened ${estate.counts.quantumWeakened}`)}  ${green(`resistant ${estate.counts.quantumResistant}`)}\n`);
   process.stdout.write(`${dim('-'.repeat(64))}\n`);
-  process.stdout.write(`  ${bold('Mosca')}  shelf life ${mosca.shelfLife}y + migration ${mosca.migrationYears}y vs horizon ${mosca.yearsToHorizon}y\n`);
+  process.stdout.write(`  ${bold('Mosca')}  shelf life ${mosca.shelfLife}y + migration ${mosca.migrationYears}y vs horizon ${tenth(mosca.yearsToHorizon)}y\n`);
   // Say where the assumptions came from, because a number scored against
   // settings nobody can see is a number nobody can argue with.
   if (scan.profileOrigin) process.stdout.write(`  ${dim(scan.profileOrigin)}\n`);
   process.stdout.write(
     mosca.breached
-      ? `  ${red(`Exposed by ${mosca.deficit} years.`)} Traffic recorded today is readable before the data stops mattering.\n`
-      : `  ${green(`Inside the horizon by ${Math.abs(mosca.deficit)} years.`)} The margin shrinks every year the migration waits.\n`
+      ? `  ${red(`Exposed by ${tenth(mosca.deficit)} years.`)} Traffic recorded today is readable before the data stops mattering.\n`
+      : `  ${green(`Inside the horizon by ${tenth(Math.abs(mosca.deficit))} years.`)} The margin shrinks every year the migration waits.\n`
   );
 
   const top = estate.assets.slice(0, 8);
@@ -633,28 +648,26 @@ function estateOptions(options) {
   };
 }
 
-async function commandPlan(options) {
-  const file = options._[1];
-  if (!file) throw new Error('Give an estate file or a saved scan.');
-  if (options._.length > 2) throw new Error('A plan is made from one file. Name the systems in an estate file.');
-  if (!fs.existsSync(file)) throw new Error(`No such file: ${file}`);
-  if (fs.statSync(file).isDirectory()) throw new Error('A plan is made from an estate file or a saved scan. Write one with miftah scan <path> --json scan.json');
-
-  let scan = null;
+// An estate file is scanned now, and a saved scan is taken as it is.
+async function readEstate(file, options) {
   let data;
   try {
     data = JSON.parse(fs.readFileSync(file, 'utf8'));
   } catch (error) {
     throw new Error(`${path.basename(file)} is not valid JSON: ${error.message}`);
   }
-  if (Array.isArray(data.findings)) scan = data;
-  else {
-    const estate = parseEstate(JSON.stringify(data), path.basename(file));
-    options.config = { source: 'the estate file', profile: estate.profile };
-    scan = await scanEstate(estate, { base: path.dirname(file), ...estateOptions(options) });
+  if (Array.isArray(data.findings)) {
+    options.config = { source: 'the saved scan', profile: data.profile || {} };
+    return data;
   }
-  if (!options.config) options.config = { source: 'the saved scan', profile: scan.profile || {} };
+  const estate = parseEstate(JSON.stringify(data), path.basename(file));
+  options.config = { source: 'the estate file', profile: estate.profile };
+  const scan = await scanEstate(estate, { base: path.dirname(file), ...estateOptions(options) });
+  scan.version = VERSION;
+  return scan;
+}
 
+function planSettings(options) {
   const settings = {};
   if (options.teams !== undefined) {
     settings.teams = Number(options.teams);
@@ -664,7 +677,89 @@ async function commandPlan(options) {
     if (!/^\d{4}-(?:0[1-9]|1[0-2])$/.test(String(options.start))) throw new Error('--start has to be a month such as 2027-01.');
     settings.start = options.start;
   }
-  const plan = buildPlan(scan, { profile: profileFrom(options), level: levelFrom(options, levelIn(scan)), plan: settings });
+  return settings;
+}
+
+const GATES = ['late', 'behind', 'new'];
+
+async function commandGoals(options, keep = false) {
+  const file = options._[1];
+  if (file === 'list' && !keep) {
+    show(choiceLines(options.lang, PAINT));
+    return 0;
+  }
+  if (!file) throw new Error(keep ? 'Give an estate file. miftah govern scans every system in it each time it runs.' : 'Give an estate file or a saved scan.');
+  if (options._.length > 2) throw new Error('Goals are measured on one file. Name the systems in an estate file.');
+  if (!fs.existsSync(file)) throw new Error(`No such file: ${file}`);
+  if (fs.statSync(file).isDirectory()) throw new Error('Goals are measured on an estate file or a saved scan. Write one with miftah scan <path> --json scan.json');
+  for (const name of ['history', 'goals', 'write']) if (options[name] === true) throw new Error(`--${name} needs a file name.`);
+  const gate = options['fail-on'];
+  if (gate !== undefined && !GATES.includes(gate)) throw new Error(`--fail-on does not know ${gate} here. It takes ${GATES.join(', ')}.`);
+
+  const scan = await readEstate(file, options);
+  const systems = scan.estate ? scan.estate.systems : asEstate(scan).estate.systems;
+  let strategy = {};
+  if (options.goals) {
+    if (!fs.existsSync(options.goals)) throw new Error(`No such file: ${options.goals}`);
+    const errors = [];
+    const raw = JSON.parse(fs.readFileSync(options.goals, 'utf8'));
+    const own = Object.fromEntries(GOAL_FILE_KEYS.filter((key) => raw[key] !== undefined).map((key) => [key, raw[key]]));
+    // A file of goals alone may name the services of the estate file.
+    if (own.services === undefined && scan.estate) own.services = scan.estate.services;
+    strategy = readGoals(own, systems, errors);
+    if (errors.length) throw new Error(`${path.basename(options.goals)} needs fixing:\n${errors.map((line) => `  ${line}`).join('\n')}`);
+  }
+  const goals = strategy.goals || (scan.estate && scan.estate.goals) || [];
+  const wanted = goals.some((goal) => policiesOf(goal).includes('ncs2'));
+  const level = levelFrom(options, levelIn(scan)) || (wanted ? 'moderate' : null);
+
+  // The history lives beside the estate file unless another place is named.
+  const place = options.history || (keep ? path.join(path.dirname(file), 'miftah-history.json') : null);
+  const history = place && fs.existsSync(place) ? readHistory(fs.readFileSync(place, 'utf8'), path.basename(place)) : emptyHistory();
+  const shared = { profile: profileFrom(options), level, ...strategy };
+  const plan = buildPlan(scan, { profile: shared.profile, level, plan: planSettings(options), compare: false });
+  const result = measureGoals(scan, { ...shared, history, plan });
+  const suggested = result.goals.length && !options.write ? [] : suggestGoals(scan, { ...shared, plan });
+
+  const written = [];
+  let kept = '';
+  if (keep) {
+    const next = record(history, result.reading);
+    written.push(write(place, historyText(next)));
+    kept = goalWords(options.lang).screen.added(result.at, goalWords(options.lang).count.readings(next.readings.length));
+  }
+  const { reading, ...rest } = result;
+  if (options.write) {
+    const all = [...goals, ...suggested].map(goalToFile);
+    written.push(write(options.write, `${JSON.stringify({ generator: 'miftah', kind: 'goals', ...(strategy.services ? { services: strategy.services } : {}), goals: all, ...(strategy.exceptions ? { exceptions: strategy.exceptions, policiesOff: strategy.policiesOff } : {}) }, null, 2)}\n`));
+  }
+  if (options.json && options.json !== true) written.push(write(options.json, `${JSON.stringify(keep ? scan : rest, null, 2)}\n`));
+  if (options.html && options.html !== true) written.push(write(options.html, goalsToHtml(result, options.lang)));
+  if (options.csv && options.csv !== true) written.push(write(options.csv, goalsToCsv(result, options.lang)));
+  if (!options.quiet) {
+    show(goalLines(result, options.lang, PAINT));
+    if (!result.goals.length && suggested.length) show(suggestionLines(suggested, options.lang, PAINT, options.write ? '' : `miftah goals ${file} --write goals.json`));
+    if (kept) show(`${screen ? '\u200f' : ''}${kept}\n`);
+    for (const one of written) printWrote(path.relative(process.cwd(), one));
+  }
+  if (gate === 'late') return result.goals.some((goal) => goal.state === 'late') ? 1 : 0;
+  if (gate === 'behind') return result.goals.some(isBehind) ? 1 : 0;
+  if (gate === 'new') return result.fresh ? 1 : 0;
+  return 0;
+}
+
+const commandGovern = (options) => commandGoals(options, true);
+
+async function commandPlan(options) {
+  const file = options._[1];
+  if (!file) throw new Error('Give an estate file or a saved scan.');
+  if (options._.length > 2) throw new Error('A plan is made from one file. Name the systems in an estate file.');
+  if (!fs.existsSync(file)) throw new Error(`No such file: ${file}`);
+  if (fs.statSync(file).isDirectory()) throw new Error('A plan is made from an estate file or a saved scan. Write one with miftah scan <path> --json scan.json');
+
+  const scan = await readEstate(file, options);
+
+  const plan = buildPlan(scan, { profile: profileFrom(options), level: levelFrom(options, levelIn(scan)), plan: planSettings(options) });
   const written = [];
   if (options.json && options.json !== true) written.push(write(options.json, `${JSON.stringify(plan, null, 2)}\n`));
   if (options.html && options.html !== true) written.push(write(options.html, planToHtml(plan, options.lang)));
@@ -1000,7 +1095,12 @@ async function commandReport(options) {
 
 async function commandConsole(options) {
   const scan = options._[1] ? readScan(options._[1]) : null;
-  const html = buildConsole(scan, { version: VERSION, locale: options.lang });
+  if ((options.history || options.goals) && !scan) throw new Error('A history and goals belong to a scan. Give the scan too: miftah console scan.json --history history.json');
+  for (const name of ['history', 'goals']) if (options[name] && !fs.existsSync(options[name])) throw new Error(`No such file: ${options[name]}`);
+  const own = {};
+  if (options.history) own.history = readHistory(fs.readFileSync(options.history, 'utf8'), path.basename(options.history));
+  if (options.goals) own.goals = JSON.parse(fs.readFileSync(options.goals, 'utf8'));
+  const html = buildConsole(scan, { version: VERSION, locale: options.lang, ...own });
   const out = options.out || 'miftah-console.html';
   write(out, html);
   if (!options.quiet) printWrote(out, 'open it in a browser');
@@ -1011,6 +1111,8 @@ const COMMANDS = {
   scan: commandScan,
   estate: commandEstate,
   brief: commandBrief,
+  goals: commandGoals,
+  govern: commandGovern,
   plan: commandPlan,
   progress: commandProgress,
   baseline: commandBaseline,

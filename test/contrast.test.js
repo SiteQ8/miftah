@@ -156,9 +156,9 @@ test('no two severities collapse into one colour for a dichromat', () => {
 test('the text colour is measured rather than listed', () => {
   // The old rule named two backgrounds that get dark text. A palette change
   // would have left a label unreadable with nothing to catch it.
-  assert.equal(readableOn('#FFFFFF'), THEME.vault);
+  assert.equal(readableOn('#FFFFFF'), THEME.ink);
   assert.equal(readableOn('#000000'), '#FFFFFF');
-  assert.equal(readableOn(THEME.signal), THEME.vault, 'amber needs dark text');
+  assert.equal(readableOn(THEME.signal), THEME.ink, 'amber needs dark text');
   assert.equal(readableOn(THEME.alarmDeep), '#FFFFFF', 'deep red needs light text');
 });
 
@@ -167,7 +167,7 @@ test('no verdict is carried by colour alone', () => {
   const html = toHtml(assemble(scan, {}));
   const words = [...html.matchAll(/class="verdict-word"[^>]*>([^<]*)</g)].map((m) => m[1]);
   assert.ok(words.length >= 10, `only ${words.length} verdicts were found in the report`);
-  for (const word of ['broken', 'weakened', 'resistant']) assert.ok(words.includes(word), `no row says ${word}`);
+  for (const word of ['Broken', 'Weakened', 'Resistant']) assert.ok(words.includes(word), `no row says ${word}`);
 });
 
 test('every colour pairing in the shipped pages is measured, not asserted here', () => {
@@ -185,29 +185,65 @@ test('every colour pairing in the shipped pages is measured, not asserted here',
     match = inline.exec(html);
   }
   assert.ok(found >= 4, `only ${found} inline pairings were found, so the pattern has stopped matching`);
+});
 
-  // The console builds its chips in the browser, so its pairings live in two
-  // generated maps rather than in the markup.
-  const consoleHtml = buildConsole(scan);
-  const read = (name) => {
-    const found2 = consoleHtml.match(new RegExp('var ' + name + ' = (\\{.*?\\});'));
-    assert.ok(found2, `the console no longer declares ${name}`);
-    return JSON.parse(found2[1]);
-  };
-  const fills = read('SEVERITY_COLOUR');
-  const labels = read('SEVERITY_TEXT');
-  const fallback = read('SEVERITY_FALLBACK');
+// The colours of the stylesheet, resolved as a browser would
+const consoleHtml = buildConsole(scan);
+const css = consoleHtml.match(/<style>([\s\S]*?)<\/style>/)[1].replace(/\/\*[\s\S]*?\*\//g, '');
+const custom = Object.fromEntries([...css.matchAll(/--([\w-]+):\s*(#[0-9A-Fa-f]{6});/g)].map((match) => [match[1], match[2]]));
+const mixed = (a, share, b) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * share + parseInt(b.slice(i, i + 2), 16) * (1 - share)).toString(16).padStart(2, '0')).join('')}`;
+function resolve(value) {
+  const plain = value.match(/^var\(--([\w-]+)\)$/);
+  if (plain) return custom[plain[1]];
+  const mix = value.match(/^color-mix\(in srgb, var\(--([\w-]+)\) (\d+)%, var\(--([\w-]+)\)\)$/);
+  return mix ? mixed(custom[mix[1]], Number(mix[2]) / 100, custom[mix[3]]) : null;
+}
+const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({
+  selector: selector.trim(),
+  set: Object.fromEntries(body.split(';').map((line) => line.split(/:(.*)/s).map((part) => (part || '').trim())).filter(([name]) => name))
+}));
 
-  assert.deepEqual(Object.keys(fills), Object.keys(labels), 'a severity has a fill with no label, or the reverse');
-  for (const [severity, fill] of Object.entries(fills)) {
-    const ratio = contrast(labels[severity], fill);
-    assert.ok(ratio >= SMALL, `the console ${severity} chip is ${ratio.toFixed(2)}:1`);
+test('every rule of the console that sets text on a ground is readable', () => {
+  let found = 0;
+  for (const { selector, set } of rules) {
+    const [text, ground] = [set.color, set.background || set['background-color']].map((value) => value && resolve(value));
+    if (!text || !ground) continue;
+    found += 1;
+    const ratio = contrast(text, ground);
+    assert.ok(ratio >= SMALL, `${selector} is ${ratio.toFixed(2)}:1`);
   }
-  // An unrecognised severity used to fall back to a fill and a label chosen
-  // independently, which produced the one pairing readableOn rejects.
-  assert.equal(labels.info !== undefined, true);
-  assert.ok(contrast(fallback.fg, fallback.bg) >= SMALL, `the fallback chip is ${contrast(fallback.fg, fallback.bg).toFixed(2)}:1`);
-  assert.equal(fallback.fg, readableOn(fallback.bg), 'the fallback label is no longer derived from its fill');
+  assert.ok(found >= 12, `only ${found} rules set both, so the pattern has stopped matching`);
+});
+
+test('every text colour of the console is readable where it stands', () => {
+  // What stands on the bar at the side, and what stands on the page and on a white row
+  const dark = /rail|brand|dock|phone-bar|\.code|toast|tip|#skip|primary|pressed/;
+  for (const { selector, set } of rules) {
+    const text = set.color && resolve(set.color);
+    if (!text || set.background) continue;
+    const grounds = dark.test(selector) ? [/toast|tip/.test(selector) ? THEME.ink : THEME.vault] : [THEME.paper, THEME.paperRaised];
+    for (const ground of grounds) {
+      const ratio = contrast(text, ground);
+      assert.ok(ratio >= SMALL, `${selector} is ${ratio.toFixed(2)}:1 on ${ground}`);
+    }
+  }
+});
+
+test('a number in the table of policies reads on each of its three grounds', () => {
+  const grounds = rules.filter(({ selector }) => /\.open\.n\d/.test(selector)).map(({ set }) => resolve(set.background));
+  assert.equal(grounds.length, 3);
+  for (const ground of grounds) assert.ok(contrast(THEME.ink, ground) >= SMALL, `${contrast(THEME.ink, ground).toFixed(2)}:1`);
+});
+
+test('the edge of a control can be seen on the page and on a white row', () => {
+  for (const ground of [THEME.paper, THEME.paperRaised]) {
+    const ratio = contrast(THEME.slateDim, ground);
+    assert.ok(ratio >= LARGE, `the edge of a button is ${ratio.toFixed(2)}:1 on ${ground}`);
+  }
+  for (const start of ['.button', '.choice', "input[type='text']"]) {
+    const { set } = rules.find(({ selector, set: own }) => selector.startsWith(start) && own.border);
+    assert.match(set.border, /var\(--slate-dim\)/, `${start} has another edge`);
+  }
 });
 
 test('the rendered pages carry no colour the palette does not define', () => {

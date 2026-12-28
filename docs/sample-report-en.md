@@ -3,7 +3,7 @@
 What cryptography we run, and what breaks first.
 
 Target: `examples/sample-estate`
-Report date: 2026-12-28T08:56:01.912Z
+Report date: 2026-12-20T08:00:00.000Z
 
 ## Summary
 
@@ -24,13 +24,13 @@ critical 4, high 21, medium 8, low 4, info 13.
 
 Add the years the data must stay secret to the years the migration takes. When the sum is more than the years left before a quantum computer that can break it, the data is exposed already.
 
-Secrecy and migration together run 8.92 years past the quantum computer, so traffic recorded today can be read while it still matters.
+Secrecy and migration together run 8.9 years past the quantum computer, so traffic recorded today can be read while it still matters.
 
 | | years |
 | --- | --- |
 | Must stay secret | 10 |
 | Migration | 5 |
-| Years left | 6.08 |
+| Years left | 6.1 |
 
 ## Inventory
 

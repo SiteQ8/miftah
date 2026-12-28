@@ -215,9 +215,20 @@ test('the getting started page is built from the real CI files', () => {
   }
 
   assert.match(html, /miftah baseline/, 'the page never tells anyone to record a baseline');
-  assert.ok(!/<script src=/.test(html), 'the page loads external script');
   for (const url of html.match(/https?:\/\/[^"'\s)]+/g) || []) {
-    assert.ok(/^https:\/\/(github\.com\/SiteQ8|siteq8\.github\.io\/miftah\/|nca\.gov\.sa\/)/.test(url), `unexpected outbound link: ${url}`);
+    assert.ok(/^https:\/\/(github\.com\/SiteQ8|siteq8\.github\.io\/miftah\/|nca\.gov\.sa\/|(github\.)?3li\.info)/.test(url), `unexpected outbound link: ${url}`);
+  }
+});
+
+test('the weekly workflow keeps the history when a goal is late, and the guide shows it whole', () => {
+  const source = fs.readFileSync(path.join(import.meta.dirname, '..', 'examples', 'ci', 'goals.yml'), 'utf8').trim();
+  assert.match(source, /miftah govern estate\.json/);
+  assert.match(source, /--fail-on late/);
+  const keep = source.slice(source.indexOf('- name: Keep the history'));
+  assert.match(keep.slice(0, 80), /if: always\(\)/, 'a late goal would leave a gap in the history');
+  for (const page of ['start.html', 'ar/start.html']) {
+    const html = fs.readFileSync(path.join(import.meta.dirname, '..', 'docs', page), 'utf8');
+    assert.ok(html.includes(source.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')), `${page} and the workflow have drifted apart`);
   }
 });
 

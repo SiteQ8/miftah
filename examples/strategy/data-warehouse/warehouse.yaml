@@ -1,0 +1,4 @@
+exports:
+  column_encryption: AES-128-GCM
+  backup_encryption: AES-128-GCM
+  key_wrapping: RSA-OAEP

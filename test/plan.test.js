@@ -3,17 +3,15 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
 
 import { parseEstate, scanEstate, WORK } from '../src/estate.js';
+import { scanTree } from '../src/scan.js';
 import { buildPlan, workOf, toIndex, MONTHS } from '../src/plan.js';
 import { measureProgress } from '../src/progress.js';
 import { planToHtml, planToCsv, progressToHtml } from '../src/pages.js';
 import { WORDS } from '../src/words.js';
-import { UI, buildConsole } from '../src/console.js';
 import { arabicTerminal, makePainter, planLines, progressLines } from '../src/terminal.js';
-import { scanTree } from '../src/scan.js';
 
 const ROOT = path.join(import.meta.dirname, '..');
 const BIN = path.join(ROOT, 'bin', 'miftah.js');
@@ -253,7 +251,6 @@ const keys = (table, before = '') => Object.entries(table).flatMap(([key, value]
 
 test('both languages hold the same words', () => {
   assert.deepEqual(keys(WORDS.ar), keys(WORDS.en));
-  assert.deepEqual(keys(UI.ar), keys(UI.en));
   for (const kind of WORK) assert.ok(WORDS.en.work[kind]);
 });
 
@@ -302,45 +299,4 @@ test('an unreachable server says so in Arabic', () => {
   const screen = arabicTerminal(makePainter(false), '0');
   assert.match(screen.tls({ endpoint: 'x:1', reachable: false }), /لم يكتمل/);
   assert.match(screen.ssh({ endpoint: 'x:1', reachable: false }), /لم يرد/);
-});
-
-// --------------------------------------------------------------- the console
-
-let JSDOM = null;
-try {
-  JSDOM = createRequire(import.meta.url)('jsdom').JSDOM;
-} catch {
-  // a development convenience, as in console.test.js
-}
-
-test('the console changes its language and keeps its numbers', { skip: !JSDOM && 'jsdom is not installed' }, async () => {
-  const scan = scanTree(path.join(ROOT, 'examples', 'sample-estate'));
-  const { window } = new JSDOM(buildConsole(scan), { runScripts: 'dangerously', pretendToBeVisual: true });
-  await new Promise((resolve) => setTimeout(resolve, 30));
-  const page = window.document;
-  const deficit = page.getElementById('deficit').textContent;
-
-  page.getElementById('language').click();
-  assert.equal(page.documentElement.dir, 'rtl');
-  assert.equal(page.getElementById('deficit').textContent, deficit);
-  for (const panel of ['inventory', 'debt', 'roadmap', 'standard']) {
-    const copy = page.getElementById(panel).cloneNode(true);
-    for (const item of copy.querySelectorAll('code')) item.remove();
-    assert.doesNotMatch(copy.textContent, /\b[a-z]{3,} [a-z]{3,}\b/, `English is left in ${panel}`);
-  }
-  for (const item of page.querySelectorAll('[data-t]')) assert.ok(item.textContent !== item.dataset.t, `no words for ${item.dataset.t}`);
-
-  page.getElementById('language').click();
-  assert.equal(page.documentElement.dir, 'ltr');
-  assert.match(page.getElementById('roadmap').textContent, /Fix what is broken today/);
-  window.close();
-});
-
-test('a link or an option opens the console in Arabic', { skip: !JSDOM && 'jsdom is not installed' }, async () => {
-  for (const [options, url] of [[{ locale: 'ar' }, 'https://x.example/'], [{}, 'https://x.example/#ar']]) {
-    const { window } = new JSDOM(buildConsole(null, options), { runScripts: 'dangerously', url });
-    await new Promise((resolve) => setTimeout(resolve, 30));
-    assert.equal(window.document.documentElement.lang, 'ar');
-    window.close();
-  }
 });

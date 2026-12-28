@@ -1,0 +1,29 @@
+﻿الرقم,النظام,السياسة,المفتوح,البديل,في الخطة,الأهداف,أول المواضع
+1,card-switch,القراءة الكاملة,الملف أو المجلد card-switch.json غير موجود,أعط الفحص المسار أو كلمة المرور أو العنوان الناقص.,2027-01,اعرف ما لديك,
+2,branch-gateway,المسؤول والبيانات,لم تسم البيانات,اكتب للنظام في ملف الأنظمة owner وdata وshelfLife.,2027-01,اعرف ما لديك,
+3,branch-gateway,المسؤول والبيانات,لم يسم المسؤول,اكتب للنظام في ملف الأنظمة owner وdata وshelfLife.,2027-01,اعرف ما لديك,
+4,branch-gateway,المسؤول والبيانات,لم تحدد سنوات السرية,اكتب للنظام في ملف الأنظمة owner وdata وshelfLife.,2027-01,اعرف ما لديك,
+5,branch-gateway,الضعيف اليوم,إعدادات SSH,مفاتيح خادم rsa-sha2-512 وssh-ed25519، وتبادل مفاتيح sntrup761x25519-sha512,2027-03,,branch-gateway/sshd_config:1; branch-gateway/sshd_config:3
+6,branch-gateway,الضعيف اليوم,SHA-1,SHA-256 أو SHA-384,2027-03,,branch-gateway/sshd_config:1
+7,customer-portal,تبادل المفاتيح,ECDH,تبادل مفاتيح هجين X25519MLKEM768,2027-04,ما يسجل اليوم يبقى مغلقا; الخروج من RSA والمنحنيات الإهليلجية,customer-portal/nginx.conf:6
+8,customer-portal,تبادل المفاتيح,عائلة Curve25519,تبادل مفاتيح هجين X25519MLKEM768,2027-04,ما يسجل اليوم يبقى مغلقا; الخروج من RSA والمنحنيات الإهليلجية,customer-portal/nginx.conf:5
+9,mobile-api,تبادل المفاتيح,عائلة Curve25519,تبادل مفاتيح هجين X25519MLKEM768,2027-06,ما يسجل اليوم يبقى مغلقا; الخروج من RSA والمنحنيات الإهليلجية,mobile-api/server.go:9
+10,payments-api,تبادل المفاتيح,ECDH,تبادل مفاتيح هجين X25519MLKEM768,2027-07,ما يسجل اليوم يبقى مغلقا; البيانات القديمة تبقى مغلقة; الخروج من RSA والمنحنيات الإهليلجية,payments-api/Signer.java:14
+11,data-warehouse,تبادل المفاتيح,RSA,ML-KEM-768,2027-09,البيانات القديمة تبقى مغلقة; الخروج من RSA والمنحنيات الإهليلجية,data-warehouse/warehouse.yaml:4
+12,branch-gateway,تبادل المفاتيح,DH 2048,تبادل مفاتيح هجين X25519MLKEM768,2027-10,البيانات القديمة تبقى مغلقة; الخروج من RSA والمنحنيات الإهليلجية,branch-gateway/sshd_config:1
+13,branch-gateway,تبادل المفاتيح,عائلة Curve25519,تبادل مفاتيح هجين X25519MLKEM768,2027-10,البيانات القديمة تبقى مغلقة; الخروج من RSA والمنحنيات الإهليلجية,branch-gateway/sshd_config:1
+14,data-warehouse,البيانات المحفوظة,AES-128,AES-256,2028-03,البيانات القديمة تبقى مغلقة,data-warehouse/warehouse.yaml:2; data-warehouse/warehouse.yaml:3
+15,records-archive,تبادل المفاتيح,RSA 3072,ML-KEM-768,2028-05,البيانات القديمة تبقى مغلقة; الخروج من RSA والمنحنيات الإهليلجية,records-archive/archive.py:7; records-archive/archive.py:3
+16,branch-gateway,البيانات المحفوظة,AES-128,AES-256,2028-06,البيانات القديمة تبقى مغلقة,branch-gateway/sshd_config:2
+17,customer-portal,التوقيعات,RSA,ML-DSA-65,2028-11,الخروج من RSA والمنحنيات الإهليلجية,customer-portal/nginx.conf:6
+18,mobile-api,التوقيعات,ECDSA,ML-DSA-65,2029-02,الخروج من RSA والمنحنيات الإهليلجية,mobile-api/tokens.go:9; mobile-api/tokens.go:10
+19,settlement-link,التوقيعات,RSA,ML-DSA-65,2029-07,الخروج من RSA والمنحنيات الإهليلجية,settlement-link/ssh_config:4
+20,branch-gateway,التوقيعات,عائلة Curve25519,ML-DSA-65,2029-08,الخروج من RSA والمنحنيات الإهليلجية,branch-gateway/sshd_config:3
+21,branch-gateway,التوقيعات,RSA,ML-DSA-65,2029-08,الخروج من RSA والمنحنيات الإهليلجية,branch-gateway/sshd_config:3
+22,payments-api,التوقيعات,RSA 2048,ML-DSA-65,2030-01,الخروج من RSA والمنحنيات الإهليلجية,payments-api/Signer.java:10; payments-api/partners.crt:1
+23,document-signing,التوقيعات,RSA 3072,ML-DSA-65,2030-02,الخروج من RSA والمنحنيات الإهليلجية,document-signing/sign.py:7; document-signing/contracts.crt:1; document-signing/sign.py:3
+24,branch-gateway,مواعيد الموردين,لم يعلن شركة شبكات للعرض موعده,اسأل المورد متى يدعم ML-KEM وML-DSA، واكتب الشهر في vendorReady.,يحتاج إلى قرار,الموردون يعلنون مواعيدهم,
+25,card-switch,مواعيد الموردين,لم يعلن شركة بطاقات للعرض موعده,اسأل المورد متى يدعم ML-KEM وML-DSA، واكتب الشهر في vendorReady.,يحتاج إلى قرار,الموردون يعلنون مواعيدهم,
+26,old-terminals,الضعيف اليوم,3DES,AES-256-GCM,لا يمكن تغييره الآن,,old-terminals/terminal.conf:3
+27,document-signing,شهادات طويلة المدة,تبقى شهادة contracts.sample-bank.example صالحة حتى 2034-12-26,استبدل بها شهادة تنتهي قبل السنة المفترضة للحاسوب الكمي.,يحتاج إلى قرار,,document-signing/contracts.crt
+28,payments-api,شهادات طويلة المدة,تبقى شهادة partners.sample-bank.example صالحة حتى 2036-11-28,استبدل بها شهادة تنتهي قبل السنة المفترضة للحاسوب الكمي.,يحتاج إلى قرار,,payments-api/partners.crt

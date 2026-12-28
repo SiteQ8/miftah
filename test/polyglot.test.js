@@ -367,6 +367,33 @@ test('an ignore file excludes deliberately bad directories', async () => {
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
+test('what an ignore file leaves out is left out as a certificate and as a library too', async () => {
+  const fs = await import('node:fs');
+  const os = await import('node:os');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'miftah-out-'));
+  fs.mkdirSync(path.join(dir, 'samples'));
+  const pem = path.join(import.meta.dirname, '..', 'examples', 'strategy', 'document-signing', 'contracts.crt');
+  fs.copyFileSync(pem, path.join(dir, 'samples', 'old.crt'));
+  fs.writeFileSync(path.join(dir, 'samples', 'package.json'), '{ "dependencies": { "crypto-js": "4.2.0" } }');
+  const before = scanTree(dir);
+  assert.equal(before.certificates.length, 1);
+  assert.equal(before.dependencies.length, 1);
+
+  fs.writeFileSync(path.join(dir, '.miftahignore'), 'samples/\n');
+  const after = scanTree(dir);
+  assert.equal(after.certificates.length, 0, 'a certificate in a folder that is left out was read');
+  assert.equal(after.dependencies.length, 0, 'a library in a folder that is left out was listed');
+  assert.equal(after.findings.length, 0);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('a fixed vector is found by its name, and not in every word that ends like it', () => {
+  const found = (line, file = 'a.js') => scanText(line, file).some((finding) => finding.rule === 'MFT-K003');
+  for (const line of ['const iv = "1234567890123456";', "IV = '1234567890abcdef'", 'const aesIv = "1234567890123456";', "cipher_iv = '1234567890123456'", 'let myIV = Buffer.alloc(16);', "iv: '0000000000000000'", 'iv = new Uint8Array(12)']) assert.ok(found(line), line);
+  assert.ok(found('new IvParameterSpec(new byte[16])', 'A.java'));
+  for (const line of ['<meta http-equiv="Content-Security-Policy">', "const div = '<div class=\"card\">';", 'let priv = "the private part";', 'archiv = "the old records"']) assert.ok(!found(line), line);
+});
+
 test('ignore patterns handle globs and nesting', async () => {
   const { parseIgnore, isIgnored } = await import('../src/scan.js');
   const rules = parseIgnore('docs/sample-*\n**/testdata/\n*.generated.js\nvendor/');

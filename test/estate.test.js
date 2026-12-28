@@ -204,7 +204,7 @@ test('a system that was not read is a gap and never a clean result', async () =>
   assert.equal(missing.readiness, null);
   assert.equal(missing.steps.seen, false);
   assert.ok(asksOf(summary).some((ask) => ask.key === 'gaps' && ask.names.includes('card-switch')));
-  assert.match(toBrief(summary, 'en'), /not read/);
+  assert.match(toBrief(summary, 'en'), /not read/i);
 });
 
 test('a signature alone does not expose recorded traffic, and an exchange of keys does', async (t) => {

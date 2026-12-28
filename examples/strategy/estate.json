@@ -1,0 +1,165 @@
+{
+  "_comment": "An invented bank. Every name here is fictional.",
+  "organisation": "Sample Bank",
+  "profile": { "migrationYears": 5, "crqcYear": 2033 },
+  "plan": {
+    "start": "2027-01",
+    "teams": 2,
+    "freeze": ["2027-12/2028-01", "2028-12/2029-01"]
+  },
+  "services": [
+    {
+      "name": "Instant payments",
+      "value": "high",
+      "why": "Money moves at once and cannot be called back",
+      "owner": "Head of payments",
+      "systems": ["payments-api", "settlement-link"]
+    },
+    {
+      "name": "Online and mobile banking",
+      "value": "high",
+      "why": "Every customer signs in through it",
+      "owner": "Head of digital channels",
+      "systems": ["customer-portal", "mobile-api"]
+    },
+    {
+      "name": "Cards",
+      "value": "high",
+      "why": "Runs day and night for every customer",
+      "owner": "Head of cards",
+      "systems": ["card-switch"]
+    },
+    {
+      "name": "Loans and contracts",
+      "value": "medium",
+      "why": "Holds identity papers for 25 years",
+      "owner": "Head of operations",
+      "systems": ["records-archive", "document-signing", "data-warehouse"]
+    },
+    {
+      "name": "Branches",
+      "value": "low",
+      "why": "Can work on paper for a day",
+      "owner": "Head of branches",
+      "systems": ["branch-gateway", "old-terminals"]
+    }
+  ],
+  "goals": [
+    { "template": "know", "target": "2027-03", "owner": "Security architecture" },
+    { "template": "today", "scope": { "services": ["Instant payments", "Online and mobile banking"] }, "target": "2026-12", "owner": "Security operations" },
+    { "template": "suppliers", "target": "2027-02", "owner": "Procurement" },
+    { "template": "traffic", "scope": { "value": "high" }, "target": "2028-04", "owner": "Head of digital channels" },
+    { "template": "long", "target": "2028-12", "owner": "Head of operations" },
+    { "template": "nist", "target": "2030-12", "owner": "Security architecture" }
+  ],
+  "exceptions": [
+    {
+      "policy": "tls",
+      "system": "old-terminals",
+      "until": "2027-09",
+      "reason": "The terminals are replaced in September 2027 and cannot be updated before that",
+      "by": "Head of branches"
+    }
+  ],
+  "systems": [
+    {
+      "name": "payments-api",
+      "path": "payments-api",
+      "owner": "Payments team",
+      "data": "Payment instructions",
+      "critical": true,
+      "shelfLife": 10,
+      "exposure": "partner",
+      "due": "2028-06",
+      "after": ["settlement-link"]
+    },
+    {
+      "name": "settlement-link",
+      "path": "settlement-link",
+      "owner": "Payments team",
+      "data": "Settlement files",
+      "critical": true,
+      "shelfLife": 10,
+      "exposure": "partner",
+      "due": "2028-03"
+    },
+    {
+      "name": "customer-portal",
+      "path": "customer-portal",
+      "owner": "Digital channels",
+      "data": "Customer identity and balances",
+      "critical": true,
+      "shelfLife": 7,
+      "exposure": "internet",
+      "due": "2027-12"
+    },
+    {
+      "name": "mobile-api",
+      "path": "mobile-api",
+      "owner": "Digital channels",
+      "data": "Sign in and balances",
+      "critical": true,
+      "shelfLife": 7,
+      "exposure": "internet",
+      "due": "2027-12"
+    },
+    {
+      "name": "card-switch",
+      "scan": "card-switch.json",
+      "owner": "Cards team",
+      "data": "Card transactions",
+      "critical": true,
+      "shelfLife": 5,
+      "exposure": "partner",
+      "supplier": "Example Cards Co",
+      "due": "2028-09"
+    },
+    {
+      "name": "records-archive",
+      "path": "records-archive",
+      "owner": "Records office",
+      "data": "Loan files and identity papers",
+      "shelfLife": 25,
+      "migrationYears": 3,
+      "exposure": "internal",
+      "supplier": "Example Archive Co",
+      "vendorReady": "2028-03",
+      "due": "2028-12"
+    },
+    {
+      "name": "document-signing",
+      "path": "document-signing",
+      "owner": "Legal office",
+      "data": "Signed contracts",
+      "shelfLife": 15,
+      "exposure": "internal",
+      "due": "2029-06"
+    },
+    {
+      "name": "data-warehouse",
+      "path": "data-warehouse",
+      "owner": "Data office",
+      "data": "Reports on customers and loans",
+      "shelfLife": 12,
+      "exposure": "internal",
+      "due": "2028-12"
+    },
+    {
+      "name": "branch-gateway",
+      "path": "branch-gateway",
+      "exposure": "partner",
+      "supplier": "Example Networks",
+      "due": "2028-12"
+    },
+    {
+      "name": "old-terminals",
+      "path": "old-terminals",
+      "owner": "Branch operations",
+      "data": "Deposit slips",
+      "shelfLife": 3,
+      "exposure": "internal",
+      "due": "2027-09",
+      "blocked": "The maker stopped updating them"
+    }
+  ]
+}

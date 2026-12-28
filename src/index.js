@@ -6,9 +6,12 @@ export { scanTree, scanText, walk, inventory, countBySeverity, isScannable } fro
 export { readCertificates, describeCertificate, inspectPath, gradeSignature, gradePublicKey } from './certs.js';
 export { readKeystore, parseKeystore, keystoreFindings, isKeystore } from './keystore.js';
 export { parseEstate, estateFromPaths, scanEstate, mergeScans, summariseEstate } from './estate.js';
+export { POLICIES, checkPolicies } from './policies.js';
+export { TEMPLATES, readGoals, measureGoals, suggestGoals } from './goals.js';
+export { emptyHistory, readingOf, record, readHistory, historyText } from './history.js';
 export { buildPlan, openWork, MONTHS } from './plan.js';
 export { measureProgress } from './progress.js';
-export { planToHtml, planToCsv, progressToHtml } from './pages.js';
+export { goalsToHtml, goalsToCsv, planToHtml, planToCsv, progressToHtml } from './pages.js';
 export { toBrief } from './brief.js';
 export { CORF, CONTROLS, corfRows } from './corf.js';
 export { probe as probeTls, parseEndpoint, classifySuite, classifyGroup } from './tls.js';
