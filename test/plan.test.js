@@ -115,6 +115,18 @@ test('a system that cannot move leaves the schedule and is not forgotten', () =>
   assert.equal(plan.dates.find((row) => row.year === 2035 && row.by === 'nist').met, false);
 });
 
+test('what cannot move is said beside its date and never under the line', () => {
+  const lane = (due) => {
+    const systems = [{ name: 'a', blocked: 'no maker', due }, { name: 'b', due: '2036-01' }];
+    const html = planToHtml(buildPlan(estate(systems, [finding('a', 'RSA', RSA), finding('b', 'RSA', RSA)]), { now: NOW }), 'en');
+    const place = (name) => Number(html.match(new RegExp(`class="${name}[^>]*?inset-inline-start:(?:calc\\()?([\\d.]+)%`))?.[1]);
+    return [place('lane-stuck'), place('mark')];
+  };
+  const [words, line] = lane('2027-06');
+  assert.ok(line > 0 && words === line, 'an early date stands before the words');
+  assert.ok(Number.isNaN(lane('2035-06')[0]), 'a late date leaves the words at the start of the lane');
+});
+
 test('a system that was not read is named and meets no date', () => {
   const plan = buildPlan(estate([{ name: 'a', gaps: [{ kind: 'missing', detail: 'x' }] }], []), { now: NOW });
   assert.deepEqual(plan.unread, ['a']);

@@ -10,6 +10,8 @@ import {
 } from './parts.js';
 
 const cuts = (goal) => goal.rows.map((row) => row.cut);
+// What stands in the place of a count where there is nothing to count
+const counted = (goal) => (goal.share !== null ? '' : quiet(cased(tongue.words.page[goal.state === 'empty' ? 'none' : 'notReadCell'])));
 
 // ------------------------------------------------------------------ all goals
 
@@ -22,15 +24,15 @@ export function goalsView({ result, suggested, described }) {
     : put(result.readings > 1 ? words.resolved(result.closed, result.total, when(result.from)) : words.firstReading(result.open));
 
   const list = some && table([
-    { head: col.goal, wide: '136px', phone: 'line' }, { head: '', phone: 'line' }, { head: col.resolved, wide: '19%', phone: 'line' },
-    { head: col.met, wide: '10.5%', phone: 'named' }, { head: col.target, wide: '11.5%', phone: 'named' }, { head: col.state, wide: '20%', phone: 'line' }
+    { head: col.goal, wide: '136px', phone: 'line' }, { head: '', phone: 'line' }, { head: col.resolved, wide: '18%', phone: 'line' },
+    { head: col.met, wide: '10.5%', phone: 'named' }, { head: col.target, wide: '12.5%', phone: 'named' }, { head: col.state, wide: '20%', phone: 'line' }
   ], result.goals.map((goal) => [
     `<a class="key-link" href="${to(`goals/${goal.id}`)}" tabindex="-1" aria-hidden="true">${keySvg(cuts(goal), { rtl })}</a>`,
     `<a class="name" href="${to(`goals/${goal.id}`)}">${nameOfGoal(goal)}</a>${note(scopeOf(goal))}`,
-    goal.share === null ? quiet(cased(words.page.notReadCell)) : share(goal.closed, goal.total, goal.share),
+    counted(goal) || share(goal.closed, goal.total, goal.share),
     e(words.of(goal.met, goal.rows.length)),
     e(tongue.short(goal.target)),
-    `${stateWord(goal.state)}${goal.needed ? note(put(words.rate(goal.needed, goal.pace))) : ''}`
+    `${stateWord(goal.state)}${goal.needed ? note(put(words.rate(goal.needed, goal.pace)).replace(/ ([\d.]+)$/, '&nbsp;$1')) : ''}`
   ]), { name: 'goals' });
 
   const offered = suggested.length ? section(
@@ -84,11 +86,11 @@ export function goalView({ result }, { id, all = false, policy = '' }) {
   const story = goalStory(goal, words, { when, names });
   const facts = [
     [own.facts.target, e(when(goal.target))],
-    [own.facts.resolved, goal.share === null ? quiet(cased(words.page.notReadCell)) : `${e(words.of(goal.closed, goal.total))}`],
+    [own.facts.resolved, counted(goal) || e(words.of(goal.closed, goal.total))],
     goal.needed ? [own.facts.pace, put(words.rate(goal.needed, goal.pace))] : null,
     [own.facts.owner, goal.owner ? tongue.own(goal.owner) : quiet(e(own.noOwner))],
     [own.facts.from, e(when(goal.from))],
-    [own.facts.systems, named(goal.systems)]
+    [own.facts.systems, goal.systems.length ? named(goal.systems) : quiet(cased(words.page.none))]
   ].filter(Boolean);
 
   const listed = goal.violations.filter((one) => !policy || one.policy === policy);
@@ -129,13 +131,13 @@ ${section(e(own.policies), '', table([
 
 // The key of one goal, wide enough for each cut to carry the name of its policy
 function bigKey(goal, rtl) {
-  const { words, put } = tongue;
+  const { ui, words, put } = tongue;
   const size = { width: 1000, height: 128 };
   const { centres, step } = keyParts(goal.rows.length, size);
   const side = rtl ? 'right' : 'left';
   const labels = goal.rows.map((row, index) => {
     const total = row.first + row.found;
-    const state = row.met ? `<span class="good">${total ? e(words.of(row.closed, total)) : cased(words.page.yes)}</span>` : `<span>${total ? e(words.of(row.closed, total)) : cased(words.page.notReadCell)}</span>`;
+    const state = row.met && !row.applies ? `<span>${cased(ui.govern.nothing)}</span>` : row.met ? `<span class="good">${total ? e(words.of(row.closed, total)) : cased(words.page.yes)}</span>` : `<span>${total ? e(words.of(row.closed, total)) : cased(words.page.notReadCell)}</span>`;
     return `<li style="${side}:${(centres[index] / size.width) * 100}%;width:${(step / size.width) * 100}%"><strong>${put(words.policy[row.id][1])}</strong>${state}</li>`;
   }).join('');
   return `<figure class="big-key">${keySvg(cuts(goal), { ...size, rtl, label: e(`${words.page.col.met}: ${words.of(goal.met, goal.rows.length)}`) })}<ul>${labels}</ul></figure>`;

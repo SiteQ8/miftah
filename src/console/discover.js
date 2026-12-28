@@ -66,8 +66,8 @@ export function foundRegion(model, state, tab) {
   if (tab === 'systems') {
     const serves = (name) => model.result.services.filter((service) => !service.derived && service.systems.includes(name)).map((service) => tongue.own(service.name)).join(words.comma);
     return draw([
-      { head: col.system, wide: '17%', phone: 'line' }, { head: col.owner, wide: '16%', phone: 'named' }, { head: col.data, wide: '20%', phone: 'line named' }, { head: col.read, wide: '10%', phone: 'named' },
-      { head: col.algorithms, wide: '10%', phone: 'named' }, { head: col.broken, wide: '14%', phone: 'named' }, { head: col.weak, phone: 'named' }
+      { head: col.system, wide: '18%', phone: 'line' }, { head: col.owner, wide: '15%', phone: 'named' }, { head: col.data, wide: '19%', phone: 'line named' }, { head: col.read, wide: '10%', phone: 'named' },
+      { head: col.algorithms, wide: '12%', phone: 'named' }, { head: col.broken, wide: '14%', phone: 'named' }, { head: col.weak, phone: 'named' }
     ], (system) => {
       const unread = !system.assets && !system.steps.seen;
       return [
@@ -83,8 +83,8 @@ export function foundRegion(model, state, tab) {
     const scored = new Map(model.risk(state.system).assets.map((item) => [item.id, item.score]));
     list.sort((a, b) => (scored.get(b.id) || 0) - (scored.get(a.id) || 0) || (b.occurrences || []).length - (a.occurrences || []).length);
     return draw([
-      { head: report.colAsset, wide: '29%', phone: 'line' }, { head: report.colPrimitive, wide: '13%', phone: 'named' }, { head: report.colClassical, wide: '10%', phone: 'named' }, { head: report.colQuantum, wide: '12%', phone: 'named' },
-      { head: report.colRisk, wide: '10%', phone: 'named' }, { head: report.colUses, wide: '6%', phone: 'named' }, { head: report.colTarget, phone: 'line named' }
+      { head: report.colAsset, wide: '27%', phone: 'line' }, { head: report.colPrimitive, wide: '13%', phone: 'named' }, { head: report.colClassical, wide: '12%', phone: 'named' }, { head: report.colQuantum, wide: '12%', phone: 'named' },
+      { head: report.colRisk, wide: '10%', phone: 'named' }, { head: report.colUses, wide: '8.5%', phone: 'named' }, { head: report.colTarget, phone: 'line named' }
     ], (asset) => [
       `<strong class="asset-name">${say(asset.name)}</strong>${asset.note ? `<span class="note asset-note">${say(asset.note)}</span>` : ''}`,
       cased(word('primitive', asset.primitive)), cased(word('classical', asset.classical)), verdict(word('quantum', asset.quantum), asset.quantum),

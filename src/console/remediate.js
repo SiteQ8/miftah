@@ -96,7 +96,7 @@ function tasksView({ plan, result }, chosen) {
   const decisions = result.violations.filter((one) => !one.work && (!chosen || (chosen === 'none' ? !one.goals.length : one.goals.includes(chosen))));
   return `<div class="filters">${result.goals.length ? `<label class="field inline"><span>${e(own.goal)}</span><select id="task-goal" data-on="task-goal">${options.map(([id, name]) => `<option value="${e(id)}"${id === chosen ? ' selected' : ''}>${e(name)}</option>`).join('')}</select></label>` : ''}${button(own.csv, { act: 'csv', mark: 'save' })}</div>
 ${table([
-    { head: col.when, wide: '11%', phone: 'line' }, { head: col.system, wide: '13.5%', phone: 'line' }, { head: col.step, wide: '15.6%', phone: 'line' }, { head: col.change, phone: 'line' }, { head: own.serves, wide: '19.5%', phone: 'line named' }, { head: col.wait, wide: '12.4%', phone: 'line named' }
+    { head: col.when, wide: '14.5%', phone: 'line' }, { head: col.system, wide: '16.5%', phone: 'line' }, { head: col.step, wide: '13.5%', phone: 'line' }, { head: col.change, phone: 'line' }, { head: own.serves, wide: '17.5%', phone: 'line named' }, { head: col.wait, wide: '12.5%', phone: 'line named' }
   ], list.map((item) => [
     span(item), `<strong>${whole(item.system)}</strong>`, put(text.work[item.kind]), changes(item),
     serves.get(item.id).size ? [...serves.get(item.id)].map((id) => nameOfGoal(byId.get(id))).join('<br>') : quiet(cased(words.page.noGoal)), item.cause === 'work' ? '' : put(opened(text.waits[item.cause](text.count.months(item.waits[item.cause]))))

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.14.1, 28 December 2026
+
+- The console was made for a desk and for a phone, and between the two its tables cut words in half and ran a date into the next column. From 961 to 1240 pixels the side bar is now narrow and the tables have the room, and below that the layout of the phone begins.
+- The charts keep their words clear of their lines, and on a phone the sliders stay in place while the answer above them changes.
+- A goal whose scope holds no system is drawn as a blank key and says that it covers nothing. It was drawn as a finished one.
+- The end of a certificate is told in words, such as 1 January 2034. In a table it stays 2034-01-01.
+- In the timeline of the plan, a system that cannot move says so beside its date and no longer under the line.
+- One sentence on hybrids stood in English in the Arabic view of the Saudi standard. A text of several sentences is now told in Arabic from the first to the last.
+- A long name of a host, a suite or an algorithm breaks between its parts.
+- A new README in English and in Arabic, with a picture for each part of the work and the reference in folds below.
+- 380 tests.
+
 ## 0.14.0, 28 December 2026
 
 - Goals. The estate file names the services an organisation lives on and what each one is worth, then goals from a list of eleven, each with the services or systems it covers, the month it is due and who answers for it. Behind every goal stand policies, a violation is anything a scan finds against one of them, and the goal is done when none is left. `miftah goals` measures them as a page, a table in CSV or JSON, and suggests goals with a month that the plan can keep. `miftah goals list` names every goal and every policy with who asks for it: CORF 1.0, NIST IR 8547, NIST SP 800-131A, the NCSC, PCI DSS 4.0.1, RFC 8996 and NCS-2:2026.

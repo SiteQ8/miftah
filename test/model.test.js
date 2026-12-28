@@ -13,6 +13,7 @@ import { assemble, toMarkdown, toHtml } from '../src/report.js';
 import { horizonStrip, compositionBar } from '../src/timeline.js';
 import { t, years, STRINGS, LOCALES } from '../src/i18n.js';
 import { arabic } from '../src/arabic.js';
+import { asHtml } from '../src/text.js';
 import { RULES } from '../src/rules.js';
 import { CATALOG } from '../src/catalog.js';
 import { LIBRARIES } from '../src/deps.js';
@@ -401,6 +402,21 @@ test('the composition bar drops shares that are zero', () => {
   const svg = compositionBar({ quantumBroken: 4, quantumWeakened: 0, quantumResistant: 0 });
   assert.equal((svg.match(/<rect/g) || []).length, 1);
   assert.ok(!svg.includes('weakened'));
+});
+
+test('a text of several sentences is told in Arabic from the first to the last', () => {
+  const said = arabic('Its classical half is Curve25519, which left the standard with this version. The standard lists no groups for TLS, so this verdict follows from its rule for a hybrid.');
+  assert.match(said, /^نصفها التقليدي Curve25519.*TLS.*\.$/);
+  assert.equal(said.match(/\./g).length, 1, 'an Arabic sentence has its only full stop at the end');
+  assert.equal(arabic('A sentence nobody wrote. And one more.'), null);
+});
+
+test('a long name breaks between its parts', () => {
+  assert.equal(asHtml('sha384WithRSAEncryption', 'en'), 'sha384With<wbr>RSAEncryption');
+  assert.equal(asHtml('TLS_AES_256_GCM_SHA384', 'en').replaceAll('<wbr>', '|'), 'TLS_|AES_|256_|GCM_|SHA384');
+  assert.match(asHtml('CN=partners.sample-bank.example', 'en'), /partners\.<wbr><span class="nb">sample-bank<\/span>\.<wbr>example/);
+  assert.match(asHtml('aes256-gcm@openssh.com', 'en'), /<wbr><span class="nb">@openssh\.com<\/span>/);
+  assert.equal(asHtml('See nginx.conf. Then restart.', 'en'), 'See nginx.conf. Then restart.');
 });
 
 test('a noun follows its number in both languages', () => {

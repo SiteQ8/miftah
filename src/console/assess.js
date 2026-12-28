@@ -37,7 +37,7 @@ function exposure(model, state) {
   const { ui } = tongue;
   const own = ui.assess;
   const { profile } = state;
-  const slider = (id, label, value, after, min, max) => `<label class="slider"><span>${e(label)} <b id="${id}Out">${value}</b>${after ? ` ${e(after)}` : ''}</span><input type="range" id="${id}" data-on="profile" min="${min}" max="${max}" value="${value}"></label>`;
+  const slider = (id, label, value, after, min, max) => `<label class="slider"><span>${e(label)} <span class="nb"><b id="${id}Out">${value}</b>${after ? ` ${e(after)}` : ''}</span></span><input type="range" id="${id}" data-on="profile" min="${min}" max="${max}" value="${value}"></label>`;
   const set = model.estate.estate.systems.filter((system) => system.shelfLife !== undefined || system.migrationYears !== undefined || system.exposure !== undefined).map((system) => system.name);
   return `<div class="reading" data-region="reading">${readingRegion(model)}</div>
 <div class="controls">

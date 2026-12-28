@@ -198,6 +198,8 @@ tbody th small, .law th small { display: block; margin-top: 1px; color: var(--sl
 .matrix thead th { padding: 0 3px 9px; font-size: 13px; line-height: 1.25; text-align: center; }
 .matrix thead th:first-child { width: 164px; text-align: start; }
 .matrix tbody th { vertical-align: middle; font-size: 15px; }
+/* The names stay in sight when the rest is moved aside. */
+.matrix th:first-child { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--paper); }
 .matrix td { height: 38px; border-radius: 3px; text-align: center; vertical-align: middle; font-weight: 650; }
 .matrix .met { background: var(--paper-raised); color: var(--live-deep); }
 .matrix .tick { width: 18px; height: 18px; vertical-align: middle; stroke-width: 2.2; }
@@ -371,7 +373,17 @@ dialog.note button { min-height: 44px; margin-top: 20px; padding: 0 22px; border
 
 /* ------------------------------------------------------------------- narrower */
 
-@media (min-width: 881px) and (max-width: 1240px) { .alg .to code { font-size: 13px; } }
+/* The two lists of algorithms stand side by side only where their longest names fit. */
+@media (max-width: 1270px) { .status { grid-template-columns: minmax(0, 1fr); gap: 44px 0; } }
+
+@media (max-width: 1240px) {
+  .matrix { min-width: 926px; }
+  .matrix thead th { padding-inline: 1px; font-size: 12px; }
+}
+@media (min-width: 881px) and (max-width: 1240px) {
+  .goals td:not(.long) { white-space: nowrap; padding-inline-end: 18px; }
+  .goals td:last-child { padding-inline-end: 0; }
+}
 
 @media (max-width: 880px) {
   .book { grid-template-columns: minmax(0, 1fr); }
@@ -379,9 +391,8 @@ dialog.note button { min-height: 44px; margin-top: 20px; padding: 0 22px; border
   .toc ol { columns: 2; column-gap: 28px; }
   .toc li { break-inside: avoid; }
   .toc .group { break-after: avoid; }
-  .title, .two, .half, .law, .status, .templates { grid-template-columns: minmax(0, 1fr); }
+  .title, .two, .half, .law, .templates { grid-template-columns: minmax(0, 1fr); }
   .facts { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .status { gap: 44px 0; }
   .plan > li { grid-template-columns: minmax(0, 1fr); }
   .plan .ax .cal, .plan .ax span { grid-column: 1; text-align: start; }
   .plan > .ax { gap: 0; padding-block: 0 2px; }

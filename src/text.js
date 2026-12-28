@@ -21,10 +21,13 @@ export const opened = (text) => (/^[a-z]+ /.test(text) ? cased(text) : text);
 export function asHtml(text, locale) {
   const value = String(text ?? '');
   if (/^miftah /.test(value)) return `<code>${escapeHtml(value)}</code>`;
-  // AES-256-GCM is one word, so it does not break at its hyphens.
+  // AES-256-GCM is one word, so it does not break at its hyphens. A long name of a host or
+  // of an algorithm breaks between its parts and not wherever the line ends.
   const html = escapeHtml(value)
     .replace(/(^|\s)(--[a-z][a-z-]*)/g, '$1<code>$2</code>')
-    .replace(/(?<![\w-])[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+/g, '<span class="nb">$&</span>');
+    .replace(/(?<![\w-])[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+/g, '<span class="nb">$&</span>')
+    .replace(/@[a-z][\w.]*\.[a-z]+/g, '<wbr><span class="nb">$&</span>')
+    .replace(/[A-Za-z0-9]With(?=[A-Z])|(?<=[A-Z0-9])_(?=[A-Z0-9])|(?<=[a-z0-9]\.)(?=<span class="nb">[a-z]|[a-z0-9]+\.[a-z])|(?<=<\/span>\.)(?=[a-z])/g, '$&<wbr>');
   return locale === 'ar' && value && !/[\u0600-\u06ff]/.test(value) ? `<bdi dir="ltr">${html}</bdi>` : html;
 }
 

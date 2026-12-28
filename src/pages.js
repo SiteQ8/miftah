@@ -56,13 +56,13 @@ const MOST = 14;
 export function goalsToHtml(result, locale = 'en') {
   const text = goalWords(locale);
   const own = text.page;
-  const { rtl, put, isolate, system, named, say, when } = voice(locale);
+  const { rtl, put, isolate, system, named, say, when, day } = voice(locale);
   const names = (list) => text.list(list.map(named));
   const quiet = (words) => `<span class="quiet">${escapeHtml(cased(words))}</span>`;
   const word = (state) => `<strong class="${TONE[state] || ''}">${escapeHtml(text.state[state])}</strong>`;
   const refs = (id) => POLICY[id].refs.map((ref) => `<bdi dir="ltr" class="nb"><a href="${escapeHtml((ref.urls && ref.urls[locale]) || ref.url)}">${escapeHtml(ref.name)}</a>${ref.at ? ` ${escapeHtml(ref.at)}` : ''}</bdi>`).join(text.comma);
   const bar = (closed, total, share) => `<span class="share"><i><b style="width:${share ?? 0}%"></b></i><span>${escapeHtml(text.of(closed, total))}</span></span>`;
-  const violation = (one) => violationText(one, text, say, isolate);
+  const violation = (one) => violationText(one, text, say, isolate, { day, when });
   const nameOf = (goal) => (goal.name ? isolate(goal.name) : put(goalName(goal, text)));
   const byId = new Map(result.goals.map((goal) => [goal.id, goal]));
   const planned = (one) => (one.stuck ? `<span class="bad">${escapeHtml(cased(own.cannot))}</span>` : one.month ? escapeHtml(when(one.month)) : quiet(own.decision));
@@ -72,7 +72,7 @@ export function goalsToHtml(result, locale = 'en') {
   ], result.goals.map((goal) => [
     keySvg(goal.rows.map((row) => row.cut), { rtl }),
     `<strong>${nameOf(goal)}</strong><span class="note">${scopeText(goal.scope, text, isolate)}${goal.owner ? `${text.comma}${isolate(goal.owner)}` : ''}</span>`,
-    bar(goal.closed, goal.total, goal.share),
+    goal.share === null ? quiet(goal.state === 'empty' ? own.none : own.notReadCell) : bar(goal.closed, goal.total, goal.share),
     escapeHtml(text.of(goal.met, goal.rows.length)),
     escapeHtml(when(goal.target)),
     word(goal.state)

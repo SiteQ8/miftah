@@ -236,11 +236,11 @@ export function goalLines(result, locale, paint) {
   if (result.goals.length) {
     out.push('', bold(page.goals));
     for (const goal of result.goals) {
-      const counted = goal.share === null ? page.notReadCell : text.of(goal.closed, goal.total);
+      const counted = goal.share !== null ? text.of(goal.closed, goal.total) : goal.state === 'empty' ? '' : page.notReadCell;
       const pace = goal.needed ? `${text.rate(goal.needed, goal.pace)}.` : '';
       out.push(
         `  ${bold(goal.name ? own2(goal.name) : goalName(goal, text))}${text.comma}${scopeText(goal.scope, text, own2)}`,
-        `    ${(paint[STATE[goal.state]] || dim)(text.state[goal.state])}${text.comma}${counted}${text.comma}${screen.target} ${own2(goal.target)}`,
+        `    ${[(paint[STATE[goal.state]] || dim)(text.state[goal.state]), counted, `${screen.target} ${own2(goal.target)}`].filter(Boolean).join(text.comma)}`,
         `    ${dim(together([...goalStory(goal, text, { when: own2, names }), pace], locale))}`
       );
     }

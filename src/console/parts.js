@@ -83,7 +83,7 @@ export const nameOfGoal = (goal) => (goal.name ? tongue.own(goal.name) : tongue.
 export const plainGoal = (goal) => (goal.name ? tongue.told(goal.name) : goalName(goal, tongue.words));
 // In a scan of one project every scope is that project.
 export const scopeOf = (goal) => (tongue.single ? e(tongue.ui.goals.project) : scopeText(goal.scope, tongue.words, tongue.own));
-export const whatIs = (one) => violationText({ ...one, name: one.policy === 'suppliers' ? tongue.told(one.name) : one.name }, tongue.words, tongue.say, tongue.own);
+export const whatIs = (one) => violationText({ ...one, name: one.policy === 'suppliers' ? tongue.told(one.name) : one.name }, tongue.words, tongue.say, tongue.own, tongue);
 // A system in a cell of its own, a few of them in a sentence, and a list that is cut short
 export const system = (name) => tongue.system(tongue.told(name));
 const inside = (name) => tongue.named(tongue.told(name));

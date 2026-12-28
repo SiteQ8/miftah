@@ -42,6 +42,7 @@ function estate(systems, findings = [], more = {}) {
     }
   };
 }
+const cert = (name, validTo, quantum = 'broken') => ({ system: 'a', subject: `CN=${name}`, serialNumber: name, validTo, quantum, classical: 'strong', source: `a/${name}.crt`, publicKey: { name: 'RSA-2048' } });
 const cells = (scan, options = {}) => Object.fromEntries(checkPolicies(scan, { now: new Date(scan.startedAt), ...options }).map((system) => [system.name, system.cells]));
 const items = (cell) => cell.violations.map((one) => one.item);
 const readingFrom = (scan) => readingOf(checkPolicies(scan, { now: new Date(scan.startedAt) }), { at: scan.startedAt });
@@ -102,7 +103,6 @@ test('a system that nobody read is not judged, and its missing file is', () => {
 });
 
 test('certificates are asked to renew in time and to end before the assumed year', () => {
-  const cert = (name, validTo, quantum = 'broken') => ({ system: 'a', subject: `CN=${name}`, serialNumber: name, validTo, quantum, classical: 'strong', source: `a/${name}.crt`, publicKey: { name: 'RSA-2048' } });
   const { a } = cells(estate([{ name: 'a' }], [], { certificates: [cert('soon', '2027-02-01'), cert('long', '2034-01-01'), cert('safe', '2040-01-01', 'resistant'), cert('fine', '2028-01-01')] }));
   assert.deepEqual(a.renewal.violations.map((one) => one.name), ['soon']);
   assert.deepEqual(a.certificates.violations.map((one) => one.name), ['long']);
@@ -235,6 +235,7 @@ test('each state of a goal is what it says', () => {
   assert.equal(state('2027-06-10', [], { systems: unread }), 'blind');
   const [none] = measure(estate([{ name: 'a' }], TWO, { goals: [{ ...GOAL, scope: { critical: true } }] })).goals;
   assert.equal(none.state, 'empty');
+  assert.deepEqual([none.met, ...none.rows.map((row) => row.cut)], [0, ...none.rows.map(() => 0)], 'a goal that covers nothing is drawn as a finished key');
 });
 
 test('a goal is behind exactly when its pace ends after its target', () => {
@@ -449,6 +450,14 @@ test('the page of the goals is complete in both languages', async () => {
       assert.doesNotMatch(text, /\b[a-z]{3,} [a-z]{3,}\b/, 'English is left in the Arabic page');
     }
   }
+});
+
+test('a date is told in words on a page and stays a date in a table', () => {
+  const goals = [{ id: 'certificates', template: 'certificates', scope: {}, target: '2027-12' }];
+  const result = measure(estate([{ name: 'a' }], [], { certificates: [cert('soon', '2027-02-01')], goals }));
+  assert.match(goalsToHtml(result), /1 February 2027/);
+  assert.match(goalsToHtml(result, 'ar'), /1 فبراير 2027/);
+  assert.match(goalsToCsv(result), /2027-02-01/);
 });
 
 test('names from the file are text in the page and in the table', () => {

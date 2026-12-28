@@ -533,10 +533,11 @@ export function arabic(text) {
     const match = value.match(shape);
     if (match) return write(...match.slice(1));
   }
-  // Advice on a live endpoint joins several sentences of the table.
+  // Several sentences in one text, such as the advice on a live endpoint
   const parts = value.split(/(?<=\.) (?=[A-Z0-9])/);
-  if (parts.length > 1 && parts.every((part) => TEXT[part])) {
-    return parts.map((part) => TEXT[part].replace(/\.$/, '')).join('، ') + '.';
+  if (parts.length > 1) {
+    const told = parts.map(arabic);
+    if (told.every((words, index) => words && words !== parts[index])) return `${told.map((words) => words.replace(/\.$/, '')).join('، ')}.`;
   }
   return isName(value) ? value : null;
 }

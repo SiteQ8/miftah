@@ -305,16 +305,17 @@ export function measureGoals(scan, options = {}) {
       }
     }
 
+    const applies = [...rows.values()].some((row) => row.applies);
     const list = [...rows.values()].map((row) => ({
       ...row,
       share: share(row.closed, row.first + row.found),
       met: row.open === 0 && row.unknown.length === 0,
-      // How deep the cut of this policy is on the key that stands for the goal
-      cut: row.open === 0 && row.unknown.length === 0 ? 1 : row.first + row.found ? row.closed / (row.first + row.found) : 0
+      // How deep the cut of this policy is on the key that stands for the goal. A goal that
+      // covers nothing is a blank, and not a finished key.
+      cut: !applies ? 0 : row.open === 0 && row.unknown.length === 0 ? 1 : row.first + row.found ? row.closed / (row.first + row.found) : 0
     }));
     const total = list.reduce((sum, row) => sum + row.first + row.found, 0);
     const done = list.reduce((sum, row) => sum + row.closed, 0);
-    const applies = list.some((row) => row.applies);
     const blind = [...new Set(list.flatMap((row) => row.unknown))];
 
     const begin = Date.parse(readings[from].at);
@@ -334,7 +335,7 @@ export function measureGoals(scan, options = {}) {
     const planEnd = steps.length ? steps.reduce((max, step) => (step.end > max ? step.end : max), '') : null;
 
     let state = 'on-track';
-    if (!systems.length || !applies) state = 'empty';
+    if (!applies) state = 'empty';
     else if (!open.length) state = blind.length ? 'blind' : 'done';
     else if (now.getTime() > deadline) state = 'late';
     else if (elapsed < 1) state = 'started';
@@ -344,7 +345,7 @@ export function measureGoals(scan, options = {}) {
     return {
       state,
       rows: list,
-      met: list.filter((row) => row.met).length,
+      met: applies ? list.filter((row) => row.met).length : 0,
       total,
       first: list.reduce((sum, row) => sum + row.first, 0),
       found: list.reduce((sum, row) => sum + row.found, 0),

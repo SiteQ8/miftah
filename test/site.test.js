@@ -65,3 +65,29 @@ test('an Arabic page has no full stop inside a sentence and no mark of its own o
     }
   }
 });
+
+test('what a README shows and links to is there', () => {
+  const root = path.join(DOCS, '..');
+  const here = [['https://raw.githubusercontent.com/SiteQ8/miftah/main/', ''], ['https://siteq8.github.io/miftah/', 'docs/']];
+  for (const name of ['README.md', 'README.ar.md']) {
+    const text = fs.readFileSync(path.join(root, name), 'utf8');
+    const links = [...text.matchAll(/\]\(([^)\s]+)\)|(?:src|srcset|href)="([^"]+)"/g)].map(([, mark, tag]) => here.reduce((link, [from, to]) => link.replace(from, to), mark || tag));
+    assert.ok(links.length > 20, name);
+    for (const link of links) {
+      if (/^(https?:|#)/.test(link)) continue;
+      assert.ok(fs.existsSync(path.join(root, link.split('#')[0])), `${name} links to ${link}, which is not there`);
+    }
+    for (const tag of ['details', 'picture', 'div']) assert.equal(text.split(`<${tag}`).length, text.split(`</${tag}>`).length, `${name} leaves a ${tag} open`);
+  }
+});
+
+test('the Arabic README keeps its commands from left to right and its sentences whole', () => {
+  const text = fs.readFileSync(path.join(DOCS, '..', 'README.ar.md'), 'utf8');
+  const fences = text.match(/^```\w+$/gm).length;
+  assert.equal(text.match(/<div dir="ltr">\n\n```\w+$/gm)?.length, fences, 'a block of commands follows the direction of the page');
+  const prose = text.replace(/^```\w+\n.*?^```$/gms, '').replace(/<code[^>]*>.*?<\/code>|`[^`]*`/g, 'x').replace(/\]\([^)]*\)/g, ']');
+  for (const line of prose.split('\n').filter((one) => /[\u0600-\u06ff]/.test(one))) {
+    assert.ok(!/[\u0600-\u06ff\]]\.\s+\S/.test(line.replace(/<[^>]+>/g, '')), line);
+    assert.ok(!/[\u064b-\u0652]/.test(line), line);
+  }
+});

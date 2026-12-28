@@ -273,19 +273,20 @@ export function scopeText(scope = {}, text, tell = (name) => name) {
 
 export const goalName = (goal, text) => goal.name || (text.template[goal.template] || [text.ownPolicies])[0];
 
-// The words for one open violation. arabic turns what the scan says in English, and tell
-// escapes a name where a page needs it.
-export function violationText(one, text, say = (words) => words, tell = (name) => name) {
+// The words for one open violation. say turns what the scan says in English, and tell
+// escapes a name where a page needs it. A page also writes the dates in words.
+const same = (value) => value;
+export function violationText(one, text, say = same, tell = same, { day = same, when = same } = {}) {
   const { item } = text;
   if (one.policy === 'inventory') {
     const [kind, ...detail] = one.item.split('|');
     return (item[kind] || item.nothing)(tell(detail.join('|')));
   }
   if (one.policy === 'owners') return item[one.item] || one.item;
-  if (one.policy === 'dates') return one.item === 'late' ? item.late(one.name) : item.none;
+  if (one.policy === 'dates') return one.item === 'late' ? item.late(when(one.name)) : item.none;
   if (one.policy === 'suppliers') return item.supplier(tell(one.item));
-  if (one.policy === 'renewal') return one.until ? item.ends(tell(one.name), one.until) : tell(one.name);
-  if (one.policy === 'certificates') return one.until ? item.until(tell(one.name), one.until) : tell(one.name);
+  if (one.policy === 'renewal') return one.until ? item.ends(tell(one.name), day(one.until)) : tell(one.name);
+  if (one.policy === 'certificates') return one.until ? item.until(tell(one.name), day(one.until)) : tell(one.name);
   return say(one.name || one.item);
 }
 

@@ -36,7 +36,9 @@ export function gantt(plan, text, { isolate, when, only = null }) {
       return `<i class="bar-step${aside ? ' aside' : ''}" role="img" aria-label="${label}" title="${label}" style="inset-inline-start:${at(start)};width:${at(from + toIndex(item.end) + 1 - start)};background:${PHASE[item.kind]};color:${readableOn(PHASE[item.kind])}">${crossed ? '' : `<span>${escapeHtml(text.short[item.kind])}</span>`}</i>`;
     }).join('');
     const due = system.due ? `<b class="mark${system.late ? ' over' : ''}" title="${attribute(`${text.plan.due}: ${when(system.due)}`)}" style="inset-inline-start:${at(toIndex(system.due) + 1)}"></b>` : '';
-    const stuck = system.blocked ? `<em class="lane-stuck">${escapeHtml(cased(text.plan.cannot))}</em>` : '';
+    // The words stand on the side of the date that has the room for them.
+    const early = system.due && toIndex(system.due) + 1 - from < (to - from) / 2;
+    const stuck = system.blocked ? `<em class="lane-stuck"${early ? ` style="inset-inline-start:calc(${at(toIndex(system.due) + 1)} + 10px)"` : ''}>${escapeHtml(cased(text.plan.cannot))}</em>` : '';
     return `<div class="lane"><span class="lane-name">${isolate(system.name)}</span><div class="track">${grid}${bars}${stuck}${due}</div></div>`;
   }).join('\n');
 
